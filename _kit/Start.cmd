@@ -10,19 +10,41 @@ rem  MHWilds Ascendance OBT - 一站式离站工具
 rem  目录约定: _kit\Start.cmd 与 _b\ 同级
 rem ============================================================
 
-set "KITROOT=%~dp0.."
-set "CORE=%KITROOT%\_b"
-set "KITPS=%~dp0kit"
 set "PS=powershell -NoProfile -ExecutionPolicy Bypass -File"
 
-if not exist "%CORE%\stub\stub_server.py" (
+rem ---- 路径自适应：支持 Start.cmd 放在根目录，也支持放在 _kit\ 里 ----
+set "KITPS="
+set "CORE="
+if exist "%~dp0_b\stub\stub_server.py" (
+  set "CORE=%~dp0_b"
+  set "KITPS=%~dp0_kit\kit"
+) else if exist "%~dp0..\_b\stub\stub_server.py" (
+  set "CORE=%~dp0..\_b"
+  set "KITPS=%~dp0kit"
+)
+
+if not defined CORE (
   cls
   echo ============================================================
-  echo   找不到核心目录
+  echo   找不到核心目录 _b
   echo ============================================================
   echo.
-  echo   期望路径: %CORE%
-  echo   请确认 _kit 与 _b 两个目录在同一层，且 _b 完整。
+  echo   当前脚本: %~dp0
+  echo   已尝试:   %~dp0_b
+  echo             %~dp0..\_b
+  echo.
+  echo   请确认解压完整，_b 目录与 Start.cmd 同级或在其上一层。
+  echo.
+  pause
+  exit /b 1
+)
+if not exist "%KITPS%\status.ps1" (
+  cls
+  echo ============================================================
+  echo   找不到 kit 脚本目录
+  echo ============================================================
+  echo.
+  echo   已尝试: %KITPS%
   echo.
   pause
   exit /b 1

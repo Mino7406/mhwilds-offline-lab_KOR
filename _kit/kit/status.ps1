@@ -15,7 +15,7 @@ Write-Output ("CA="    + $ca)
 
 if ($Quick) { return }
 
-$game = Get-GameDir
+$game = Get-GameDir -Interactive
 Write-Head "详细状态"
 
 Write-Info ("核心目录   : " + $P.Core)

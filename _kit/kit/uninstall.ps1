@@ -49,7 +49,7 @@ if (Test-CaInstalled) {
 Write-Info ""
 Write-Info "[4/4] Steam 伪装层"
 if ($All) {
-    $game = Get-GameDir
+    $game = Get-GameDir -Interactive
     if ($game) {
         $un = Join-Path $P.Steam "uninstall_emu.ps1"
         if (Test-Path $un) { & powershell -NoProfile -ExecutionPolicy Bypass -File $un -GameDir $game }

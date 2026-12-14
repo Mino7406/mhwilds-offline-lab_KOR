@@ -5,7 +5,7 @@ $P = Get-KitPaths
 
 Write-Head "Steam 伪装（Goldberg 模拟层）"
 
-$game = Get-GameDir -Override $GameDir
+$game = Get-GameDir -Override $GameDir -Interactive
 if (-not $game) { Write-Err2 "找不到游戏目录"; return }
 
 $payload  = Join-Path $P.Steam "payload\steam_api64.dll"

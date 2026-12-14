@@ -17,7 +17,7 @@ if (-not (Test-HostsConfigured)) {
     Write-Warn2 "hosts 未配置，游戏会连真实服务器（而不是本地桩）。建议先跑 [1]。"
 }
 
-$game = Get-GameDir -Override $GameDir
+$game = Get-GameDir -Override $GameDir -Interactive
 if (-not $game) {
     Write-Err2 "找不到游戏目录。请用 -GameDir 指定，或确认 Steam 库路径。"
 }
