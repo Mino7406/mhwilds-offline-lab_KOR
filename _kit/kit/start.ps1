@@ -1,0 +1,84 @@
+﻿param(
+    [string]$GameDir,
+    [switch]$Online,
+    [switch]$NoLaunch
+)
+
+. (Join-Path $PSScriptRoot "common.ps1")
+$P = Get-KitPaths
+
+Write-Head "启动离站环境"
+
+# ---- 前置检查 ----
+if (-not (Test-CaInstalled)) {
+    Write-Warn2 "根证书未安装，客户端会报证书错误。建议先跑 [1] 一键安装。"
+}
+if (-not (Test-HostsConfigured)) {
+    Write-Warn2 "hosts 未配置，游戏会连真实服务器（而不是本地桩）。建议先跑 [1]。"
+}
+
+$game = Get-GameDir -Override $GameDir
+if (-not $game) {
+    Write-Err2 "找不到游戏目录。请用 -GameDir 指定，或确认 Steam 库路径。"
+}
+
+# ---- 停掉旧桩 ----
+$old = Get-StubPid
+if ($old) {
+    Write-Info ("停掉已有桩 PID " + $old)
+    Stop-Process -Id $old -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+}
+
+# ---- 起桩 ----
+$stubPy = Join-Path $P.Stub "stub_server.py"
+$logs   = $P.Logs
+New-Item -ItemType Directory -Force -Path $logs | Out-Null
+$out = Join-Path $logs "server.out"
+$err = Join-Path $logs "server.err"
+
+$args = @(('"' + $stubPy + '"'), "--port", "443")
+if ($Online) { $args += "--upstream-live"; Write-Warn2 "在线模式：请求会转发到真实服务器并录制" }
+else { Write-Info "离线模式：纯本地回放 routes.json" }
+
+$proc = Start-Process -FilePath "python" -ArgumentList $args -WindowStyle Hidden `
+        -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+Start-Sleep -Seconds 3
+
+if (Test-StubRunning) {
+    Write-Ok ("桩已启动 PID " + $proc.Id + "  监听 :443")
+} else {
+    Write-Err2 "桩启动失败，看日志："
+    if (Test-Path $err) { Get-Content $err -Tail 10 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor Red } }
+    return
+}
+
+# ---- 自检 ----
+Write-Info "自检："
+$selftest = Join-Path $P.Core "selftest.py"
+if (Test-Path $selftest) {
+    python $selftest --port 443 2>&1 | Select-Object -Last 6 | ForEach-Object {
+        Write-Host ("    " + $_) -ForegroundColor DarkGray
+    }
+}
+
+# ---- 启动游戏 ----
+if ($NoLaunch) { Write-Info "已跳过启动游戏（-NoLaunch）"; return }
+if (-not $game) { return }
+
+if (Test-GameRunning) {
+    Write-Warn2 "游戏已经在运行，跳过启动。"
+} else {
+    $exe = Join-Path $game "MonsterHunterWilds.exe"
+    if (Test-Path $exe) {
+        Write-Info ("启动游戏：" + $exe)
+        Start-Process -FilePath $exe -WorkingDirectory $game | Out-Null
+        Write-Ok "已拉起游戏进程"
+    } else {
+        Write-Err2 ("找不到 " + $exe)
+    }
+}
+
+Write-Info ""
+Write-Info "日志：_b\logs\server.out   |   _b\logs\ws_*.log"
+Write-Info "游戏内按 Insert 打开 REFramework 菜单。"
