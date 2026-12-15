@@ -1,0 +1,5 @@
+# Windows 스크립트는 GitHub ZIP으로 받아도 CRLF 줄바꿈을 유지해야 한다.
+# cmd.exe는 LF 줄바꿈 배치 파일에서 goto/call 라벨을 잘못 찾아 명령이 조각나 실행된다.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
