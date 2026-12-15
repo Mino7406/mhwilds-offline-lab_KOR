@@ -1,18 +1,18 @@
 @echo off
-chcp 65001 >nul 2>&1
+chcp 936 >nul 2>&1
 setlocal EnableDelayedExpansion
-title MHWilds Ascendance - ç¦»ç«™å° Offline Kit
+title MHWilds Ascendance - ÀëÕ¾Ì¨ Offline Kit
 
 cd /d "%~dp0"
 
 rem ============================================================
-rem  MHWilds Ascendance OBT - ä¸€ç«™å¼ç¦»ç«™å·¥å…·
-rem  ç›®å½•çº¦å®š: _kit\Start.cmd ä¸Ž _b\ åŒçº§
+rem  MHWilds Ascendance OBT - Ò»Õ¾Ê½ÀëÕ¾¹¤¾ß
+rem  Ä¿Â¼Ô¼¶¨: _kit\Start.cmd Óë _b\ Í¬¼¶
 rem ============================================================
 
 set "PS=powershell -NoProfile -ExecutionPolicy Bypass -File"
 
-rem ---- è·¯å¾„è‡ªé€‚åº”ï¼šæ”¯æŒ Start.cmd æ”¾åœ¨æ ¹ç›®å½•ï¼Œä¹Ÿæ”¯æŒæ”¾åœ¨ _kit\ é‡Œ ----
+rem ---- Â·¾¶×ÔÊÊÓ¦£ºÖ§³Ö Start.cmd ·ÅÔÚ¸ùÄ¿Â¼£¬Ò²Ö§³Ö·ÅÔÚ _kit\ Àï ----
 set "KITPS="
 set "CORE="
 if exist "%~dp0_b\stub\stub_server.py" (
@@ -26,14 +26,14 @@ if exist "%~dp0_b\stub\stub_server.py" (
 if not defined CORE (
   cls
   echo ============================================================
-  echo   æ‰¾ä¸åˆ°æ ¸å¿ƒç›®å½• _b
+  echo   ÕÒ²»µ½ºËÐÄÄ¿Â¼ _b
   echo ============================================================
   echo.
-  echo   å½“å‰è„šæœ¬: %~dp0
-  echo   å·²å°è¯•:   %~dp0_b
+  echo   µ±Ç°½Å±¾: %~dp0
+  echo   ÒÑ³¢ÊÔ:   %~dp0_b
   echo             %~dp0..\_b
   echo.
-  echo   è¯·ç¡®è®¤è§£åŽ‹å®Œæ•´ï¼Œ_b ç›®å½•ä¸Ž Start.cmd åŒçº§æˆ–åœ¨å…¶ä¸Šä¸€å±‚ã€‚
+  echo   ÇëÈ·ÈÏ½âÑ¹ÍêÕû£¬_b Ä¿Â¼Óë Start.cmd Í¬¼¶»òÔÚÆäÉÏÒ»²ã¡£
   echo.
   pause
   exit /b 1
@@ -41,10 +41,10 @@ if not defined CORE (
 if not exist "%KITPS%\status.ps1" (
   cls
   echo ============================================================
-  echo   æ‰¾ä¸åˆ° kit è„šæœ¬ç›®å½•
+  echo   ÕÒ²»µ½ kit ½Å±¾Ä¿Â¼
   echo ============================================================
   echo.
-  echo   å·²å°è¯•: %KITPS%
+  echo   ÒÑ³¢ÊÔ: %KITPS%
   echo.
   pause
   exit /b 1
@@ -55,18 +55,19 @@ cls
 call :banner
 call :quickstatus
 echo.
-echo   [1]  ä¸€é”®å®‰è£…        ç”Ÿæˆè¯ä¹¦ã€ä¿¡ä»» CAã€é‡å®šå‘ hosts
-echo   [2]  å¯åŠ¨            èµ·æ¡©å¹¶å¯åŠ¨æ¸¸æˆ
-echo   [3]  åœæ­¢            å…³é—­æ¡©
-echo   [4]  çŠ¶æ€æ£€æŸ¥        æ¡© / hosts / CA / è¿›ç¨‹
-echo   [5]  Steam ä¼ªè£…      å®‰è£…æˆ–ç§»é™¤æ¨¡æ‹Ÿå±‚
-echo   [6]  æ—¶é—´ä¸Ž OBT      å¿½ç•¥æ—¶åŒºä¸ŽæœŸé™
-echo   [7]  å¸è½½            ç§»é™¤ hosts / CA
-echo   [8]  æ‰“å¼€æ—¥å¿—ç›®å½•
-echo   [0]  é€€å‡º
+echo   [1]  Ò»¼ü°²×°        Éú³ÉÖ¤Êé¡¢ÐÅÈÎ CA¡¢ÖØ¶¨Ïò hosts
+echo   [2]  Æô¶¯            Æð×®²¢Æô¶¯ÓÎÏ·
+echo   [3]  Í£Ö¹            ¹Ø±Õ×®
+echo   [4]  ×´Ì¬¼ì²é        ×® / hosts / CA / ½ø³Ì
+echo   [5]  Steam Î±×°      °²×°»òÒÆ³ýÄ£Äâ²ã
+echo   [6]  Ê±¼äÓë OBT      ºöÂÔÊ±ÇøÓëÆÚÏÞ
+echo   [7]  Ð¶ÔØ            ÒÆ³ý hosts / CA
+echo   [8]  ´ò¿ªÈÕÖ¾Ä¿Â¼
+echo   [0]  ÍË³ö
 echo.
 set "SEL="
-set /p "SEL=  è¯·é€‰æ‹©: "
+set /p "SEL=  ÇëÑ¡Ôñ: "
+if not defined SEL goto do_exit
 
 if "!SEL!"=="1" goto do_install
 if "!SEL!"=="2" goto do_start
@@ -82,14 +83,14 @@ goto menu
 rem ------------------------------------------------------------
 :banner
 echo ============================================================
-echo   MHWilds Ascendance OBT  -  ç¦»ç«™å° (Offline Kit)
+echo   MHWilds Ascendance OBT  -  ÀëÕ¾Ì¨ (Offline Kit)
 echo ============================================================
 exit /b 0
 
 :quickstatus
-set "ST_STUB=æœªè¿è¡Œ"
-set "ST_HOSTS=æœªé…ç½®"
-set "ST_CA=æœªå®‰è£…"
+set "ST_STUB=Î´ÔËÐÐ"
+set "ST_HOSTS=Î´ÅäÖÃ"
+set "ST_CA=Î´°²×°"
 %PS% "%KITPS%\status.ps1" -Quick >"%TEMP%\_kit_st.txt" 2>nul
 if exist "%TEMP%\_kit_st.txt" (
   for /f "usebackq tokens=1,* delims==" %%a in ("%TEMP%\_kit_st.txt") do (
@@ -99,7 +100,7 @@ if exist "%TEMP%\_kit_st.txt" (
   )
 )
 echo.
-echo   çŠ¶æ€:  æ¡© !ST_STUB!   ^|   hosts !ST_HOSTS!   ^|   CA !ST_CA!
+echo   ×´Ì¬:  ×® !ST_STUB!   ^|   hosts !ST_HOSTS!   ^|   CA !ST_CA!
 exit /b 0
 
 rem ------------------------------------------------------------
@@ -155,7 +156,7 @@ goto menu
 if exist "%CORE%\logs" (
   start "" "%CORE%\logs"
 ) else (
-  echo   æ—¥å¿—ç›®å½•ä¸å­˜åœ¨ï¼Œå…ˆè¿è¡Œè¿‡å·¥å…·å†çœ‹ã€‚
+  echo   ÈÕÖ¾Ä¿Â¼²»´æÔÚ£¬ÏÈÔËÐÐ¹ý¹¤¾ßÔÙ¿´¡£
   timeout /t 2 >nul
 )
 goto menu

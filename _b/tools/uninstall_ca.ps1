@@ -1,13 +1,6 @@
 ﻿# 从当前用户根证书存储移除本地 CA
-# 必须以管理员身份运行
+# 用户级存储的增删都不需要管理员权限
 $ErrorActionPreference = "Stop"
-
-$id = [Security.Principal.WindowsIdentity]::GetCurrent()
-$pr = New-Object Security.Principal.WindowsPrincipal($id)
-if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host "需要管理员权限。" -ForegroundColor Red
-    exit 1
-}
 
 $certs = Get-ChildItem Cert:\CurrentUser\Root | Where-Object { $_.Subject -like "*MHWilds Beta Offline*" }
 if (-not $certs) {
