@@ -28,6 +28,7 @@ try {
     $problems = @()
     if (-not (Test-CaInstalled)) { $problems += "인증서가 설치되지 않았습니다 → Start.cmd → 1 (인증서 경고 창에서 '예')" }
     if (-not (Test-HostsConfigured)) { $problems += "hosts 설정이 없습니다 → Start.cmd → 1 (백신이 hosts를 막았을 수 있음)" }
+    elseif (-not (Test-HostsValid)) { $problems += "hosts에 잘못된 주소(0.0.0.0)가 써져 있습니다 (예전 버전 버그) → Start.cmd → 1 을 다시 하세요" }
     $py = Get-PythonExe
     if (-not $py) { $problems += "파이썬을 찾을 수 없습니다 → python.org에서 설치하면서 'Add python.exe to PATH' 체크" }
 

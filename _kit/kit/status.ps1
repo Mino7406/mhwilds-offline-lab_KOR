@@ -4,7 +4,7 @@
 $P = Get-KitPaths
 
 $stub  = if (Test-StubRunning) { "运行中 (PID " + (Get-StubPid) + ")" } else { "未运行" }
-$hosts = if (Test-HostsConfigured) { "已配置" } else { "未配置" }
+$hosts = if (-not (Test-HostsConfigured)) { "未配置" } elseif (Test-HostsValid) { "已配置" } else { "错误(0.0.0.0) 请重跑[1]" }
 $ca    = if (Test-CaInstalled) { "已安装" } else { "未安装" }
 $gdir  = Get-GameDir
 

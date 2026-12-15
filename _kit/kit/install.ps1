@@ -54,9 +54,10 @@ if (Test-CaInstalled) {
 
 # ---- 4. hosts（需要管理员）----
 Write-Info "[4/5] 配置 hosts 重定向"
-if (Test-HostsConfigured) {
+if ((Test-HostsConfigured) -and (Test-HostsValid)) {
     Write-Ok "hosts 已配置（13 个域名）"
 } else {
+    if (Test-HostsConfigured) { Write-Warn2 "hosts 里是 0.0.0.0（旧版本的问题），重新写入 127.0.0.1" }
     $hs = Join-Path $P.Tools "install_hosts.ps1"
     if (-not (Test-Path $hs)) { Write-Err2 ("缺少 " + $hs); return }
     Write-Warn2 "需要管理员权限写入 hosts，稍后会弹 UAC，请点「是」"

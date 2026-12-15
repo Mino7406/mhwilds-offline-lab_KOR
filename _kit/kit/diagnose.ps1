@@ -60,7 +60,10 @@ if (Test-Path $leaf) { Pass "서버 인증서 파일" } else { Warn "서버 인�
 
 # ---- 4. hosts / 주소 ----
 Section "4. 주소 돌리기 (hosts)"
-if (Test-HostsConfigured) { Pass "hosts에 설정 있음" }
+$blockIPs = @(Get-HostsBlockIPs)
+if ((Test-HostsConfigured) -and -not (Test-HostsValid)) {
+    Fail "hosts 주소가 잘못됨" ("hosts에 " + ($blockIPs -join ", ") + " 이(가) 써져 있음 (예전 버전 버그)") "ZIP을 새로 받은 뒤 Start.cmd → 1 → 2 (hosts가 127.0.0.1로 다시 써짐)"
+} elseif (Test-HostsConfigured) { Pass "hosts에 설정 있음" ($blockIPs -join ", ") }
 else { Fail "hosts 설정 없음" "캡콤 서버 주소가 내 PC로 돌려지지 않음" "Start.cmd → 1 다시 (관리자 창에서 '예'). 백신의 hosts 보호 기능이 막을 수 있음" }
 $names = @("hjm.rebe.capcom.com", "mtm.rebe.capcom.com", "api.obt.wilds.monsterhunter.com")
 $dnsBad = @()
@@ -85,8 +88,15 @@ try {
     elseif ($is.AutoConfigURL) { Warn "자동 프록시 설정(PAC) 있음" ([string]$is.AutoConfigURL) }
     else { Pass "윈도우 프록시 꺼짐" }
 } catch { Warn "프록시 설정 확인 실패" }
-$wh = (netsh winhttp show proxy) -join " "
-if ($wh -match "Direct access|직접 액세스|直接访问") { Pass "WinHTTP 프록시 없음" } else { Warn "WinHTTP 프록시" ($wh.Trim()) }
+# netsh 출력은 PC 언어·코드페이지에 따라 글자가 깨지므로 레지스트리 값을 직접 읽는다.
+# WinHttpSettings: [0]=구조체 크기, [4]=카운터, [8]=플래그(1=직접 연결, 3=프록시 사용), [12]=프록시 길이, [16..]=프록시 주소
+try {
+    $wb = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections" -Name WinHttpSettings -ErrorAction Stop).WinHttpSettings
+    $flags = [BitConverter]::ToInt32($wb, 8)
+    $plen  = [BitConverter]::ToInt32($wb, 12)
+    if ($flags -band 2 -and $plen -gt 0) { Warn "WinHTTP 프록시 켜짐" ([Text.Encoding]::ASCII.GetString($wb, 16, $plen)) }
+    else { Pass "WinHTTP 프록시 없음" }
+} catch { Pass "WinHTTP 프록시 없음" }
 
 # ---- 6. 서버 ----
 Section "6. 가짜 서버"

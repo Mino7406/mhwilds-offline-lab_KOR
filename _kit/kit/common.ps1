@@ -230,6 +230,27 @@ function Test-HostsConfigured {
     return ($t -match [regex]::Escape("# === MHWilds offline stub begin ==="))
 }
 
+# 우리 블록 안의 주소들(예: 127.0.0.1). 블록이 없으면 빈 배열.
+function Get-HostsBlockIPs {
+    $h = Join-Path $env:SystemRoot "System32\drivers\etc\hosts"
+    if (-not (Test-Path $h)) { return @() }
+    $in = $false; $ips = @()
+    foreach ($l in [System.IO.File]::ReadAllLines($h)) {
+        if ($l -eq "# === MHWilds offline stub begin ===") { $in = $true; continue }
+        if ($l -eq "# === MHWilds offline stub end ===") { break }
+        if ($in -and $l -match '^\s*([0-9a-fA-F\.:]+)\s+\S') { $ips += $Matches[1] }
+    }
+    return @($ips | Select-Object -Unique)
+}
+
+# 블록이 있고, 실제로 접속 가능한 주소(0.0.0.0 아님)로만 돼 있는지.
+# 예전 버전은 bind.conf의 0.0.0.0을 그대로 hosts에 써서 이름 찾기가 실패했다.
+function Test-HostsValid {
+    $ips = @(Get-HostsBlockIPs)
+    if ($ips.Count -eq 0) { return $false }
+    return (-not ($ips | Where-Object { $_ -in @("0.0.0.0", "::") }))
+}
+
 # ---- Python 解释器 ----
 # 发布包自带 _runtime\python（嵌入版 Python + 依赖），优先用它；
 # 没有时才退回 PATH 里的 python。

@@ -26,6 +26,9 @@ if (Test-Path $bindConf) {
         break
     }
 }
+# bind.conf의 0.0.0.0(모든 주소에서 받기)은 서버가 "받는" 주소일 뿐, 접속할 주소가 아니다.
+# hosts에 0.0.0.0을 쓰면 Windows가 이름 찾기 자체를 실패시킨다 (게임 R1152).
+if ($stubIP -in @("0.0.0.0", "::", "*", "[::]")) { $stubIP = "127.0.0.1" }
 
 $domains = @(
     "hjm.rebe.capcom.com",
