@@ -228,6 +228,37 @@ function Test-HostsConfigured {
     return ($t -match [regex]::Escape("# === MHWilds offline stub begin ==="))
 }
 
+# ---- Python 解释器 ----
+# 发布包自带 _runtime\python（嵌入版 Python + 依赖），优先用它；
+# 没有时才退回 PATH 里的 python。
+function Get-PythonExe {
+    $root = (Get-KitPaths).Root
+    $cand = Join-Path $root "_runtime\python\python.exe"
+    if (Test-Path -LiteralPath $cand) { return $cand }
+    $cmd = Get-Command python -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    return $null
+}
+
+# 安全地测试 python 导入：Windows PowerShell 5.1 下原生命令的 stderr 在
+# $ErrorActionPreference="Stop" 时会变成 NativeCommandError 抛出，
+# 所以这里临时切回 Continue 并把 stderr 丢掉。
+function Test-PythonImport {
+    param([string]$Code)
+    $exe = Get-PythonExe
+    if (-not $exe) { return $false }
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = & $exe -c ($Code + ";print('__PYOK__')") 2>$null
+        return (($out | Out-String) -match "__PYOK__")
+    } catch {
+        return $false
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
+
 function Test-CaInstalled {
     # 用 X509Store 而不是 Cert: 盘：从 pwsh 7 派生的 PS 5.1 子进程里
     # Cert: 驱动器可能不可用，会导致永远返回 false 的误报。
