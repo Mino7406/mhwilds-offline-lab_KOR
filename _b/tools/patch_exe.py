@@ -84,12 +84,13 @@ def _apply(game, to_patched):
     changed = 0
     with open(exe, "r+b") as f:
         for rva, off, orig, pat, desc in PATCHES:
-            want, write = (orig, pat) if to_patched else (pat, orig)
+            expect = orig if to_patched else pat      # 当前该有的字节
+            target = pat if to_patched else orig      # 要写成的字节
             f.seek(off)
             cur = f.read(len(bytes.fromhex(orig))).hex()
-            if cur == write:
+            if cur == expect:
                 f.seek(off)
-                f.write(bytes.fromhex(want))
+                f.write(bytes.fromhex(target))
                 changed += 1
     print(("已打补丁" if to_patched else "已还原") + "：%d 处改动" % changed)
     return 0
