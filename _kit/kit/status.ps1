@@ -41,10 +41,15 @@ if (Test-Path $h) {
     else { Write-Info "（无）" }
 }
 
-Write-Head "443 端口"
-$c = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue
-if ($c) { $c | ForEach-Object { Write-Info ("监听 " + $_.LocalAddress + ":443  PID " + $_.OwningProcess) } }
+Write-Head ("监听端口 " + (Get-StubAddress))
+$c = Get-NetTCPConnection -LocalPort $STUB_PORT -State Listen -ErrorAction SilentlyContinue
+if ($c) { $c | ForEach-Object { Write-Info ("监听 " + $_.LocalAddress + ":" + $_.LocalPort + "  PID " + $_.OwningProcess) } }
 else { Write-Info "未监听" }
+
+$other = Get-Loopback443Owner
+if ($other) {
+    Write-Info ("提示：127.0.0.1:443 由 " + $other + " 占用（与本工具无关，不影响桩）")
+}
 
 Write-Head "最近日志"
 $log = Get-ChildItem (Join-Path $P.Logs "stub_*.log") -ErrorAction SilentlyContinue |

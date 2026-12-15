@@ -62,10 +62,10 @@ capture 共计                          65 条请求
 
 ```powershell
 # 1) 确认桩在跑（电脑重启后需要重新启动）
-powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\switch_mode.ps1" status
+powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tools\switch_mode.ps1" status
 
 # 2) 若未运行，先起在线模式
-powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\switch_mode.ps1" online
+powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tools\switch_mode.ps1" online
 
 # 3) 启动游戏，确认能进大厅（GPU 已钉死 4060，见 UserGpuPreferences）
 ```
@@ -74,11 +74,11 @@ powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\switch_mode.ps1" 
 
 ```powershell
 # 4) 退出游戏 → 切离线模式
-powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\switch_mode.ps1" offline
+powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tools\switch_mode.ps1" offline
 
 # 5) 启动游戏，看能否进大厅 + 建房间
 #    日志应有 "HIT" 而不是 "UPSTREAM"
-Get-Content "<REPO_ROOT>\_b\logs\server.out" -Tail 30
+Get-Content "D:\工程\Wild Mods\离线Beta\_b\logs\server.out" -Tail 30
 ```
 
 ## 已知缺口
@@ -137,7 +137,7 @@ Get-NetTCPConnection -LocalPort 443 -State Listen | ForEach-Object { Stop-Proces
 ```
 /v1/steam-steam/sign/EAR-BX-WW  rebe_token  exp=2036-12-11 有效
 /v1/token/refresh/              rebe_token  exp=2036-12-11 有效
-    aud=<USER_ID>  app=EAR-BX-WW  sid=<STEAMID64>
+    aud=2f54e0a0-1c34-40e5-99fd-0cc75fba7320  app=EAR-BX-WW  sid=76561199641041832
 system.json obt_info: start=1700000000  end=2524608000  ->  2050-01-01
 ```
 

@@ -37,18 +37,21 @@ New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $out = Join-Path $logs "server.out"
 $err = Join-Path $logs "server.err"
 
-$args = @(('"' + $stubPy + '"'), "--port", "443")
+$args = @(('"' + $stubPy + '"'), "--host", $STUB_HOST, "--port", $STUB_PORT)
 if ($Online) { $args += "--upstream-live"; Write-Warn2 "在线模式：请求会转发到真实服务器并录制" }
 else { Write-Info "离线模式：纯本地回放 routes.json" }
+Write-Info ("监听地址：" + (Get-StubAddress))
 
 $proc = Start-Process -FilePath "python" -ArgumentList $args -WindowStyle Hidden `
         -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
 Start-Sleep -Seconds 3
 
 if (Test-StubRunning) {
-    Write-Ok ("桩已启动 PID " + $proc.Id + "  监听 :443")
+    Write-Ok ("桩已启动 PID " + $proc.Id + "  监听 " + (Get-StubAddress))
 } else {
     Write-Err2 "桩启动失败，看日志："
+    $owner = Get-StubPortOwner
+    if ($owner) { Write-Err2 ("" + (Get-StubAddress) + " 被 " + $owner + " 占用") }
     if (Test-Path $err) { Get-Content $err -Tail 10 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor Red } }
     return
 }
@@ -57,7 +60,7 @@ if (Test-StubRunning) {
 Write-Info "自检："
 $selftest = Join-Path $P.Core "selftest.py"
 if (Test-Path $selftest) {
-    python $selftest --port 443 2>&1 | Select-Object -Last 6 | ForEach-Object {
+    python $selftest --host $STUB_HOST --port $STUB_PORT 2>&1 | Select-Object -Last 6 | ForEach-Object {
         Write-Host ("    " + $_) -ForegroundColor DarkGray
     }
 }

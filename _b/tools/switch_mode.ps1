@@ -18,9 +18,44 @@ $server = Join-Path $B "stub\stub_server.py"
 $out = Join-Path $B "logs\server.out"
 $err = Join-Path $B "logs\server.err"
 
+# 桩的监听地址来自 _b\stub\bind.conf（与 install_hosts.ps1 写入的 IP 一致）
+$StubHost = "127.0.0.1"
+$StubPort = 443
+$bindConf = Join-Path $B "stub\bind.conf"
+if (Test-Path $bindConf) {
+    foreach ($line in (Get-Content $bindConf -Encoding UTF8)) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith("#")) { continue }
+        $parts = $t -split '\s+'
+        if ($parts.Count -ge 1 -and $parts[0]) { $StubHost = $parts[0] }
+        if ($parts.Count -ge 2) {
+            $n = 0
+            if ([int]::TryParse($parts[1], [ref]$n) -and $n -gt 0 -and $n -lt 65536) { $StubPort = $n }
+        }
+        break
+    }
+}
+
+function Test-StubProcess([int]$procId) {
+    if (-not $procId) { return $false }
+    try {
+        $p = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $procId) -ErrorAction Stop
+    } catch {
+        return $false
+    }
+    if (-not $p -or -not $p.CommandLine) { return $false }
+    return ($p.CommandLine -match 'stub_server\.py')
+}
+
 function Get-StubPid {
-    $c = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($c) { return $c.OwningProcess }
+    # 按命令行精确找桩，避免误杀占用 443 的其它程序
+    $procs = Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+             Where-Object { $_.CommandLine -and $_.CommandLine -match 'stub_server\.py' }
+    if ($procs) { return ($procs | Select-Object -First 1).ProcessId }
+
+    $c = Get-NetTCPConnection -LocalPort $StubPort -State Listen -ErrorAction SilentlyContinue |
+         Where-Object { $_.LocalAddress -eq $StubHost } | Select-Object -First 1
+    if ($c -and (Test-StubProcess $c.OwningProcess)) { return $c.OwningProcess }
     return $null
 }
 
@@ -38,13 +73,13 @@ function Stop-Stub {
 }
 
 function Start-Stub([string]$m) {
-    $stubArgs = @(('"' + $server + '"'), "--port", "443")
+    $stubArgs = @(('"' + $server + '"'), "--host", $StubHost, "--port", $StubPort)
     if ($m -eq "online") { $stubArgs += "--upstream-live" }
     New-Item -ItemType Directory -Force -Path (Split-Path $out -Parent) | Out-Null
     $proc = Start-Process -FilePath "python" -ArgumentList $stubArgs -WindowStyle Hidden `
          -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
     Start-Sleep -Seconds 3
-    Write-Host ("  已启动 (" + $m + ") PID " + $proc.Id)
+    Write-Host ("  已启动 (" + $m + ") PID " + $proc.Id + "  监听 " + $StubHost + ":" + $StubPort)
 }
 
 switch ($Mode.ToLower()) {

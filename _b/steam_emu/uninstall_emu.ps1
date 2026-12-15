@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File _b\steam_emu\uninstall_emu.ps1
 
 param(
-    [string]$GameDir = "<GAME_DIR>",
+    [string]$GameDir = "E:\SteamLibrary\steamapps\common\MonsterHunterWildsBetatest",
     [switch]$KeepSettings
 )
 

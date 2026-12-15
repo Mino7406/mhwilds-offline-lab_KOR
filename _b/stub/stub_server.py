@@ -146,13 +146,15 @@ def build_body(spec, ctype="application/msgpack"):
     return msgpack.packb(spec, use_bin_type=True)
 
 
-def find_route(host, method, path):
-    routes = load_routes()
-    h = routes.get(host)
+def _match_in_host(h, method, path, exact_only=False):
+    """在单个 host 的路由子树里按「精确路径 → 去查询串 → 通配 *」查找。
+
+    exact_only=True 时只认精确路径/去查询串，不认通配 *。
+    """
     if not isinstance(h, dict):
         return None
-    # 精确路径 → 带查询串 → 前缀通配 *
-    for key in (path, path.split("?")[0], "*"):
+    keys = (path, path.split("?")[0]) if exact_only else (path, path.split("?")[0], "*")
+    for key in keys:
         node = h.get(key)
         if isinstance(node, dict):
             if isinstance(node.get(method), dict):
@@ -161,6 +163,50 @@ def find_route(host, method, path):
                 return node["*"]
             if "body" in node or "status" in node:
                 return node
+    return None
+
+
+def find_route(host, method, path):
+    routes = load_routes()
+    h = routes.get(host)
+
+    # 1) 本 host 精确路径（不含通配）。
+    #    顺序很重要：通配必须放到最后，否则 127.1.33.7 的 * 规则会把
+    #    /systems/... 这类本该回退到 hjm 的请求提前吞掉。
+    if isinstance(h, dict):
+        hit = _match_in_host(h, method, path, exact_only=True)
+        if hit is not None:
+            return hit
+
+    # 2) 跨 host 回退：只认精确路径，且在全部 host 中必须唯一命中。
+    #    通配 * 规则（hjm 的兜底、S3 桶）不参与回退，否则会抢先返回空响应。
+    cands = []
+    for other, sub in routes.items():
+        if other == host:
+            continue
+        r = _match_in_host(sub, method, path, exact_only=True)
+        if r is not None:
+            cands.append((other, r))
+
+    if len(cands) == 1:
+        other, r = cands[0]
+        log("ROUTE-FALLBACK  host=%s 无匹配，按路径回退到 %s" % (host, other))
+        return r
+
+    if len(cands) > 1:
+        # 多个 host 都有这条精确路径：选「有更多精确路由」的那个通常更具体，
+        # 但为避免发错响应，这里仍然拒绝猜测，只记录。
+        log("ROUTE-AMBIGUOUS host=%s path=%s 精确命中 %d 个 host，不猜测：%s"
+            % (host, path, len(cands), ", ".join(c[0] for c in cands)))
+        return None
+
+    # 3) 最后才回落到本 host 的通配 *。
+    #    这一步专门用来吃掉 S3 预签名上传（PUT /hunter-profile/...?X-Amz-...），
+    #    客户端连的是 127.1.33.7，所以必须让 127.1.33.7 自己有 * 规则。
+    if isinstance(h, dict):
+        star = _match_in_host(h, method, path, exact_only=False)
+        if star is not None:
+            return star
     return None
 
 
@@ -660,6 +706,150 @@ async def forward_upstream(host, method, path, headers, body):
 
 
 # ---------------------------------------------------------------------------
+# HTTP/2（ALPN = h2）
+#   实测真实 Capcom 服务器在客户端同时提供 h2 与 http/1.1 时优先选 h2，
+#   所以客户端可能按 h2 发请求。这里用 h2 库做最小可用的服务端：
+#   解析 :method / :path / :authority，复用同一套 routes.json 回放逻辑。
+# ---------------------------------------------------------------------------
+async def _h2_respond(conn, writer, peer, stream_id, st):
+    """对一个已收完请求体的 h2 stream 生成并发送响应。"""
+    host = (st["host"] or "").split(":")[0].strip()
+    method, path = st["method"], st["path"]
+
+    STATS["req"] += 1
+    base = record_request(host, method, path, {}, st["body"],
+                          {"peer": str(peer), "alpn": "h2"})
+
+    if CFG["upstream_live"]:
+        ustatus, uh, ubody, uerr = await forward_upstream(host, method, path, {}, st["body"])
+        if ustatus is not None:
+            status = ustatus
+            ctype = (uh or {}).get("content-type", "application/msgpack")
+            resp = ubody
+            matched = "upstream"
+            STATS["hit"] += 1
+            log("UPSTREAM   %-38s %-6s %s -> %d  %d B" % (host, method, path, status, len(resp)))
+        else:
+            status = 502
+            ctype = "application/json"
+            resp = json.dumps({"error": "upstream_unreachable",
+                               "detail": str(uerr)}).encode("utf-8")
+            matched = "upstream_fail"
+            STATS["unmatched"] += 1
+    else:
+        route = find_route(host, method, path)
+        if route is not None:
+            status = int(route.get("status", 200))
+            ctype = route.get("content_type", "application/msgpack")
+            resp = build_body(route.get("body", {}), ctype)
+            STATS["hit"] += 1
+            matched = "routes"
+            log("HIT        %-38s %-6s %s -> %d B" % (host, method, path, len(resp)))
+        else:
+            status = 200
+            ctype = "application/msgpack"
+            resp = DEFAULT_BODY
+            matched = "default"
+            STATS["unmatched"] += 1
+            log("UNMATCHED  %-38s %-6s %s  (%d B)"
+                % (host, method, path, len(st["body"])))
+
+    record_response(base, status, {"content_type": ctype}, resp, matched)
+
+    headers = [
+        (":status", str(status)),
+        ("content-type", ctype),
+        ("content-length", str(len(resp))),
+        ("server", "MHWilds-Offline-Stub"),
+    ]
+    try:
+        conn.send_headers(stream_id, headers, end_stream=(len(resp) == 0))
+        if resp:
+            conn.send_data(stream_id, resp, end_stream=True)
+        writer.write(conn.data_to_send())
+        await writer.drain()
+    except Exception as e:
+        log("HTTP/2  响应发送失败（stream %d）：%s" % (stream_id, e))
+
+
+async def handle_h2(reader, writer, peer, sni, first):
+    """HTTP/2 连接主循环。first 是已读到的首包（含 preface）。"""
+    try:
+        import h2.config
+        import h2.connection
+        import h2.events
+    except ImportError:
+        log("HTTP/2  缺少 h2 库，无法服务 h2 连接：python -m pip install h2")
+        return
+
+    cfg = h2.config.H2Configuration(client_side=False, header_encoding="utf-8")
+    conn = h2.connection.H2Connection(config=cfg)
+    conn.initiate_connection()
+    writer.write(conn.data_to_send())
+    await writer.drain()
+    log("HTTP/2  %-40s 已建立（SNI=%s）" % (str(peer), sni or "-"))
+
+    streams = {}
+    try:
+        buf = first
+        while True:
+            if buf:
+                try:
+                    events = conn.receive_data(buf)
+                except Exception as e:
+                    log("HTTP/2  %-40s 帧解析失败：%s" % (str(peer), e))
+                    break
+                buf = b""
+                for ev in events:
+                    if isinstance(ev, h2.events.RequestReceived):
+                        hdrs = dict(ev.headers)
+                        streams[ev.stream_id] = {
+                            "method": hdrs.get(":method", "GET"),
+                            "path": hdrs.get(":path", "/"),
+                            "host": hdrs.get(":authority", sni or ""),
+                            "body": b"",
+                        }
+                        log("HTTP/2  %-40s #%d %s %s"
+                            % (str(peer), ev.stream_id,
+                               hdrs.get(":method", "GET"), hdrs.get(":path", "/")))
+                    elif isinstance(ev, h2.events.DataReceived):
+                        st = streams.get(ev.stream_id)
+                        if st is not None:
+                            st["body"] += ev.data
+                        try:
+                            conn.acknowledge_received_data(ev.flow_controlled_length, ev.stream_id)
+                        except Exception:
+                            pass
+                    elif isinstance(ev, h2.events.StreamEnded):
+                        st = streams.pop(ev.stream_id, None)
+                        if st is not None:
+                            await _h2_respond(conn, writer, peer, ev.stream_id, st)
+                    elif isinstance(ev, h2.events.ConnectionTerminated):
+                        return
+                out = conn.data_to_send()
+                if out:
+                    writer.write(out)
+                    await writer.drain()
+
+            data = await reader.read(65536)
+            if not data:
+                break
+            buf = data
+    except (ConnectionResetError, BrokenPipeError, asyncio.IncompleteReadError):
+        pass
+    except Exception:
+        STATS["err"] += 1
+        log("HTTP/2  %-40s 异常：\n%s" % (str(peer), traceback.format_exc()))
+    finally:
+        log("HTTP/2  %-40s 连接结束" % str(peer))
+        try:
+            writer.close()
+            await writer.wait_closed()
+        except Exception:
+            pass
+
+
+# ---------------------------------------------------------------------------
 # 连接处理
 # ---------------------------------------------------------------------------
 async def handle(reader, writer):
@@ -676,6 +866,16 @@ async def handle(reader, writer):
         except Exception:
             pass
 
+    # 记录每一次连接建立：客户端在 TLS 之后立刻断开时，这里就是唯一证据
+    # local 是本端实际接收连接的地址 —— 如果是 127.1.33.7 之类，说明有代理在改道
+    local = None
+    try:
+        local = writer.get_extra_info("sockname")
+    except Exception:
+        pass
+    log("CONN  peer=%-24s local=%-22s SNI=%-38s ALPN=%-8s TLS=%s"
+        % (str(peer), str(local), sni or "-", alpn or "-", tls_ver or "-"))
+
     extra = {"peer": str(peer), "sni": sni, "alpn": alpn, "tls": tls_ver}
 
     try:
@@ -683,22 +883,41 @@ async def handle(reader, writer):
             try:
                 first = await asyncio.wait_for(reader.read(64), timeout=60)
             except asyncio.TimeoutError:
+                log("CONN  %-40s 60 秒无数据，关闭" % str(peer))
                 break
             if not first:
+                log("CONN  %-40s 客户端关闭（未发任何数据）" % str(peer))
                 break
+
+            # ---- 诊断：把客户端握手后发来的原始字节记下来 ----
+            # 目的：区分「客户端根本没发数据」和「发了但不是完整 HTTP 头」。
+            # 前者是证书被拒（pinning）；后者是协议不同（例如二进制的明文预热包）。
+            try:
+                log("RAW   peer=%s SNI=%s first%d=%r"
+                    % (str(peer), sni or "-", len(first), first[:64]))
+            except Exception:
+                pass
+            # ------------------------------------------------
 
             if first.startswith(b"PRI * HTTP/2.0"):
                 STATS["h2"] += 1
-                log("HTTP/2 preface (SNI=%s) —— 本桩只支持 HTTP/1.1，记录后关闭" % sni)
-                writer.write(build_http1(505, msgpack.packb({"error": "h2 not supported"}, use_bin_type=True), close=True))
-                await writer.drain()
-                break
+                log("HTTP/2 preface (SNI=%s) —— 转入 h2 处理" % (sni or "-"))
+                await handle_h2(reader, writer, peer, sni, first)
+                return
 
             # 把已读字节塞回去：重新拼一个 reader 不便，改用缓冲前缀
             prefix = first
             while b"\r\n\r\n" not in prefix:
-                more = await reader.read(4096)
+                try:
+                    more = await asyncio.wait_for(reader.read(4096), timeout=10)
+                except asyncio.TimeoutError:
+                    # 关键诊断：客户端发了数据但 10 秒内凑不出完整 HTTP 头
+                    log("RAW   %-40s 头部不完整，10 秒超时。已收 %d 字节: %r"
+                        % (str(peer), len(prefix), prefix[:96]))
+                    break
                 if not more:
+                    log("RAW   %-40s 头部不完整，客户端断开。已收 %d 字节: %r"
+                        % (str(peer), len(prefix), prefix[:96]))
                     break
                 prefix += more
             if b"\r\n\r\n" not in prefix:
@@ -719,16 +938,26 @@ async def handle(reader, writer):
                     headers[k.strip().lower()] = v.strip()
 
             # body
+            # 注意：存档上传（PUT /hunter-profile/...）单次可达 800KB 以上，
+            # 必须带超时、且用 list 累积避免 O(n^2) 拷贝，否则会拖住整个连接。
             body = b""
             cl = int(headers.get("content-length", "0") or 0)
             if cl > 0:
-                body = rest
-                while len(body) < cl:
-                    more = await reader.read(cl - len(body))
+                chunks = [rest] if rest else []
+                got = len(rest)
+                while got < cl:
+                    try:
+                        more = await asyncio.wait_for(reader.read(min(cl - got, 262144)), timeout=30)
+                    except asyncio.TimeoutError:
+                        log("BODY  %-40s 读取超时（已收 %d / %d 字节）" % (str(peer), got, cl))
+                        break
                     if not more:
                         break
-                    body += more
-                body = body[:cl]
+                    chunks.append(more)
+                    got += len(more)
+                body = b"".join(chunks)[:cl]
+                if got >= cl:
+                    log("BODY  %-40s %s %s  已收 %d 字节" % (str(peer), method, path[:40], len(body)))
             elif rest:
                 body = rest
 
@@ -814,7 +1043,10 @@ def make_context(outdir):
             continue
         c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         c.load_cert_chain(crt, key)
-        c.set_alpn_protocols(["http/1.1"])
+        # 真实 Capcom 服务器优先协商 h2（实测 offer=h2,http/1.1 -> selected=h2）。
+        # 只宣告 http/1.1 时，要求 h2 的客户端可能在握手后立刻中止、不发请求。
+        # 这里同时宣告两者，兼容两种情况。
+        c.set_alpn_protocols(["h2", "http/1.1"])
         c.minimum_version = ssl.TLSVersion.TLSv1_2
         ctxs[d] = c
 
@@ -824,7 +1056,25 @@ def make_context(outdir):
         ctxs["127.0.0.1"] = first
         ctxs["localhost"] = first
 
-    default = next(iter(ctxs.values()), None)
+    # 无 SNI 连接的兜底证书。
+    # 之前用 DOMAINS[0]（hjm）当 default，但游戏会连 127.1.33.7 这类回环地址
+    # 且不带 SNI —— 客户端按 IP 校验证书时，hjm 那张没有对应 IP SAN，
+    # 校验失败就直接断开、连 HTTP 请求都不发。所以这里换用专门签发的
+    # _default 证书（含 127.1.33.7 / 127.0.0.1 等 IP SAN + 全部域名）。
+    fallback = ctxs.get(DOMAINS[0])
+    dcrt = os.path.join(CERTS, "leaf", "_default.crt")
+    dkey = os.path.join(CERTS, "leaf", "_default.key")
+    if os.path.exists(dcrt) and os.path.exists(dkey):
+        c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        c.load_cert_chain(dcrt, dkey)
+        c.set_alpn_protocols(["h2", "http/1.1"])
+        c.minimum_version = ssl.TLSVersion.TLSv1_2
+        fallback = c
+        log("无 SNI 兜底证书：_default（含回环 IP SAN）")
+    else:
+        log("未找到 _default 证书，无 SNI 连接将回落 %s（可能被客户端拒绝）" % DOMAINS[0])
+
+    default = fallback
     if default is None:
         return None, None
 
@@ -856,7 +1106,7 @@ async def amain(args):
     log("  bind      : %s:%d" % (args.host, args.port))
     log("  capture   : %s" % CAPTURE)
     log("  routes    : %s" % ROUTES)
-    log("  tls       : %s" % ("off" if args.no_tls else "on (ALPN=http/1.1)"))
+    log("  tls       : %s" % ("off" if args.no_tls else "on (ALPN=h2,http/1.1)"))
     log("=" * 70)
 
     ctx = None

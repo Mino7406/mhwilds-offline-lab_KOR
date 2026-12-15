@@ -1,18 +1,35 @@
 @echo off
-chcp 936 >nul 2>&1
+rem ============================================================
+rem  MHWilds Ascendance OBT - offline kit launcher
+rem
+rem  [UTF-8 BOOTSTRAP - keep this block pure ASCII]
+rem  This file is UTF-8 without BOM. cmd.exe parses script bytes
+rem  using the current console code page. On a Chinese Windows the
+rem  default is 936 (GBK), so UTF-8 Chinese text gets mis-decoded
+rem  and split into broken commands such as 'em' / '_b' / 'CA'.
+rem  Fix: switch to 65001 first, then re-enter this file once with
+rem  a sentinel argument so the whole file is parsed as UTF-8.
+rem ============================================================
+if /i "%~1"=="--utf8" goto utf8_ready
+chcp 65001 >nul 2>&1
+"%ComSpec%" /c ""%~f0" --utf8"
+exit /b
+
+:utf8_ready
+chcp 65001 >nul 2>&1
 setlocal EnableDelayedExpansion
-title MHWilds Ascendance - ÀëÕ¾Ì¨ Offline Kit
+title MHWilds Ascendance - ç¦»ç«™å° Offline Kit
 
 cd /d "%~dp0"
 
 rem ============================================================
-rem  MHWilds Ascendance OBT - Ò»Õ¾Ê½ÀëÕ¾¹¤¾ß
-rem  Ä¿Â¼Ô¼¶¨: _kit\Start.cmd Óë _b\ Í¬¼¶
+rem  MHWilds Ascendance OBT - ä¸€ç«™å¼ç¦»ç«™å·¥å…·
+rem  ç›®å½•çº¦å®š: _kit\Start.cmd ä¸Ž _b\ åŒçº§
 rem ============================================================
 
 set "PS=powershell -NoProfile -ExecutionPolicy Bypass -File"
 
-rem ---- Â·¾¶×ÔÊÊÓ¦£ºÖ§³Ö Start.cmd ·ÅÔÚ¸ùÄ¿Â¼£¬Ò²Ö§³Ö·ÅÔÚ _kit\ Àï ----
+rem ---- è·¯å¾„è‡ªé€‚åº”ï¼šæ”¯æŒ Start.cmd æ”¾åœ¨æ ¹ç›®å½•ï¼Œä¹Ÿæ”¯æŒæ”¾åœ¨ _kit\ é‡Œ ----
 set "KITPS="
 set "CORE="
 if exist "%~dp0_b\stub\stub_server.py" (
@@ -26,14 +43,14 @@ if exist "%~dp0_b\stub\stub_server.py" (
 if not defined CORE (
   cls
   echo ============================================================
-  echo   ÕÒ²»µ½ºËÐÄÄ¿Â¼ _b
+  echo   æ‰¾ä¸åˆ°æ ¸å¿ƒç›®å½• _b
   echo ============================================================
   echo.
-  echo   µ±Ç°½Å±¾: %~dp0
-  echo   ÒÑ³¢ÊÔ:   %~dp0_b
+  echo   å½“å‰è„šæœ¬: %~dp0
+  echo   å·²å°è¯•:   %~dp0_b
   echo             %~dp0..\_b
   echo.
-  echo   ÇëÈ·ÈÏ½âÑ¹ÍêÕû£¬_b Ä¿Â¼Óë Start.cmd Í¬¼¶»òÔÚÆäÉÏÒ»²ã¡£
+  echo   è¯·ç¡®è®¤è§£åŽ‹å®Œæ•´ï¼Œ_b ç›®å½•ä¸Ž Start.cmd åŒçº§æˆ–åœ¨å…¶ä¸Šä¸€å±‚ã€‚
   echo.
   pause
   exit /b 1
@@ -41,10 +58,10 @@ if not defined CORE (
 if not exist "%KITPS%\status.ps1" (
   cls
   echo ============================================================
-  echo   ÕÒ²»µ½ kit ½Å±¾Ä¿Â¼
+  echo   æ‰¾ä¸åˆ° kit è„šæœ¬ç›®å½•
   echo ============================================================
   echo.
-  echo   ÒÑ³¢ÊÔ: %KITPS%
+  echo   å·²å°è¯•: %KITPS%
   echo.
   pause
   exit /b 1
@@ -55,19 +72,18 @@ cls
 call :banner
 call :quickstatus
 echo.
-echo   [1]  Ò»¼ü°²×°        Éú³ÉÖ¤Êé¡¢ÐÅÈÎ CA¡¢ÖØ¶¨Ïò hosts
-echo   [2]  Æô¶¯            Æð×®²¢Æô¶¯ÓÎÏ·
-echo   [3]  Í£Ö¹            ¹Ø±Õ×®
-echo   [4]  ×´Ì¬¼ì²é        ×® / hosts / CA / ½ø³Ì
-echo   [5]  Steam Î±×°      °²×°»òÒÆ³ýÄ£Äâ²ã
-echo   [6]  Ê±¼äÓë OBT      ºöÂÔÊ±ÇøÓëÆÚÏÞ
-echo   [7]  Ð¶ÔØ            ÒÆ³ý hosts / CA
-echo   [8]  ´ò¿ªÈÕÖ¾Ä¿Â¼
-echo   [0]  ÍË³ö
+echo   [1]  ä¸€é”®å®‰è£…        ç”Ÿæˆè¯ä¹¦ã€ä¿¡ä»» CAã€é‡å®šå‘ hosts
+echo   [2]  å¯åŠ¨            èµ·æ¡©å¹¶å¯åŠ¨æ¸¸æˆ
+echo   [3]  åœæ­¢            å…³é—­æ¡©
+echo   [4]  çŠ¶æ€æ£€æŸ¥        æ¡© / hosts / CA / è¿›ç¨‹
+echo   [5]  Steam ä¼ªè£…      å®‰è£…æˆ–ç§»é™¤æ¨¡æ‹Ÿå±‚
+echo   [6]  æ—¶é—´ä¸Ž OBT      å¿½ç•¥æ—¶åŒºä¸ŽæœŸé™
+echo   [7]  å¸è½½            ç§»é™¤ hosts / CA
+echo   [8]  æ‰“å¼€æ—¥å¿—ç›®å½•
+echo   [0]  é€€å‡º
 echo.
 set "SEL="
-set /p "SEL=  ÇëÑ¡Ôñ: "
-if not defined SEL goto do_exit
+set /p "SEL=  è¯·é€‰æ‹©: "
 
 if "!SEL!"=="1" goto do_install
 if "!SEL!"=="2" goto do_start
@@ -83,21 +99,27 @@ goto menu
 rem ------------------------------------------------------------
 :banner
 echo ============================================================
-echo   MHWilds Ascendance OBT  -  ÀëÕ¾Ì¨ (Offline Kit)
+echo   MHWilds Ascendance OBT  -  ç¦»ç«™å° (Offline Kit)
 echo ============================================================
 exit /b 0
 
 :quickstatus
-set "ST_STUB=Î´ÔËÐÐ"
-set "ST_HOSTS=Î´ÅäÖÃ"
-set "ST_CA=Î´°²×°"
-for /f "usebackq tokens=1,* delims==" %%a in (`%PS% "%KITPS%\status.ps1" -Quick 2^>nul`) do (
-  if "%%a"=="STUB"  set "ST_STUB=%%b"
-  if "%%a"=="HOSTS" set "ST_HOSTS=%%b"
-  if "%%a"=="CA"    set "ST_CA=%%b"
+set "ST_STUB=æœªè¿è¡Œ"
+set "ST_HOSTS=æœªé…ç½®"
+set "ST_CA=æœªå®‰è£…"
+rem ç¼“å­˜æ–‡ä»¶å¸¦æœ¬è¿›ç¨‹ PIDï¼Œé¿å…åŒæ—¶å¼€ä¸¤ä¸ªçª—å£æ—¶äº’ç›¸å ç”¨åŒä¸€ä¸ªæ–‡ä»¶
+set "ST_FILE=%TEMP%\_kit_st_%RANDOM%%RANDOM%.txt"
+%PS% "%KITPS%\status.ps1" -Quick >"%ST_FILE%" 2>nul
+if exist "%ST_FILE%" (
+  for /f "usebackq tokens=1,* delims==" %%a in ("%ST_FILE%") do (
+    if "%%a"=="STUB"  set "ST_STUB=%%b"
+    if "%%a"=="HOSTS" set "ST_HOSTS=%%b"
+    if "%%a"=="CA"    set "ST_CA=%%b"
+  )
+  del "%ST_FILE%" >nul 2>&1
 )
 echo.
-echo   ×´Ì¬:  ×® !ST_STUB!   ^|   hosts !ST_HOSTS!   ^|   CA !ST_CA!
+echo   çŠ¶æ€:  æ¡© !ST_STUB!   ^|   hosts !ST_HOSTS!   ^|   CA !ST_CA!
 exit /b 0
 
 rem ------------------------------------------------------------
@@ -153,7 +175,7 @@ goto menu
 if exist "%CORE%\logs" (
   start "" "%CORE%\logs"
 ) else (
-  echo   ÈÕÖ¾Ä¿Â¼²»´æÔÚ£¬ÏÈÔËÐÐ¹ý¹¤¾ßÔÙ¿´¡£
+  echo   æ—¥å¿—ç›®å½•ä¸å­˜åœ¨ï¼Œå…ˆè¿è¡Œè¿‡å·¥å…·å†çœ‹ã€‚
   timeout /t 2 >nul
 )
 goto menu

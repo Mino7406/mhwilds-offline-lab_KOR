@@ -1,0 +1,28 @@
+# ---- 证书私钥（绝不提交）----
+*.key
+_b/certs/leaf/
+_b/certs/ca/
+
+# ---- 抓包与日志（含 token / 签名）----
+_b/capture/
+_b/logs/
+
+# ---- Steam 模拟层二进制（版权风险）----
+_b/steam_emu/payload/
+_b/steam_emu/steamclient_mode/
+_b/steam_emu/*.7z
+
+# ---- 备份 ----
+*.bak
+*.bak_*
+*.orig
+*.disabled
+
+# ---- 运行时产物 ----
+__pycache__/
+*.pyc
+.dsh/
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
