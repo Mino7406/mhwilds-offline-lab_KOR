@@ -91,13 +91,10 @@ exit /b 0
 set "ST_STUB=Î´ÔËÐÐ"
 set "ST_HOSTS=Î´ÅäÖÃ"
 set "ST_CA=Î´°²×°"
-%PS% "%KITPS%\status.ps1" -Quick >"%TEMP%\_kit_st.txt" 2>nul
-if exist "%TEMP%\_kit_st.txt" (
-  for /f "usebackq tokens=1,* delims==" %%a in ("%TEMP%\_kit_st.txt") do (
-    if "%%a"=="STUB"  set "ST_STUB=%%b"
-    if "%%a"=="HOSTS" set "ST_HOSTS=%%b"
-    if "%%a"=="CA"    set "ST_CA=%%b"
-  )
+for /f "usebackq tokens=1,* delims==" %%a in (`%PS% "%KITPS%\status.ps1" -Quick 2^>nul`) do (
+  if "%%a"=="STUB"  set "ST_STUB=%%b"
+  if "%%a"=="HOSTS" set "ST_HOSTS=%%b"
+  if "%%a"=="CA"    set "ST_CA=%%b"
 )
 echo.
 echo   ×´Ì¬:  ×® !ST_STUB!   ^|   hosts !ST_HOSTS!   ^|   CA !ST_CA!
