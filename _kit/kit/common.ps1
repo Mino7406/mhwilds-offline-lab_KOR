@@ -18,6 +18,30 @@ function Get-KitPaths {
     }
 }
 
+# 读取桩的绑定地址：_b\stub\bind.conf 里一行 "IP PORT"
+# 默认 127.0.0.1 443；需要避开 127.0.0.1:443 占用时改成 127.0.0.2 443。
+# hosts 里写的 IP 必须与这里一致，所以 install_hosts.ps1 也读同一个文件。
+function Get-StubBind {
+    $conf = Join-Path (Get-KitPaths).Stub "bind.conf"
+    $hostAddr = "127.0.0.1"
+    $portAddr = 443
+    if (Test-Path $conf) {
+        foreach ($line in (Get-Content $conf -Encoding UTF8)) {
+            $t = $line.Trim()
+            if (-not $t) { continue }
+            if ($t.StartsWith("#")) { continue }
+            $parts = $t -split '\s+'
+            if ($parts.Count -ge 1) { $hostAddr = $parts[0] }
+            if ($parts.Count -ge 2) {
+                $n = 0
+                if ([int]::TryParse($parts[1], [ref]$n) -and $n -gt 0 -and $n -lt 65536) { $portAddr = $n }
+            }
+            break
+        }
+    }
+    return @{ Host = $hostAddr; Port = $portAddr }
+}
+
 function Test-GameRoot([string]$dir) {
     if (-not $dir) { return $false }
     try {
@@ -72,7 +96,7 @@ function Get-GameDir {
     }
 
     # 2) 已知默认位置
-    $guess = "<GAME_DIR>"
+    $guess = "E:\SteamLibrary\steamapps\common\MonsterHunterWildsBetatest"
     if (Test-GameRoot $guess) { return $guess }
 
     # 3) 从 Steam 库配置里找
@@ -133,15 +157,68 @@ function Test-Admin {
     return $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-function Test-StubRunning {
-    $c = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-    return [bool]$c
+# 桩的监听地址来自 _b\stub\bind.conf（默认 127.0.0.1 443）
+$script:STUB_BIND = Get-StubBind
+$script:STUB_HOST = $script:STUB_BIND.Host
+$script:STUB_PORT = $script:STUB_BIND.Port
+
+function Get-StubAddress {
+    return ($script:STUB_HOST + ":" + $script:STUB_PORT)
+}
+
+# 判断某个 PID 是不是我们的桩：看命令行里有没有 stub_server.py
+# 只按端口判定会误伤占用 443 的其它程序（例如 steamcommunity_302、其它本地代理）
+function Test-StubProcess([int]$processId) {
+    if (-not $processId) { return $false }
+    try {
+        $p = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $processId) -ErrorAction Stop
+    } catch {
+        return $false
+    }
+    if (-not $p -or -not $p.CommandLine) { return $false }
+    return ($p.CommandLine -match 'stub_server\.py')
 }
 
 function Get-StubPid {
-    $c = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($c) { return $c.OwningProcess }
+    # 1) 先按命令行精确找桩（最可靠，不依赖端口）
+    $procs = Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+             Where-Object { $_.CommandLine -and $_.CommandLine -match 'stub_server\.py' }
+    if ($procs) { return ($procs | Select-Object -First 1).ProcessId }
+
+    # 2) 兜底：我们自己的监听地址上有连接，且确实是 python 起的桩
+    $c = Get-NetTCPConnection -LocalPort $script:STUB_PORT -State Listen -ErrorAction SilentlyContinue |
+         Where-Object { $_.LocalAddress -eq $script:STUB_HOST } | Select-Object -First 1
+    if ($c -and (Test-StubProcess $c.OwningProcess)) { return $c.OwningProcess }
     return $null
+}
+
+function Test-StubRunning {
+    return [bool](Get-StubPid)
+}
+
+# 我们的监听地址被非桩程序占用时给出明确提示
+function Get-StubPortOwner {
+    $c = Get-NetTCPConnection -LocalPort $script:STUB_PORT -State Listen -ErrorAction SilentlyContinue |
+         Where-Object { $_.LocalAddress -eq $script:STUB_HOST } | Select-Object -First 1
+    if (-not $c) { return $null }
+    $name = "PID " + $c.OwningProcess
+    try {
+        $p = Get-Process -Id $c.OwningProcess -ErrorAction Stop
+        $name = $p.ProcessName + " (PID " + $c.OwningProcess + ")"
+    } catch { }
+    return $name
+}
+
+# 443 上的其它占用者（当桩不在 127.0.0.1 时用于诊断提示）
+function Get-Loopback443Owner {
+    $c = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue |
+         Where-Object { $_.LocalAddress -eq "127.0.0.1" } | Select-Object -First 1
+    if (-not $c) { return $null }
+    try {
+        $p = Get-Process -Id $c.OwningProcess -ErrorAction Stop
+        return ($p.ProcessName + " (PID " + $c.OwningProcess + ")")
+    } catch { }
+    return ("PID " + $c.OwningProcess)
 }
 
 function Test-HostsConfigured {

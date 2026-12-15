@@ -1,0 +1,104 @@
+============================================================
+  MHWilds Ascendance OBT  -  离站台 (Offline Kit)
+============================================================
+
+【解压后怎么用】
+
+  双击本目录下的 Start.cmd，跟着菜单走：
+
+    [1] 一键安装     生成证书、信任 CA、重定向 hosts
+    [2] 启动         起桩并启动游戏
+    [3] 停止         关闭桩
+    [4] 状态检查     桩 / hosts / CA / 进程
+    [5] Steam 伪装   安装或移除 Goldberg 模拟层
+    [6] 时间与 OBT   忽略时区与期限
+    [7] 卸载         移除 hosts / CA
+
+  第一次用只需 [1] -> [2]。
+
+
+【环境要求】
+
+  - Windows 10 / 11 x64
+  - Python 3.11 或更高（安装时勾选 Add to PATH）
+  - 首次运行会自动 pip 安装 msgpack、h2、cryptography
+
+
+【443 端口被占用怎么办】
+
+  hosts 只能把域名指到某个 IP，改不了端口，客户端请求的是 https 的 443，
+  所以桩必须占 443 端口。如果这个端口被别的程序占了（比如
+  steamcommunity_302、加速器、本地代理），菜单 [2] 启动会失败。
+
+  两种处理方式：
+
+    1) 让出端口（推荐）
+       退出占用 443 的程序，再回菜单选 [2]。
+
+    2) 换一个回环地址
+       打开 _b\stub\bind.conf，把第一行改成：
+
+           127.0.0.2 443
+
+       然后回菜单重跑一次 [1] 一键安装（让 hosts 跟着改），再选 [2]。
+       Windows 整个 127.0.0.0/8 都是本机回环，所以桩绑 127.0.0.2:443
+       可以和占着 127.0.0.1:443 的程序各占各的，互不影响。
+
+  想确认是谁占着 443，在 PowerShell 里跑：
+
+     Get-NetTCPConnection -LocalPort 443 -State Listen |
+       Select-Object LocalAddress,OwningProcess
+
+
+【找不到游戏目录怎么办】
+
+  工具会自动扫 Steam 库和常见盘符。如果都没找到，会提示你手动输入，可以填：
+
+    - 游戏根目录（含 MonsterHunterWilds.exe）
+    - Steam 库根目录（含 steamapps）
+    - steamapps 目录、common 目录
+    - 直接把文件夹拖进窗口
+
+  也可以带参数直接指定：
+    powershell -ExecutionPolicy Bypass -File _kit\kit\start.ps1 -GameDir "你的路径"
+
+
+【Steam 伪装怎么用】
+
+  官方关服后 Steam 可能不再允许启动该 App。这时：
+
+    1. 下载 Goldberg（https://github.com/alex47exe/gse_fork/releases）
+    2. 取 release/regular/x64/steam_api64.dll
+    3. 放到 _b\steam_emu\payload\steam_api64.dll
+    4. 退出游戏和 Steam，菜单选 [5] 安装
+
+  原 DLL 会自动备份为 steam_api64.dll.orig，随时可卸载恢复。
+
+
+【时间与时区】
+
+  菜单 [6] 会把所有时间窗口检查一遍：
+
+    - OBT 有效期（system.json -> obt_info.end_time）
+    - 令牌过期（rebe_token 的 exp）
+    - 响应里的窗口字段（StartTime / EndTime / Expire*）
+    - 桩返回的 Date 头
+
+  全部拉成远期（2023-11 ~ 2050-01）之后，客户端看到的窗口与时区无关，
+  系统时间拨到哪一年都不影响进入游戏。
+
+
+【不想用了怎么还原】
+
+  菜单选 [7]，会停桩、移除 hosts、卸载根证书。
+  想连 Steam 伪装一起卸，就运行：
+    powershell -ExecutionPolicy Bypass -File _kit\kit\uninstall.ps1 -All
+
+
+【出问题看哪里】
+
+  _b\logs\server.out      桩的请求日志（HIT = 命中回放）
+  _b\logs\ws_*.log         WebSocket 帧记录
+  _b\capture\              抓包（在线模式下录制）
+
+  常见错误码对照见 README.md。

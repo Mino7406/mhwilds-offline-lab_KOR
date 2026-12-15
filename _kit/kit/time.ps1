@@ -4,6 +4,18 @@
 $P = Get-KitPaths
 $routesPath = Join-Path $P.Stub "routes.json"
 
+# Windows PowerShell 5.1 没有 [Convert]::FromHexString（.NET 5+ 才有），这里自己实现
+function ConvertFrom-HexString([string]$hex) {
+    if (-not $hex) { return [byte[]]@() }
+    $hex = $hex -replace '[\s-]', ''
+    if ($hex.Length % 2 -ne 0) { throw "十六进制长度不是偶数" }
+    $bytes = New-Object byte[] ($hex.Length / 2)
+    for ($i = 0; $i -lt $bytes.Length; $i++) {
+        $bytes[$i] = [Convert]::ToByte($hex.Substring($i * 2, 2), 16)
+    }
+    return $bytes
+}
+
 Write-Head "时间与 OBT 体检"
 
 if (-not (Test-Path $routesPath)) { Write-Err2 ("找不到 " + $routesPath); return }
@@ -48,7 +60,7 @@ foreach ($hp in @(
     $host0, $path0, $m0 = $hp
     $node = $routes.$host0.$path0.$m0
     if (-not $node -or -not $node.body.__raw_hex) { continue }
-    $raw = [Convert]::FromHexString($node.body.__raw_hex)
+    $raw = ConvertFrom-HexString $node.body.__raw_hex
     $txt = [Text.Encoding]::UTF8.GetString($raw)
     if ($txt -match '"rebe_token"\s*:\s*"([^"]+)"') {
         $tok = $Matches[1]

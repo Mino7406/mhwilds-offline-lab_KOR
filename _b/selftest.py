@@ -8,7 +8,7 @@
 - 确认 capture/ 下生成了录制文件
 
 前提：服务已在 443 监听（python _b/stub/stub_server.py）
-用法：python _b/selftest.py [--port 443]
+用法：python _b/selftest.py [--host 127.0.0.2] [--port 443]
 """
 
 import argparse
@@ -39,7 +39,7 @@ def make_ctx():
     return ctx
 
 
-def one_request(domain, port, path, payload):
+def one_request(domain, host, port, path, payload):
     ctx = make_ctx()
     body = msgpack.packb(payload, use_bin_type=True)
     req = (
@@ -50,7 +50,7 @@ def one_request(domain, port, path, payload):
         "Connection: close\r\n"
         "\r\n"
     ) % (path, domain, len(body))
-    with socket.create_connection(("127.0.0.1", port), timeout=8) as raw:
+    with socket.create_connection((host, port), timeout=8) as raw:
         with ctx.wrap_socket(raw, server_hostname=domain) as s:
             cert = s.getpeercert()
             cn = None
@@ -77,6 +77,8 @@ def one_request(domain, port, path, payload):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="127.0.0.2",
+                    help="桩的监听地址（默认 127.0.0.2，避开 127.0.0.1 上的其它本地服务）")
     ap.add_argument("--port", type=int, default=443)
     args = ap.parse_args()
 
@@ -85,14 +87,14 @@ def main():
         return 2
 
     print("=" * 74)
-    print("SNI / 证书链 / msgpack 自测  (port=%d)" % args.port)
+    print("SNI / 证书链 / msgpack 自测  (%s:%d)" % (args.host, args.port))
     print("=" * 74)
 
     ok = True
     for d in DOMAINS:
         try:
             cert, cn, status, headers, body = one_request(
-                d, args.port, "/__selftest__", {"probe": d, "n": 1}
+                d, args.host, args.port, "/__selftest__", {"probe": d, "n": 1}
             )
         except ssl.SSLCertVerificationError as e:
             print("  [FAIL] %-40s 证书校验失败：%s" % (d, e))

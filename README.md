@@ -7,6 +7,26 @@
 
 ---
 
+## ✅ 当前状态（2026-12-15）
+
+**单人在线模式已完整跑通**，实测走通全流程无报错：
+
+```
+启动 → 选语言 → 选国家 → 用户协议 → 创建角色 → 登录 → 进大厅
+     → 加载存档 → 进入游戏 → 接任务 → 进入任务场景 → 任务返回 → 保存
+```
+
+| 功能 | 状态 |
+|---|---|
+| 单人在线（含任务、保存） | ✅ **完整可用** |
+| 创建私人大厅 | ⚠️ 卡在「正在连接中」（见 `交接文档-第三阶段.md` 第七节） |
+| 多人大厅 / 联机 | ❌ 协议层为专用服务器架构，非 P2P，无数据基础 |
+
+> 路由共 **45 条**，覆盖登录 → 大厅 → 任务 → 结算全流程。
+> 详细技术细节见 `交接文档-第三阶段.md`（R1152 根因、证书、HTTP/2、路由回退等）。
+
+---
+
 ## 为什么需要它
 
 OBT 客户端有硬性的在线依赖，关服后表现为三类错误：
@@ -37,7 +57,7 @@ OBT 客户端有硬性的在线依赖，关服后表现为三类错误：
 
 ```
 游戏客户端
-   │  hosts 重定向（12 个域名 → 127.0.0.1）
+   │  hosts 重定向（13 个域名 → 本地回环）
    ▼
 本地 TLS 桩 :443  ── HTTPS(自签 CA) ──► HTTP 路由 / WebSocket 桩
    │
@@ -102,7 +122,7 @@ OBT 客户端有硬性的在线依赖，关服后表现为三类错误：
 ### 0. 环境
 
 - Windows 10/11 x64，Python 3.11+
-- `pip install msgpack h2`
+- `pip install msgpack h2 cryptography`
 
 ### 1. 生成并信任证书
 
@@ -119,11 +139,41 @@ certutil -addstore -user Root "_b\certs\ca\rootCA.crt"
 powershell -ExecutionPolicy Bypass -File "_b\tools\install_hosts.ps1"
 ```
 
-把 12 个 `*.rebe.capcom.com` / `*.playfabapi.com` / `*.obt.wilds.monsterhunter.com` /
-`obt-ascendance-hunter-profile.s3.*` 指向 `127.0.0.1`。
+把 13 个 `*.rebe.capcom.com` / `*.playfabapi.com` / `*.obt.wilds.monsterhunter.com` /
+`obt-ascendance-hunter-profile.s3.*` 指向本地桩。
 
 > 加速器（迅游 / 部分 Clash 配置）会在启动时重写 hosts。被改掉就用
 > `_b\tools\hosts_guard.ps1` 守护，每 3 秒自检恢复。
+
+#### 绑定地址与 443 端口
+
+hosts 只能把**域名映射到 IP，改不了端口**，客户端请求的是 `https://…:443`，
+所以桩必须占 443。地址集中在 `_b/stub/bind.conf` 一行里配置：
+
+```
+127.0.0.1 443
+```
+
+`install_hosts.ps1`、`start.ps1`、`status.ps1`、`switch_mode.ps1`、`selftest.py`
+都读这一个文件，保证 hosts 写的 IP 和桩实际绑定的 IP 永远一致。
+
+**如果 `127.0.0.1:443` 被别的程序占了**（常见：`steamcommunity_302`、加速器、
+本地代理），有两种处理：
+
+| 做法 | 操作 | 适用 |
+|---|---|---|
+| 让出端口 | 退出占用程序，保持 `127.0.0.1 443` | 推荐，最干净 |
+| 换回环地址 | `bind.conf` 改成 `127.0.0.2 443`，重跑 [1] 一键安装 | 占用程序不方便停 |
+
+第二种可行是因为 Windows 整个 `127.0.0.0/8` 都是回环地址：桩绑
+`127.0.0.2:443`，与绑在 `127.0.0.1:443` 的程序各占各的，互不冲突。
+**改完必须重跑一次 `install_hosts.ps1`**，否则 hosts 还指向旧 IP。
+
+查看当前谁占着 443：
+
+```powershell
+Get-NetTCPConnection -LocalPort 443 -State Listen | Select-Object LocalAddress,OwningProcess
+```
 
 ### 3. 启动桩
 
@@ -144,9 +194,10 @@ powershell -ExecutionPolicy Bypass -File "_b\tools\switch_mode.ps1" status
 ### 4. 自测
 
 ```powershell
-python _b\selftest.py --port 443
+python _b\selftest.py
 ```
 
+默认连 `bind.conf` 里的地址；也可显式指定 `--host 127.0.0.2 --port 443`。
 期望 4/4 域名 `CN` 匹配、证书链校验通过、msgpack 往返正常。
 
 ---
@@ -156,7 +207,8 @@ python _b\selftest.py --port 443
 ```
 _b/
 ├─ certs/make_certs.py      CA + 逐域名证书（增量签发，不重建 CA）
-├─ stub/stub_server.py      TLS 443 桩：HTTP 路由 / WebSocket / 录制
+├─ stub/stub_server.py      TLS 桩：HTTP 路由 / WebSocket / 录制
+├─ stub/bind.conf           绑定地址（IP PORT），所有脚本共用
 ├─ stub/ws_frame.py         最小 WS 帧解析（分片 / 掩码 / deflate）
 ├─ stub/routes.json         脱敏后的回放表
 ├─ tools/install_hosts.ps1  hosts 重定向（带备份）
@@ -170,7 +222,30 @@ _b/
 
 ---
 
-## 三个必须知道的实现细节
+## 六个必须知道的实现细节
+
+**⓪ 证书 SAN 必须含 IP，且桩要绑 `0.0.0.0`**（2026-12-15 新增，曾长期误判为「证书 pinning」）
+
+客户端实际连的是 **`127.1.33.7`**（不是 `127.0.0.1`），而且**不带 SNI**。
+无 SNI 的连接会落到桩的 default 证书上，如果那张证书的 SAN 里没有对应 IP，
+客户端按 IP 校验失败后会**静默关闭连接、连一个 HTTP 请求都不发** ——
+日志上看起来就像「握手成功但被 pinning 拒绝」。
+
+因此：
+
+- `_b/certs/leaf/_default.crt` 的 SAN 必须包含 `127.1.33.7`、`127.0.0.1` 等回环 IP
+- `stub_server.py` 的 `make_context()` 把无 SNI 连接交给 `_default`，而不是 `DOMAINS[0]`
+- 桩必须绑 `0.0.0.0:443`，绑 `127.0.0.1` 收不到游戏流量
+
+> `make_certs.py` **不会**生成 `_default` 证书，换机器后需单独签发。
+
+**⓪′ 路由回退要避开通配 `*`**
+
+客户端不带 SNI 时 `Host` 头就是 IP，按 host 查不到路由，需要跨 host 按路径回退。
+但 `hjm` 有一条 `*` 通配规则返回空 `{}`，回退时它会抢先命中，
+导致**所有请求都返回 2 字节 `{}`**（日志仍显示 `HIT`，极难发现）。
+
+`find_route()` 的正确顺序：①按 host 精确查 → ②跨 host **只认精确路径且须唯一命中** → ③最后才回落通配。
 
 **① S3 预签名上传要吃掉**
 `hunter/profile/update` 返回的是 AWS 预签名 URL（10 分钟有效），客户端拿它 PUT 存档。
@@ -183,6 +258,20 @@ _b/
 **③ CDN banner 要清空**
 `delivery_data/get` 里的 `TitleBannerInfo[].DownloadUrl` 是签名 URL，过期后 403 会被客户端当成致命错误（`ES_403`）。
 把 `TitleBannerInfo` 置空即可，UI 只是少个横幅。
+
+**④ 桩已支持 HTTP/2**
+真实 Capcom 服务器在客户端同时提供 `h2` 与 `http/1.1` 时**优先选 h2**（实测）。
+桩的服务端 ALPN 现为 `["h2", "http/1.1"]`，并用 `h2` 库实现了 HTTP/2 服务端
+（`handle_h2()` / `_h2_respond()`），**复用同一套 `routes.json` 回放逻辑**。
+遇到 `PRI * HTTP/2.0` preface 会真正接管连接，不再回 505。
+
+**⑤ UI 显示为空不代表流程卡死**
+`/v1/consent/countries/zh-hans` 的列表、用户协议正文即使显示为空，游戏往往仍能继续往下走。
+实测：国家列表空白时点中间按钮可通过；协议页三个按钮中点**左边会闪退**、点**右边弹同意框**、点**中间直接进入**。
+先试能不能点过去，再纠结显示问题。
+
+> `countries` 的正确响应形态是**对象包数组**：`{"language":"zh-hans","countries":[{"country_code":"CN","country_name":"中国"}]}`。
+> 直接返回纯数组 `[{...}]` 会让客户端**不再请求后续接口**，直接退回「无法连接至网络」。
 
 ---
 
