@@ -28,6 +28,9 @@ rem  目录约定: _kit\Start.cmd 与 _b\ 同级
 rem ============================================================
 
 set "PS=powershell -NoProfile -ExecutionPolicy Bypass -File"
+rem 优先使用内置 PowerShell 7（包里有 _runtime\pwsh\pwsh.exe 时）
+if exist "%~dp0_runtime\pwsh\pwsh.exe" set "PS="%~dp0_runtime\pwsh\pwsh.exe" -NoProfile -ExecutionPolicy Bypass -File"
+if exist "%~dp0..\_runtime\pwsh\pwsh.exe" set "PS="%~dp0..\_runtime\pwsh\pwsh.exe" -NoProfile -ExecutionPolicy Bypass -File"
 
 rem ---- 路径自适应：支持 Start.cmd 放在根目录，也支持放在 _kit\ 里 ----
 set "KITPS="

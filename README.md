@@ -123,6 +123,8 @@ OBT 客户端有硬性的在线依赖，关服后表现为三类错误：
 
 - Windows 10/11 x64
 - 发布包自带 `_runtime\python`（Python 3.14.7 嵌入版 + msgpack/h2/cryptography），**不需要装 Python**
+- 两个变体：`mhwilds-offline-kit-<ver>-Win64.zip`（用系统 PowerShell 5.1）与
+  `...-Win64-with-pwsh.zip`（内置 PowerShell 7，`Start.cmd` 自动优先使用）
 - 源码方式运行时才需要：Python 3.11+ 与 `pip install msgpack h2 cryptography`
 
 ### 1. 生成并信任证书
