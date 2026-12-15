@@ -171,7 +171,41 @@ def _match_in_host(h, method, path, exact_only=False):
     return None
 
 
+# 녹화된 동의(consent) 응답은 중국어(zh-hans/CN)와 한국어(ko/KR)뿐이다.
+# 다른 언어(en, ja ...)를 고르면 해당 경로가 없어 접속 오류가 나므로,
+# 정확한 경로가 없을 때 언어·국가 부분만 zh-hans/CN으로 바꿔 한 번 더 찾는다.
+_LANG_FALLBACK = [
+    (re.compile(r'^(/v1/consent/countries/)[^/?]+'), r'\1zh-hans'),
+    (re.compile(r'^(/v1/consent/documents/[^/]+/)[A-Z]{2}/[^/?]+(/over)'), r'\1CN/zh-hans\2'),
+    (re.compile(r'^(/v1/consent/documents/[^/]+/)[a-z]{2}[^/?]*(/over)'), r'\1zh-hans\2'),
+    (re.compile(r'^(/v1/consent/restrictions/)[A-Z]{2}(?=$|\?)'), r'\1CN'),
+    (re.compile(r'^(/consents/[^/]+/analysis/\d+/)[^/?]+\.json'), r'\1zh-hans.json'),
+]
+
+
+def _lang_fallback_path(path):
+    for pat, rep in _LANG_FALLBACK:
+        alt, n = pat.subn(rep, path, count=1)
+        if n and alt != path:
+            return alt
+    return None
+
+
 def find_route(host, method, path):
+    hit, wildcard = _find_route(host, method, path)
+    if hit is not None:
+        return hit
+    alt = _lang_fallback_path(path)
+    if alt:
+        alt_hit, _ = _find_route(host, method, alt)
+        if alt_hit is not None:
+            log("LANG-FALLBACK  %s -> %s" % (path, alt))
+            return alt_hit
+    return wildcard
+
+
+def _find_route(host, method, path):
+    """(정확히 맞은 라우트, 와일드카드 라우트)를 돌려준다. 와일드카드는 마지막 수단."""
     routes = load_routes()
     h = routes.get(host)
 
@@ -181,7 +215,7 @@ def find_route(host, method, path):
     if isinstance(h, dict):
         hit = _match_in_host(h, method, path, exact_only=True)
         if hit is not None:
-            return hit
+            return hit, None
 
     # 2) 跨 host 回退：只认精确路径，且在全部 host 中必须唯一命中。
     #    通配 * 规则（hjm 的兜底、S3 桶）不参与回退，否则会抢先返回空响应。
@@ -196,14 +230,14 @@ def find_route(host, method, path):
     if len(cands) == 1:
         other, r = cands[0]
         log("ROUTE-FALLBACK  host=%s 无匹配，按路径回退到 %s" % (host, other))
-        return r
+        return r, None
 
     if len(cands) > 1:
         # 多个 host 都有这条精确路径：选「有更多精确路由」的那个通常更具体，
         # 但为避免发错响应，这里仍然拒绝猜测，只记录。
         log("ROUTE-AMBIGUOUS host=%s path=%s 精确命中 %d 个 host，不猜测：%s"
             % (host, path, len(cands), ", ".join(c[0] for c in cands)))
-        return None
+        return None, None
 
     # 3) 最后才回落到本 host 的通配 *。
     #    这一步专门用来吃掉 S3 预签名上传（PUT /hunter-profile/...?X-Amz-...），
@@ -211,8 +245,8 @@ def find_route(host, method, path):
     if isinstance(h, dict):
         star = _match_in_host(h, method, path, exact_only=False)
         if star is not None:
-            return star
-    return None
+            return None, star
+    return None, None
 
 
 # ---------------------------------------------------------------------------

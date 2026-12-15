@@ -12,12 +12,16 @@ rem  a sentinel argument so the whole file is parsed as UTF-8.
 rem ============================================================
 if /i "%~1"=="--utf8" goto utf8_ready
 chcp 65001 >nul 2>&1
-"%ComSpec%" /c ""%~f0" --utf8"
+rem Path is expanded inside the child cmd, within quotes, so "&" in it is safe.
+set "MHW_SELF=%~f0"
+"%ComSpec%" /s /c ""%%MHW_SELF%%" --utf8"
 exit /b
 
 :utf8_ready
 chcp 65001 >nul 2>&1
-setlocal EnableDelayedExpansion
+rem 경로에 ! ( ) & 가 있어도 깨지지 않도록 지연 확장을 쓰지 않고,
+rem 경로가 들어가는 줄은 괄호 블록 밖에 둔다.
+setlocal DisableDelayedExpansion
 title MHWilds Ascendance - 离站台 Offline Kit
 
 cd /d "%~dp0"
@@ -35,40 +39,40 @@ if exist "%~dp0..\_runtime\pwsh\pwsh.exe" set "PS="%~dp0..\_runtime\pwsh\pwsh.ex
 rem ---- 路径自适应：支持 Start.cmd 放在根目录，也支持放在 _kit\ 里 ----
 set "KITPS="
 set "CORE="
-if exist "%~dp0_b\stub\stub_server.py" (
-  set "CORE=%~dp0_b"
-  set "KITPS=%~dp0_kit\kit"
-) else if exist "%~dp0..\_b\stub\stub_server.py" (
-  set "CORE=%~dp0..\_b"
-  set "KITPS=%~dp0kit"
-)
+if exist "%~dp0_b\stub\stub_server.py" set "CORE=%~dp0_b"
+if exist "%~dp0_b\stub\stub_server.py" set "KITPS=%~dp0_kit\kit"
+if defined CORE goto core_found
+if exist "%~dp0..\_b\stub\stub_server.py" set "CORE=%~dp0..\_b"
+if exist "%~dp0..\_b\stub\stub_server.py" set "KITPS=%~dp0kit"
+if defined CORE goto core_found
 
-if not defined CORE (
-  cls
-  echo ============================================================
-  echo   找不到核心目录 _b
-  echo ============================================================
-  echo.
-  echo   当前脚本: %~dp0
-  echo   已尝试:   %~dp0_b
-  echo             %~dp0..\_b
-  echo.
-  echo   请确认解压完整，_b 目录与 Start.cmd 同级或在其上一层。
-  echo.
-  pause
-  exit /b 1
-)
-if not exist "%KITPS%\status.ps1" (
-  cls
-  echo ============================================================
-  echo   找不到 kit 脚本目录
-  echo ============================================================
-  echo.
-  echo   已尝试: %KITPS%
-  echo.
-  pause
-  exit /b 1
-)
+cls
+echo ============================================================
+echo   找不到核心目录 _b
+echo ============================================================
+echo.
+echo   当前脚本: "%~dp0"
+echo   已尝试:   "%~dp0_b"
+echo             "%~dp0..\_b"
+echo.
+echo   请确认解压完整，_b 目录与 Start.cmd 同级或在其上一层。
+echo.
+pause
+exit /b 1
+
+:core_found
+if exist "%KITPS%\status.ps1" goto kit_found
+cls
+echo ============================================================
+echo   找不到 kit 脚本目录
+echo ============================================================
+echo.
+echo   已尝试: "%KITPS%"
+echo.
+pause
+exit /b 1
+
+:kit_found
 
 :menu
 cls
@@ -88,15 +92,15 @@ echo.
 set "SEL="
 set /p "SEL=  请选择: "
 
-if "!SEL!"=="1" goto do_install
-if "!SEL!"=="2" goto do_start
-if "!SEL!"=="3" goto do_stop
-if "!SEL!"=="4" goto do_status
-if "!SEL!"=="5" goto do_steam
-if "!SEL!"=="6" goto do_time
-if "!SEL!"=="7" goto do_uninstall
-if "!SEL!"=="8" goto do_logs
-if "!SEL!"=="0" goto do_exit
+if "%SEL%"=="1" goto do_install
+if "%SEL%"=="2" goto do_start
+if "%SEL%"=="3" goto do_stop
+if "%SEL%"=="4" goto do_status
+if "%SEL%"=="5" goto do_steam
+if "%SEL%"=="6" goto do_time
+if "%SEL%"=="7" goto do_uninstall
+if "%SEL%"=="8" goto do_logs
+if "%SEL%"=="0" goto do_exit
 goto menu
 
 rem ------------------------------------------------------------
@@ -122,7 +126,7 @@ if exist "%ST_FILE%" (
   del "%ST_FILE%" >nul 2>&1
 )
 echo.
-echo   状态:  桩 !ST_STUB!   ^|   hosts !ST_HOSTS!   ^|   CA !ST_CA!
+echo   状态:  桩 %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   CA %ST_CA%
 exit /b 0
 
 rem ------------------------------------------------------------
@@ -175,12 +179,12 @@ pause
 goto menu
 
 :do_logs
-if exist "%CORE%\logs" (
-  start "" "%CORE%\logs"
-) else (
-  echo   日志目录不存在，先运行过工具再看。
-  timeout /t 2 >nul
-)
+if not exist "%CORE%\logs\" goto no_logs
+start "" "%CORE%\logs"
+goto menu
+:no_logs
+echo   日志目录不存在，先运行过工具再看。
+timeout /t 2 >nul
 goto menu
 
 :do_exit
