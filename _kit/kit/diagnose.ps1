@@ -53,8 +53,11 @@ if (-not $py) {
 
 # ---- 3. 인증서 ----
 Section "3. 인증서"
+$oldCas = @(Get-InstalledCaThumbprints)
 if (Test-CaInstalled) { Pass "루트 인증서 설치됨" }
-else { Fail "루트 인증서 없음" "설치 중 인증서 경고에서 '아니요'를 눌렀을 수 있음" "Start.cmd → 1 다시, 인증서 경고 창에서 '예'" }
+elseif ($oldCas.Count -gt 0) {
+    Fail "예전 인증서만 설치돼 있음" "ZIP을 새로 받으면 인증서가 새로 만들어지는데, 예전 것만 신뢰 목록에 있음" "Start.cmd → 1 다시 (이제 보안 경고 창이 뜨면 '예')"
+} else { Fail "루트 인증서 없음" "설치 중 인증서 경고에서 '아니요'를 눌렀을 수 있음" "Start.cmd → 1 다시, 인증서 경고 창에서 '예'" }
 $leaf = Join-Path $P.Certs "leaf\_default.crt"
 if (Test-Path $leaf) { Pass "서버 인증서 파일" } else { Warn "서버 인증서 파일 없음" "Start.cmd → 1 또는 2를 누르면 만들어짐" }
 

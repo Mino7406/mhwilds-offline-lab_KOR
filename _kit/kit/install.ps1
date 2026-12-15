@@ -46,6 +46,12 @@ Write-Info "[3/5] 安装根证书到 CurrentUser\Root"
 $caPath = Join-Path $P.Certs "ca\rootCA.crt"
 if (Test-CaInstalled) {
     Write-Ok "根证书已在信任列表"
+} elseif ((@(Get-InstalledCaThumbprints).Count -gt 0) -and (Test-Path $caPath)) {
+    # 예전 ZIP의 인증서만 있음 → 이 폴더의 새 인증서를 추가로 설치 (보안 경고 창이 뜸)
+    Write-Warn2 "信任列表里是旧的根证书（以前下载的版本），安装这个文件夹的新证书"
+    certutil -addstore -user Root $caPath 2>&1 | Out-Null
+    if (Test-CaInstalled) { Write-Ok "已安装根证书" }
+    else { Write-Err2 "安装失败（安全警告里要点「是」），可重新运行 [1]" }
 } elseif (Test-Path $caPath) {
     certutil -addstore -user Root $caPath 2>&1 | Out-Null
     if (Test-CaInstalled) { Write-Ok "已安装根证书" }

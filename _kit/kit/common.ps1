@@ -282,18 +282,35 @@ function Test-PythonImport {
     }
 }
 
-function Test-CaInstalled {
+# 이 폴더의 rootCA.crt 지문. 파일이 없으면 $null.
+function Get-CaFileThumbprint {
+    $f = Join-Path (Get-KitPaths).Certs "ca\rootCA.crt"
+    if (-not (Test-Path $f)) { return $null }
+    try { return (New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($f)).Thumbprint } catch { return $null }
+}
+
+# 신뢰 목록에 있는 이 도구의 루트 인증서 지문들 (예전 ZIP에서 설치한 것 포함)
+function Get-InstalledCaThumbprints {
     # 用 X509Store 而不是 Cert: 盘：从 pwsh 7 派生的 PS 5.1 子进程里
     # Cert: 驱动器可能不可用，会导致永远返回 false 的误报。
     try {
         $s = New-Object System.Security.Cryptography.X509Certificates.X509Store("Root", "CurrentUser")
         $s.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadOnly)
-        $c = $s.Certificates | Where-Object { $_.Subject -like "*MHWilds Beta Offline*" }
+        $t = @($s.Certificates | Where-Object { $_.Subject -like "*MHWilds Beta Offline*" } | ForEach-Object { $_.Thumbprint })
         $s.Close()
-        return [bool]$c
+        return $t
     } catch {
-        return $false
+        return @()
     }
+}
+
+# 이 폴더의 인증서가 신뢰 목록에 있는지 (이름만이 아니라 지문으로 비교).
+# ZIP을 새로 받으면 인증서가 새로 만들어지므로, 예전 인증서만 설치돼 있으면 false.
+function Test-CaInstalled {
+    $installed = @(Get-InstalledCaThumbprints)
+    $mine = Get-CaFileThumbprint
+    if (-not $mine) { return ($installed.Count -gt 0) }
+    return ($installed -contains $mine)
 }
 
 function Test-GameRunning {
