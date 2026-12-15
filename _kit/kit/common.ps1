@@ -96,7 +96,7 @@ function Get-GameDir {
     }
 
     # 2) 已知默认位置
-    $guess = "E:\SteamLibrary\steamapps\common\MonsterHunterWildsBetatest"
+    $guess = "<GAME_DIR>"
     if (Test-GameRoot $guess) { return $guess }
 
     # 3) 从 Steam 库配置里找

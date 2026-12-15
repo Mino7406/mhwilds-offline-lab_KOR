@@ -6,7 +6,7 @@ $P = Get-KitPaths
 Write-Head "一键安装"
 
 # ---- 1. Python 与依赖 ----
-Write-Info "[1/4] 检查 Python 运行时"
+Write-Info "[1/5] 检查 Python 运行时"
 $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) {
     Write-Err2 "找不到 python。请先安装 Python 3.11+ 并加入 PATH。"
@@ -24,7 +24,7 @@ if (-not $depsOk) {
 if ($depsOk) { Write-Ok "Python 依赖就绪（msgpack, h2, cryptography）" } else { Write-Err2 "依赖安装失败；桩至少需要 msgpack，签发证书需要 cryptography" }
 
 # ---- 2. 证书 ----
-Write-Info "[2/4] 生成/复用证书"
+Write-Info "[2/5] 生成/复用证书"
 $mk = Join-Path $P.Certs "make_certs.py"
 if (-not (Test-Path $mk)) { Write-Err2 ("缺少 " + $mk); return }
 python $mk 2>&1 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
@@ -38,7 +38,7 @@ if ((Test-Path $defCrt) -and (Test-Path $defKey)) {
 }
 
 # ---- 3. 根证书 ----
-Write-Info "[3/4] 安装根证书到 CurrentUser\Root"
+Write-Info "[3/5] 安装根证书到 CurrentUser\Root"
 $caPath = Join-Path $P.Certs "ca\rootCA.crt"
 if (Test-CaInstalled) {
     Write-Ok "根证书已在信任列表"
@@ -49,7 +49,7 @@ if (Test-CaInstalled) {
 } else { Write-Err2 ("找不到 " + $caPath) }
 
 # ---- 4. hosts（需要管理员）----
-Write-Info "[4/4] 配置 hosts 重定向"
+Write-Info "[4/5] 配置 hosts 重定向"
 if (Test-HostsConfigured) {
     Write-Ok "hosts 已配置（13 个域名）"
 } else {
@@ -70,6 +70,19 @@ if (Test-HostsConfigured) {
 }
 
 # ---- 收尾 ----
+
+# ---- 5. 游戏 exe 补丁 + steam_appid ----
+Write-Info "[5/5] 游戏 exe 补丁（绕过 Steam 授权校验）"
+$patch = Join-Path $P.Tools "patch_exe.py"
+$game = Get-GameDir -Override $GameDir -Interactive
+if ($game -and (Test-Path $patch)) {
+    python $patch --game $game --install 2>&1 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
+} elseif (-not $game) {
+    Write-Warn2 "未找到游戏目录，跳过 exe 补丁；可稍后加 -GameDir 再跑一次 install.ps1"
+} else {
+    Write-Warn2 ("缺少 " + $patch)
+}
+
 Write-Head "安装结果"
 Write-Info ("证书 : " + $(if (Test-CaInstalled) { "OK" } else { "未完成" }))
 Write-Info ("hosts: " + $(if (Test-HostsConfigured) { "OK" } else { "未完成" }))

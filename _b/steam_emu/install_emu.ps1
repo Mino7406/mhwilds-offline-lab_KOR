@@ -11,7 +11,7 @@
 #   powershell -ExecutionPolicy Bypass -File _b\steam_emu\install_emu.ps1 -GameDir "E:\...\MonsterHunterWildsBetatest"
 
 param(
-    [string]$GameDir = "E:\SteamLibrary\steamapps\common\MonsterHunterWildsBetatest",
+    [string]$GameDir = "<GAME_DIR>",
     [string]$AppId = "3065170",
     [switch]$Force
 )
@@ -66,7 +66,7 @@ $settings = Join-Path $GameDir "steam_settings"
 New-Item -ItemType Directory -Force -Path $settings | Out-Null
 
 # 固定一个 SteamID，避免每次运行随机导致存档路径变化
-$sid = "76561199641041832"     # 脱敏示例值，可改成任意合法 SteamID64
+$sid = "<STEAMID64>"     # 脱敏示例值，可改成任意合法 SteamID64
 [System.IO.File]::WriteAllText((Join-Path $settings "force_steamid.txt"), $sid, (New-Object System.Text.UTF8Encoding($false)))
 [System.IO.File]::WriteAllText((Join-Path $settings "force_account_name.txt"), "OfflineHunter", (New-Object System.Text.UTF8Encoding($false)))
 [System.IO.File]::WriteAllText((Join-Path $settings "force_language.txt"), "schinese", (New-Object System.Text.UTF8Encoding($false)))

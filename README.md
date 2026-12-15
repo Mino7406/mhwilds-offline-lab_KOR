@@ -278,7 +278,28 @@ _b/
 
 ## 脱离 Steam 启动
 
-官方关服后 Steam 可能不再允许启动该 App。`_b/steam_emu/` 提供可逆的模拟层安装：
+OBT 结束后 Steam 收回了 appid **3065170** 的授权：原版 `steam_api64.dll` 的
+`SteamAPI_Init` 失败 → `SteamInternal_ContextInit` 返回的 `SteamInput006` 为空
+→ 崩溃（`+0xE79ECA3`）。实测可行的绕过方式（**不需要 Goldberg**）：
+
+1. `steam_appid.txt` 写成 **2246340**（本体，有授权），让原版 `SteamAPI_Init` 能过
+2. 给 `MonsterHunterWilds.exe` 打 3 处启动补丁（可逆）：
+   - `+0xE6BB564`：`call [SteamAPI_RestartAppIfNecessary]` → `xor eax,eax; nop*4`（恒返回 0）
+   - `+0xD89BB96`：`GetAppID()==3065170` 的 `je` → `jmp`
+   - `+0xD89BBD6`：`BIsSubscribedApp(3065170)` 的 `jne` → `jmp`
+3. `steam_api64.dll` 保持**原版 Valve**（不要换成模拟层）
+
+一键安装 [1] 的第 5 步会自动做 1+2；也可单独执行：
+
+```powershell
+python _b\tools\patch_exe.py --game "<GAME_DIR>" --install   # 打补丁 + 写 steam_appid.txt
+python _b\tools\patch_exe.py --game "<GAME_DIR>" --status    # 查看三处状态
+python _b\tools\patch_exe.py --game "<GAME_DIR>" --restore   # 还原
+```
+
+> 补丁按字节校验，build 不符会拒绝修改，不会写坏 exe。
+
+`_b/steam_emu/` 的 Goldberg 模拟层仍保留为可选项（实测在这个 build 上不能在 3065170 下启动）：
 
 ```powershell
 # 退出游戏和 Steam 后

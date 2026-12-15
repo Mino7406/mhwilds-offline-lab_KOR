@@ -8,7 +8,7 @@
 ## 1. 目录结构
 
 ```
-D:\工程\Wild Mods\离线Beta\_b\
+<REPO_ROOT>\_b\
 ├─ certs\
 │  ├─ make_certs.py                 CA + 4 张服务器证书生成器（已跑过）
 │  ├─ ca\rootCA.crt                 根证书（装进 CurrentUser\Root 用这个）
@@ -37,13 +37,13 @@ D:\工程\Wild Mods\离线Beta\_b\
 ### 2.1 安装根证书（管理员 PowerShell）
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tools\install_ca.ps1"
+powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\install_ca.ps1"
 ```
 
 等价命令：
 
 ```
-certutil -addstore -user Root "D:\工程\Wild Mods\离线Beta\_b\certs\ca\rootCA.crt"
+certutil -addstore -user Root "<REPO_ROOT>\_b\certs\ca\rootCA.crt"
 ```
 
 > 装到 **CurrentUser\Root**。游戏若走 Windows 证书链（schannel/WinHTTP），这样就够。
@@ -52,7 +52,7 @@ certutil -addstore -user Root "D:\工程\Wild Mods\离线Beta\_b\certs\ca\rootCA
 ### 2.2 写入 hosts 重定向（管理员 PowerShell）
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tools\install_hosts.ps1"
+powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\install_hosts.ps1"
 ```
 
 会追加一个带标记的块，并把原文件备份成 `_b\tools\hosts.bak_offline`：
@@ -69,13 +69,13 @@ powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tool
 ### 2.3 启动服务桩
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\run_server.ps1"
+powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\run_server.ps1"
 ```
 
 或直接：
 
 ```
-python D:\工程\Wild Mods\离线Beta\_b\stub\stub_server.py --port 443
+python <REPO_ROOT>\_b\stub\stub_server.py --port 443
 ```
 
 看到 `listening on ('0.0.0.0', 443)` 即成功。
@@ -85,7 +85,7 @@ python D:\工程\Wild Mods\离线Beta\_b\stub\stub_server.py --port 443
 ## 3. 自测（不启动游戏）
 
 ```
-python D:\工程\Wild Mods\离线Beta\_b\selftest.py --port 443
+python <REPO_ROOT>\_b\selftest.py --port 443
 ```
 
 期望输出：
@@ -183,10 +183,10 @@ capture/<host>/0007_POST_Client_LoginWithCustomID.resp.meta.json
 Get-NetTCPConnection -LocalPort 443 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
 
 # 2) 移除 hosts（管理员）
-powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tools\uninstall_hosts.ps1"
+powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\uninstall_hosts.ps1"
 
 # 3) 卸载 CA（管理员）
-powershell -ExecutionPolicy Bypass -File "D:\工程\Wild Mods\离线Beta\_b\tools\uninstall_ca.ps1"
+powershell -ExecutionPolicy Bypass -File "<REPO_ROOT>\_b\tools\uninstall_ca.ps1"
 ```
 
 `capture\` 和 `logs\` 可以直接删，不影响系统。
