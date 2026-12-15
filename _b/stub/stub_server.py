@@ -38,6 +38,11 @@ except ImportError:
     print("需要 msgpack: python -m pip install msgpack")
     sys.exit(2)
 
+# 嵌入版 Python（_runtime\python 的 ._pth）不会把脚本目录加入 sys.path
+_SELF_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SELF_DIR not in sys.path:
+    sys.path.insert(0, _SELF_DIR)
+
 from ws_frame import WSParser, describe
 
 BASE = os.path.dirname(os.path.abspath(__file__))          # _b/stub

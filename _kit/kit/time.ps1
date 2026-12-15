@@ -2,6 +2,11 @@
 
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
+$pyExe = Get-PythonExe
+if (-not $pyExe) {
+    Write-Err2 "找不到 Python：发布包应带内置运行时（_runtime\python\python.exe）或已安装 Python 3.11+"
+    return
+}
 $routesPath = Join-Path $P.Stub "routes.json"
 
 # Windows PowerShell 5.1 没有 [Convert]::FromHexString（.NET 5+ 才有），这里自己实现

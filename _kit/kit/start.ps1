@@ -6,6 +6,11 @@
 
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
+$pyExe = Get-PythonExe
+if (-not $pyExe) {
+    Write-Err2 "找不到 Python：发布包应带内置运行时（_runtime\python\python.exe）或已安装 Python 3.11+"
+    return
+}
 
 Write-Head "启动离站环境"
 
@@ -58,7 +63,7 @@ else { Write-Info "离线模式：纯本地回放 routes.json" }
 Write-Info ("监听地址：" + (Get-StubAddress))
 
 $proc = Start-Process -FilePath $pyExe -ArgumentList $args -WindowStyle Hidden `
-        -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+        -WorkingDirectory $P.Stub -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
 Start-Sleep -Seconds 3
 
 if (Test-StubRunning) {
