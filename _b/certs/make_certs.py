@@ -27,7 +27,7 @@ try:
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.x509.oid import NameOID
 except ImportError:
-    print("需要 cryptography: python -m pip install cryptography")
+    print("cryptography 가 필요합니다: python -m pip install cryptography")
     sys.exit(2)
 
 BASE = os.path.dirname(os.path.abspath(__file__))       # _b/certs
@@ -124,10 +124,10 @@ def load_or_make_ca(force):
             crt = x509.load_pem_x509_certificate(f.read())
         with open(CA_KEY, "rb") as f:
             key = serialization.load_pem_private_key(f.read(), password=None)
-        print("复用已有 CA：%s" % CA_CN)
+        print("있던 루트 인증서 사용: %s" % CA_CN)
         return crt, key
 
-    print("生成根 CA ...")
+    print("루트 인증서 만드는 중 ...")
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([
         x509.NameAttribute(NameOID.COMMON_NAME, CA_CN),
@@ -208,7 +208,7 @@ def make_leaf(common_name, dns_names, ip_names, ca_crt, ca_key):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true",
-                    help="连 CA 一起重建（之后必须重新安装根证书）")
+                    help="루트 인증서까지 새로 만들기 (그 뒤 [1] 로 다시 등록해야 함)")
     args = ap.parse_args()
 
     os.makedirs(CA_DIR, exist_ok=True)
@@ -216,7 +216,7 @@ def main():
 
     ca_crt, ca_key = load_or_make_ca(args.force)
 
-    print("签发服务器证书 ...")
+    print("서버 인증서 확인 ...")
     summary = []
     made = 0
     specs = cert_specs()
@@ -231,18 +231,18 @@ def main():
                 with open(crt_path, "rb") as f:
                     crt = x509.load_pem_x509_certificate(f.read())
                 if cert_usable(crt, dns_names, ip_names, now):
-                    status = "复用"
+                    status = "그대로"
             except Exception:
                 crt = None
         if status is None:
-            status = "重签" if crt is not None or os.path.exists(crt_path) else "新签"
+            status = "다시 만듦" if crt is not None or os.path.exists(crt_path) else "새로 만듦"
             crt, key = make_leaf(d, dns_names, ip_names, ca_crt, ca_key)
             with open(crt_path, "wb") as f:
                 f.write(crt.public_bytes(serialization.Encoding.PEM))
             write_key(key_path, key)
             made += 1
         fp = crt.fingerprint(hashes.SHA1()).hex().upper()
-        summary.append("  %-62s %s  SHA1=%s  到期=%s"
+        summary.append("  %-62s %s  SHA1=%s  만료=%s"
                        % (d, status, fp,
                           crt.not_valid_after_utc.strftime("%Y-%m-%d")
                           if hasattr(crt, "not_valid_after_utc")
@@ -251,23 +251,23 @@ def main():
 
     ca_fp = ca_crt.fingerprint(hashes.SHA1()).hex().upper()
     lines = [
-        "MHWilds offline kit - 证书汇总",
-        "生成时间: %s" % utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "MHWilds offline kit - 인증서 요약",
+        "만든 시각: %s" % utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
         "",
-        "根证书 : %s" % CA_CRT,
+        "루트 인증서: %s" % CA_CRT,
         "  Subject : %s" % ca_crt.subject.rfc4514_string(),
         "  SHA1    : %s" % ca_fp,
         "",
-        "叶子证书（%d 张，本次新签/重签 %d 张）:" % (len(specs), made),
+        "서버 인증서 (%d개, 이번에 새로 만든 것 %d개):" % (len(specs), made),
     ] + summary
     with open(os.path.join(LEAF_DIR, "_summary.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
     print()
-    print("根证书 SHA1: %s" % ca_fp)
-    print("装进当前用户根存储：")
+    print("루트 인증서 SHA1: %s" % ca_fp)
+    print("신뢰 등록 (메뉴 [1] 이 자동으로 함):")
     print('  certutil -addstore -user Root "%s"' % CA_CRT)
-    print("汇总：%s" % os.path.join(LEAF_DIR, "_summary.txt"))
+    print("요약: %s" % os.path.join(LEAF_DIR, "_summary.txt"))
     return 0
 
 

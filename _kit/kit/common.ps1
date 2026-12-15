@@ -4,6 +4,8 @@
 $ErrorActionPreference = "Stop"
 # 한국어 Windows(cp949)에서 중국어 로그 출력 시 Python이 죽지 않도록 UTF-8 모드 사용
 $env:PYTHONUTF8 = "1"
+# 파이썬이 UTF-8 로 출력하므로 받는 쪽도 UTF-8 로 읽는다 (Start.cmd 밖에서 직접 실행해도 글자가 안 깨지게)
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 function Get-KitPaths {
     $kitDir  = Split-Path $PSScriptRoot -Parent          # _kit
@@ -94,7 +96,7 @@ function Get-GameDir {
     if ($Override) {
         $r = Resolve-GameCandidate $Override
         if ($r) { return $r }
-        Write-Warn2 ("指定的路径里没有 MonsterHunterWilds.exe: " + $Override)
+        Write-Warn2 ("지정한 경로에 MonsterHunterWilds.exe 가 없습니다: " + $Override)
     }
 
     # 2) 已知默认位置
@@ -131,25 +133,25 @@ function Get-GameDir {
     if (-not $Interactive) { return $null }
 
     # 5) 手动输入 / 拖入
-    Write-Warn2 "自动查找失败，需要手动指定游戏目录。"
-    Write-Info  "  可以接受这几种输入："
-    Write-Info  "    - 游戏根目录（含 MonsterHunterWilds.exe）"
-    Write-Info  "    - Steam 库根目录（含 steamapps）"
-    Write-Info  "    - steamapps 目录、common 目录"
-    Write-Info  "    - 直接把文件夹拖进这个窗口"
+    Write-Warn2 "게임 폴더를 자동으로 찾지 못했습니다. 직접 알려 주세요."
+    Write-Info  "  이런 것을 넣을 수 있습니다:"
+    Write-Info  "    - 게임 폴더 (MonsterHunterWilds.exe 가 있는 곳)"
+    Write-Info  "    - 스팀 라이브러리 폴더 (steamapps 가 있는 곳)"
+    Write-Info  "    - steamapps 폴더, common 폴더"
+    Write-Info  "    - 폴더를 이 창에 끌어다 놓기"
     Write-Info  ""
 
     for ($i = 0; $i -lt 5; $i++) {
-        $raw = Read-Host "  游戏目录（直接回车跳过）"
+        $raw = Read-Host "  게임 폴더 (그냥 엔터 = 건너뛰기)"
         if (-not $raw) { return $null }
         $r = Resolve-GameCandidate $raw
         if ($r) {
-            Write-Ok ("已定位: " + $r)
+            Write-Ok ("찾았습니다: " + $r)
             return $r
         }
-        Write-Err2 "这个路径下找不到 MonsterHunterWilds.exe，再试一次。"
+        Write-Err2 "이 경로에서 MonsterHunterWilds.exe 를 찾을 수 없습니다. 다시 넣어 주세요."
     }
-    Write-Err2 "多次未成功，已放弃。"
+    Write-Err2 "여러 번 실패해서 건너뜁니다."
     return $null
 }
 
@@ -323,6 +325,6 @@ function Write-Head([string]$text) {
 }
 
 function Write-Ok([string]$text)   { Write-Host ("  [OK]   " + $text) -ForegroundColor Green }
-function Write-Warn2([string]$text){ Write-Host ("  [注意] " + $text) -ForegroundColor Yellow }
-function Write-Err2([string]$text) { Write-Host ("  [失败] " + $text) -ForegroundColor Red }
+function Write-Warn2([string]$text){ Write-Host ("  [주의] " + $text) -ForegroundColor Yellow }
+function Write-Err2([string]$text) { Write-Host ("  [실패] " + $text) -ForegroundColor Red }
 function Write-Info([string]$text) { Write-Host ("  " + $text) }

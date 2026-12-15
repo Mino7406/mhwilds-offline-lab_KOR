@@ -5,22 +5,20 @@ $ErrorActionPreference = "Stop"
 $caPath = Join-Path (Split-Path $PSScriptRoot -Parent) "certs\ca\rootCA.crt"
 
 if (-not (Test-Path $caPath)) {
-    Write-Host ("找不到 CA：" + $caPath + "`n先跑 python _b/certs/make_certs.py") -ForegroundColor Red
+    Write-Host ("인증서 파일이 없습니다: " + $caPath + "`n먼저 메뉴 [1] 설치를 하세요") -ForegroundColor Red
     exit 1
 }
 
-Write-Host ("安装 CA -> " + $caPath)
+Write-Host ("인증서 등록 -> " + $caPath)
 certutil -addstore -user Root $caPath
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "certutil 返回非 0，安装可能失败。" -ForegroundColor Red
+    Write-Host "인증서 등록이 실패했을 수 있습니다 (보안 경고 창에서 '예'를 눌렀나요?)" -ForegroundColor Red
     exit $LASTEXITCODE
 }
 
-Write-Host "`n当前用户根证书存储中的本 CA：" -ForegroundColor Green
+Write-Host "`n등록된 이 도구의 인증서:" -ForegroundColor Green
 $certs = Get-ChildItem Cert:\CurrentUser\Root | Where-Object { $_.Subject -like "*MHWilds Beta Offline*" }
 foreach ($c in $certs) {
     Write-Host ("  {0}  {1}  {2}" -f $c.Thumbprint, $c.Subject, $c.NotAfter)
 }
 
-Write-Host "`n提示：如果游戏使用内置 CA bundle（libcurl/自编译信任链），系统存储不生效，"
-Write-Host "      需要在游戏侧绕过校验（下一阶段处理）。"

@@ -1,15 +1,15 @@
 ﻿. (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
 
-Write-Head "停止服务桩"
+Write-Head "가짜 서버 끄기"
 $sp = Get-StubPid
 if ($sp) {
     Stop-Process -Id $sp -Force -ErrorAction SilentlyContinue
-    Write-Ok ("已停止 PID " + $sp)
+    Write-Ok ("껐습니다 PID " + $sp)
 } else {
-    Write-Info "桩本来就没在运行"
+    Write-Info "서버가 원래 꺼져 있습니다"
 }
 
 if (Test-GameRunning) {
-    Write-Warn2 "游戏仍在运行。桩已关闭后游戏会报通讯错误，建议一并退出。"
+    Write-Warn2 "게임이 아직 켜져 있습니다. 서버가 꺼져서 통신 오류가 납니다. 게임도 메뉴에서 정상 종료하세요."
 }

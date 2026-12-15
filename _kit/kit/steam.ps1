@@ -3,10 +3,10 @@
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
 
-Write-Head "Steam 伪装（Goldberg 模拟层）"
+Write-Head "스팀 에뮬레이터 (Goldberg) - 보통은 필요 없음"
 
 $game = Get-GameDir -Override $GameDir -Interactive
-if (-not $game) { Write-Err2 "找不到游戏目录"; return }
+if (-not $game) { Write-Err2 "게임 폴더를 찾을 수 없습니다"; return }
 
 $payload  = Join-Path $P.Steam "payload\steam_api64.dll"
 $manifest = Join-Path $P.Steam "install_manifest.json"
@@ -15,49 +15,49 @@ $origBak  = Join-Path $game "steam_api64.dll.orig"
 $installed = Test-Path $manifest
 $ready     = Test-Path $payload
 
-Write-Info ("游戏目录   : " + $game)
-Write-Info ("模拟层载荷 : " + $(if ($ready) { "就绪" } else { "缺失" }))
-Write-Info ("当前状态   : " + $(if ($installed) { "已安装" } else { "未安装" }))
-Write-Info ("原 DLL 备份: " + $(if (Test-Path $origBak) { "存在" } else { "无" }))
+Write-Info ("게임 폴더  : " + $game)
+Write-Info ("에뮬 파일  : " + $(if ($ready) { "있음" } else { "없음" }))
+Write-Info ("현재 상태  : " + $(if ($installed) { "설치됨" } else { "설치 안 됨" }))
+Write-Info ("원본 백업  : " + $(if (Test-Path $origBak) { "있음" } else { "없음" }))
 
 if (-not $ready -and -not $installed) {
     Write-Warn2 ""
-    Write-Warn2 "缺少模拟层 DLL。请下载 Goldberg 后放到："
+    Write-Warn2 "에뮬레이터 DLL 이 없습니다. Goldberg 를 받아서 여기에 넣으세요:"
     Write-Info  ("    " + $payload)
     Write-Info  ""
-    Write-Info  "  下载地址（任选其一）："
+    Write-Info  "  받는 곳 (아무거나):"
     Write-Info  "    https://github.com/alex47exe/gse_fork/releases"
     Write-Info  "    https://github.com/metrixmedia/SteamEmulator/releases"
     Write-Info  ""
-    Write-Info  "  取 release/regular/x64/steam_api64.dll（标准版，别用 experimental）"
+    Write-Info  "  release/regular/x64/steam_api64.dll 을 사용 (experimental 말고 일반판)"
     return
 }
 
 Write-Info ""
-Write-Info "  用途：官方关服后 Steam 可能不再允许启动该 App，"
-Write-Info "        安装模拟层后可以不启动 Steam 直接运行 exe。"
+Write-Info "  용도: 나중에 스팀이 이 게임 실행을 막으면,"
+Write-Info "        에뮬레이터를 깔아 스팀 없이 exe 를 실행할 수 있습니다."
 Write-Info ""
-Write-Info "  [1] 安装模拟层"
-Write-Info "  [2] 卸载模拟层（恢复原 DLL）"
-Write-Info "  [0] 返回"
+Write-Info "  [1] 에뮬레이터 설치"
+Write-Info "  [2] 에뮬레이터 제거 (원본 DLL 복원)"
+Write-Info "  [0] 돌아가기"
 Write-Info ""
-$sel = Read-Host "  请选择"
+$sel = Read-Host "  번호 선택"
 
 switch ($sel) {
     "1" {
-        if (Test-GameRunning) { Write-Err2 "请先完全退出游戏"; return }
+        if (Test-GameRunning) { Write-Err2 "먼저 게임을 완전히 끄세요"; return }
         if (Get-Process steam -ErrorAction SilentlyContinue) {
-            Write-Warn2 "Steam 正在运行，会占用 steam_api64.dll"
-            $yn = Read-Host "  已退出 Steam 了吗？(y/n)"
-            if ($yn -ne "y") { Write-Info "已取消"; return }
+            Write-Warn2 "스팀이 켜져 있어서 steam_api64.dll 을 쓰고 있습니다"
+            $yn = Read-Host "  스팀을 껐나요? (y/n)"
+            if ($yn -ne "y") { Write-Info "취소했습니다"; return }
         }
         $script = Join-Path $P.Steam "install_emu.ps1"
         & powershell -NoProfile -ExecutionPolicy Bypass -File $script -GameDir $game
     }
     "2" {
-        if (Test-GameRunning) { Write-Err2 "请先完全退出游戏"; return }
+        if (Test-GameRunning) { Write-Err2 "먼저 게임을 완전히 끄세요"; return }
         $script = Join-Path $P.Steam "uninstall_emu.ps1"
         & powershell -NoProfile -ExecutionPolicy Bypass -File $script -GameDir $game
     }
-    default { Write-Info "已返回" }
+    default { Write-Info "돌아갑니다" }
 }

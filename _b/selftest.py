@@ -78,16 +78,16 @@ def one_request(domain, host, port, path, payload):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.2",
-                    help="桩的监听地址（默认 127.0.0.2，避开 127.0.0.1 上的其它本地服务）")
+                    help="서버 주소")
     ap.add_argument("--port", type=int, default=443)
     args = ap.parse_args()
 
     if not os.path.exists(CA):
-        print("缺少 CA：%s\n先跑 python _b/certs/make_certs.py" % CA)
+        print("인증서 파일이 없습니다: %s\n먼저 메뉴 [1] 설치를 하세요" % CA)
         return 2
 
     print("=" * 74)
-    print("SNI / 证书链 / msgpack 自测  (%s:%d)" % (args.host, args.port))
+    print("서버 자가 점검  (%s:%d)" % (args.host, args.port))
     print("=" * 74)
 
     ok = True
@@ -97,11 +97,11 @@ def main():
                 d, args.host, args.port, "/__selftest__", {"probe": d, "n": 1}
             )
         except ssl.SSLCertVerificationError as e:
-            print("  [FAIL] %-40s 证书校验失败：%s" % (d, e))
+            print("  [FAIL] %-40s 인증서 확인 실패: %s" % (d, e))
             ok = False
             continue
         except Exception as e:
-            print("  [FAIL] %-40s 连接失败：%s" % (d, e))
+            print("  [FAIL] %-40s 접속 실패: %s" % (d, e))
             ok = False
             continue
 
@@ -113,20 +113,20 @@ def main():
             ok = False
 
     print()
-    print("录制目录：")
+    print("기록 폴더:")
     if os.path.isdir(CAPTURE):
         total = 0
         for root, dirs, files in os.walk(CAPTURE):
             n = len([f for f in files if f.endswith(".meta.json") and not f.endswith(".resp.meta.json")])
             if n:
-                print("  %-58s %d 条" % (root.replace(CAPTURE, "capture"), n))
+                print("  %-58s %d개" % (root.replace(CAPTURE, "capture"), n))
                 total += n
-        print("  合计 %d 条" % total)
+        print("  합계 %d개" % total)
         if total == 0:
-            print("  !! 没有生成录制文件，检查服务日志")
+            print("  !! 기록 파일이 없습니다 (서버 로그 확인)")
             ok = False
     else:
-        print("  !! capture 目录不存在")
+        print("  !! capture 폴더가 없습니다")
         ok = False
 
     print()

@@ -90,7 +90,7 @@ def main():
     args = ap.parse_args()
 
     if not os.path.exists(ROUTES):
-        print("找不到 routes.json:", ROUTES)
+        print("routes.json 이 없습니다:", ROUTES)
         return 2
 
     routes = json.load(open(ROUTES, encoding="utf-8"))
@@ -121,20 +121,20 @@ def main():
                     print(f"    {p}")
                     print(f"       {old}  ->  {new}")
                 if len(changes) > 8:
-                    print(f"    ... 其余 {len(changes)-8} 处")
+                    print(f"    ... 나머지 {len(changes)-8}곳")
 
                 if not args.dry_run:
                     body["__raw_hex"] = msgpack.packb(obj, use_bin_type=True).hex()
 
     if args.dry_run:
-        print(f"\n[dry-run] 共 {total_changes} 处窗口字段，涉及 {touched_files} 条响应，未写回")
+        print(f"\n[dry-run] 총 {total_changes}곳 (응답 {touched_files}개), 저장 안 함")
         return 0
 
     if total_changes:
         json.dump(routes, open(ROUTES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        print(f"\n已安全化 {total_changes} 处窗口字段（{touched_files} 条响应），写回 routes.json")
+        print(f"\n안전하게 바꿈: 총 {total_changes}곳 (응답 {touched_files}개), routes.json 에 저장")
     else:
-        print("没有需要处理的时间窗口")
+        print("총 0곳: 고칠 기간 없음")
     return 0
 
 

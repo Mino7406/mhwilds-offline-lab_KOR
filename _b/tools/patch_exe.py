@@ -45,7 +45,7 @@ APPID = "2246340"
 def read_state(game):
     exe = os.path.join(game, EXE_NAME)
     if not os.path.exists(exe):
-        print("找不到 %s" % exe)
+        print("파일이 없습니다: %s" % exe)
         return None
     out = []
     with open(exe, "rb") as f:
@@ -74,11 +74,11 @@ def cmd_status(game):
 def _apply(game, to_patched):
     exe = os.path.join(game, EXE_NAME)
     if not os.path.exists(exe):
-        print("找不到 %s" % exe)
+        print("파일이 없습니다: %s" % exe)
         return 1
     st = read_state(game)
     if any(x[3].startswith("unknown") for x in st):
-        print("字节不匹配（可能不是这个 build），拒绝修改：")
+        print("게임 버전이 달라서 수정하지 않습니다 (파일은 그대로):")
         cmd_status(game)
         return 2
     changed = 0
@@ -92,7 +92,7 @@ def _apply(game, to_patched):
                 f.seek(off)
                 f.write(bytes.fromhex(target))
                 changed += 1
-    print(("已打补丁" if to_patched else "已还原") + "：%d 处改动" % changed)
+    print(("게임 수정 완료" if to_patched else "원래대로 되돌림") + ": %d곳 바뀜" % changed)
     return 0
 
 
@@ -100,7 +100,7 @@ def write_appid(game):
     p = os.path.join(game, "steam_appid.txt")
     with open(p, "w", encoding="ascii", newline="") as f:
         f.write(APPID)
-    print("已写 steam_appid.txt = " + APPID)
+    print("steam_appid.txt 만듦 = " + APPID)
 
 
 def main():
@@ -110,7 +110,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--restore", action="store_true")
     ap.add_argument("--install", action="store_true",
-                    help="apply + 写 steam_appid.txt=2246340")
+                    help="apply + steam_appid.txt=2246340 만들기")
     a = ap.parse_args()
 
     if a.status:

@@ -49,20 +49,20 @@ $domains = @(
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $pr = New-Object Security.Principal.WindowsPrincipal($id)
 if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host "需要管理员权限。请以管理员身份重开 PowerShell 再执行。" -ForegroundColor Red
+    Write-Host "관리자 권한이 필요합니다. 메뉴 [1] / [7] 로 실행하면 권한 창이 뜹니다." -ForegroundColor Red
     exit 1
 }
 
 if (-not (Test-Path $backup)) {
     Copy-Item $hostsPath $backup -Force
-    Write-Host ("已备份原始 hosts -> " + $backup)
+    Write-Host ("원래 hosts 백업 -> " + $backup)
 }
 
 $lines = Get-Content $hostsPath
 
 # ---- 先移除旧标记块 ----
 if ($lines -match [regex]::Escape($marker)) {
-    Write-Host "检测到已有标记块，先移除旧块再写入。" -ForegroundColor Yellow
+    Write-Host "예전에 쓴 설정이 있어서 지우고 새로 씁니다." -ForegroundColor Yellow
     $out = @()
     $skip = $false
     foreach ($l in $lines) {
@@ -97,7 +97,7 @@ foreach ($l in $lines) {
 $lines = $cleaned
 
 if ($conflicts.Count -gt 0) {
-    Write-Host ("已注释 " + $conflicts.Count + " 条指向别处的冲突条目（加速器常见）：") -ForegroundColor Yellow
+    Write-Host ("다른 곳을 가리키던 줄 " + $conflicts.Count + "개를 주석 처리했습니다 (가속기 프로그램이 넣은 것일 수 있음):") -ForegroundColor Yellow
     foreach ($c in $conflicts) { Write-Host ("    " + $c.Trim()) -ForegroundColor DarkYellow }
 }
 
@@ -108,13 +108,13 @@ $block += $markerEnd
 $final = @($lines) + @("") + $block
 [System.IO.File]::WriteAllLines($hostsPath, $final, (New-Object System.Text.UTF8Encoding($false)))
 
-Write-Host ("hosts 已写入（重定向到 " + $stubIP + "）：") -ForegroundColor Green
+Write-Host ("hosts 설정 완료 (" + $stubIP + " 로 돌림):") -ForegroundColor Green
 foreach ($d in $domains) { Write-Host ("  " + $stubIP + "  " + $d) }
 
 # hosts 改动后必须刷新 DNS，否则旧记录还在缓存里
 ipconfig /flushdns 2>&1 | Out-Null
 
-Write-Host "`n解析验证："
+Write-Host "`n주소 확인:"
 $bad = 0
 foreach ($d in $domains) {
     $r = Resolve-DnsName $d -Type A -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress } | Select-Object -First 1
@@ -123,12 +123,12 @@ foreach ($d in $domains) {
         Write-Host ("  [OK] {0,-58} -> {1}" -f $d, $ip) -ForegroundColor Green
     } else {
         $bad++
-        Write-Host ("  [!!] {0,-58} -> {1}" -f $d, $(if ($ip) { $ip } else { '解析失败' })) -ForegroundColor Red
+        Write-Host ("  [!!] {0,-58} -> {1}" -f $d, $(if ($ip) { $ip } else { '찾기 실패' })) -ForegroundColor Red
     }
 }
 if ($bad -gt 0) {
-    Write-Host ("`n有 " + $bad + " 个域名没有指向 " + $stubIP + "，检查是否有程序在重写 hosts。") -ForegroundColor Red
-    Write-Host "可以用 hosts_guard.ps1 持续守护。" -ForegroundColor Yellow
+    Write-Host ("`n주소 " + $bad + "개가 " + $stubIP + " 로 가지 않습니다. 백신의 hosts 보호나 VPN·가속기를 끄고 다시 하세요.") -ForegroundColor Red
+    Write-Host "원인을 모르겠으면 진단.cmd 를 실행해 보세요." -ForegroundColor Yellow
 } else {
-    Write-Host "`n全部域名已指向本地桩。" -ForegroundColor Green
+    Write-Host "`n모든 주소가 내 PC 로 연결됩니다." -ForegroundColor Green
 }

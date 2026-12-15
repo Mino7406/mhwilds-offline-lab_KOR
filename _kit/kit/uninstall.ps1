@@ -3,51 +3,52 @@
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
 
-Write-Head "卸载"
-Write-Info "  这会把系统恢复到使用本工具之前的状态："
-Write-Info "    1) 停止服务桩"
-Write-Info "    2) 移除 hosts 重定向（需管理员，会弹 UAC）"
-Write-Info "    3) 卸载根证书"
-Write-Info "    4) 可选：卸载 Steam 伪装层"
+Write-Head "제거"
+Write-Info "  이 도구를 쓰기 전 상태로 되돌립니다:"
+Write-Info "    1) 가짜 서버 끄기"
+Write-Info "    2) hosts 설정 지우기 (관리자 권한 창이 뜸 → '예')"
+Write-Info "    3) 인증서 신뢰 해제"
+Write-Info "    4) 스팀 에뮬레이터 확인"
 Write-Info ""
-$yn = Read-Host "  确认继续？输入 YES"
-if ($yn -ne "YES") { Write-Info "已取消"; return }
+$yn = Read-Host "  계속하려면 YES 를 입력하세요 (대문자)"
+if ($yn -ne "YES") { Write-Info "취소했습니다"; return }
 
 # ---- 1. 停桩 ----
 Write-Info ""
-Write-Info "[1/4] 停止服务桩"
+Write-Info "[1/4] 가짜 서버 끄기"
 $sp = Get-StubPid
-if ($sp) { Stop-Process -Id $sp -Force -ErrorAction SilentlyContinue; Write-Ok ("已停止 PID " + $sp) }
-else { Write-Info "未运行" }
+if ($sp) { Stop-Process -Id $sp -Force -ErrorAction SilentlyContinue; Write-Ok ("껐습니다 PID " + $sp) }
+else { Write-Info "원래 꺼져 있음" }
 
 # ---- 2. hosts ----
 Write-Info ""
-Write-Info "[2/4] 移除 hosts 重定向"
+Write-Info "[2/4] hosts 설정 지우기"
 if (Test-HostsConfigured) {
     $hs = Join-Path $P.Tools "uninstall_hosts.ps1"
     try {
         Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$hs`"" -Wait -ErrorAction Stop
         Start-Sleep -Seconds 1
-        if (Test-HostsConfigured) { Write-Err2 "仍存在标记块，请手动运行 uninstall_hosts.ps1" }
-        else { Write-Ok "已移除" }
+        if (Test-HostsConfigured) { Write-Err2 "hosts 설정이 아직 남아 있습니다. [7] 을 다시 하세요" }
+        else { Write-Ok "지웠습니다" }
     } catch {
-        Write-Err2 ("UAC 被拒绝：" + $_.Exception.Message)
-        Write-Info  ("手动执行: powershell -ExecutionPolicy Bypass -File `"" + $hs + "`"")
+        Write-Err2 ("관리자 권한 창이 거부됐습니다: " + $_.Exception.Message)
+        Write-Info  ("직접 실행: powershell -ExecutionPolicy Bypass -File `"" + $hs + "`"")
     }
-} else { Write-Info "本来就没有配置" }
+} else { Write-Info "원래 설정 안 돼 있음" }
 
 # ---- 3. CA ----
 Write-Info ""
-Write-Info "[3/4] 卸载根证书"
-if (Test-CaInstalled) {
+Write-Info "[3/4] 인증서 신뢰 해제"
+# 예전 ZIP에서 등록한 인증서까지 이름이 같은 것은 모두 지운다
+if (@(Get-InstalledCaThumbprints).Count -gt 0) {
     $ca = Join-Path $P.Tools "uninstall_ca.ps1"
     & powershell -NoProfile -ExecutionPolicy Bypass -File $ca
-    if (Test-CaInstalled) { Write-Warn2 "仍存在，请手动在 certmgr 里删除" } else { Write-Ok "已移除" }
-} else { Write-Info "本来就没装" }
+    if (@(Get-InstalledCaThumbprints).Count -gt 0) { Write-Warn2 "아직 남아 있습니다. certmgr.msc 에서 'MHWilds Beta Offline' 을 지우세요" } else { Write-Ok "지웠습니다" }
+} else { Write-Info "원래 없음" }
 
 # ---- 4. Steam 伪装 ----
 Write-Info ""
-Write-Info "[4/4] Steam 伪装层"
+Write-Info "[4/4] 스팀 에뮬레이터"
 if ($All) {
     $game = Get-GameDir -Interactive
     if ($game) {
@@ -56,10 +57,10 @@ if ($All) {
     }
 } else {
     if (Test-Path (Join-Path $P.Steam "install_manifest.json")) {
-        Write-Warn2 "检测到已安装的模拟层，如需一并移除请用 -All 重跑，或回菜单选 [5]"
-    } else { Write-Info "未安装" }
+        Write-Warn2 "에뮬레이터가 설치돼 있습니다. 지우려면 메뉴 [5] 에서 제거하세요"
+    } else { Write-Info "설치 안 됨" }
 }
 
-Write-Head "完成"
-Write-Info "hosts 原始备份仍在 _b\tools\hosts.bak_offline（如需完全还原可手动复制回去）"
-Write-Info "日志与抓包留存在 _b\logs 和 _b\capture，可自行删除。"
+Write-Head "끝"
+Write-Info "원래 hosts 백업은 _b\tools\hosts.bak_offline 에 남아 있습니다"
+Write-Info "로그는 _b\logs 에 남아 있습니다. 필요 없으면 폴더째 지워도 됩니다."

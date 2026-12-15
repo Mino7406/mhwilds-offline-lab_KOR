@@ -22,7 +22,7 @@ chcp 65001 >nul 2>&1
 rem 경로에 ! ( ) & 가 있어도 깨지지 않도록 지연 확장을 쓰지 않고,
 rem 경로가 들어가는 줄은 괄호 블록 밖에 둔다.
 setlocal DisableDelayedExpansion
-title MHWilds Ascendance - 离站台 Offline Kit
+title MHWilds Ascendance - 오프라인 도구
 
 cd /d "%~dp0"
 
@@ -48,14 +48,14 @@ if defined CORE goto core_found
 
 cls
 echo ============================================================
-echo   找不到核心目录 _b
+echo   핵심 폴더 _b 를 찾을 수 없습니다
 echo ============================================================
 echo.
-echo   当前脚本: "%~dp0"
-echo   已尝试:   "%~dp0_b"
+echo   현재 위치: "%~dp0"
+echo   찾아본 곳: "%~dp0_b"
 echo             "%~dp0..\_b"
 echo.
-echo   请确认解压完整，_b 目录与 Start.cmd 同级或在其上一层。
+echo   압축이 완전히 풀렸는지, _b 폴더가 Start.cmd 와 같은 곳에 있는지 확인하세요.
 echo.
 pause
 exit /b 1
@@ -64,10 +64,10 @@ exit /b 1
 if exist "%KITPS%\status.ps1" goto kit_found
 cls
 echo ============================================================
-echo   找不到 kit 脚本目录
+echo   kit 스크립트 폴더를 찾을 수 없습니다
 echo ============================================================
 echo.
-echo   已尝试: "%KITPS%"
+echo   찾아본 곳: "%KITPS%"
 echo.
 pause
 exit /b 1
@@ -79,18 +79,18 @@ cls
 call :banner
 call :quickstatus
 echo.
-echo   [1]  一键安装        生成证书、信任 CA、重定向 hosts
-echo   [2]  启动            起桩并启动游戏
-echo   [3]  停止            关闭桩
-echo   [4]  状态检查        桩 / hosts / CA / 进程
-echo   [5]  Steam 伪装      安装或移除模拟层
-echo   [6]  时间与 OBT      忽略时区与期限
-echo   [7]  卸载            移除 hosts / CA
-echo   [8]  打开日志目录
-echo   [0]  退出
+echo   [1]  설치            인증서 만들기, 인증서 신뢰, hosts 설정, 게임 수정
+echo   [2]  시작            가짜 서버 켜고 게임 실행
+echo   [3]  정지            가짜 서버 끄기
+echo   [4]  상태 확인       서버 / hosts / 인증서 / 게임
+echo   [5]  스팀 에뮬       에뮬레이터 설치·제거 (보통 필요 없음)
+echo   [6]  시간·기간       베타 기간·토큰 만료 점검
+echo   [7]  제거            hosts / 인증서 되돌리기
+echo   [8]  로그 폴더 열기
+echo   [0]  끝내기
 echo.
 set "SEL="
-set /p "SEL=  请选择: "
+set /p "SEL=  번호 선택: "
 
 if "%SEL%"=="1" goto do_install
 if "%SEL%"=="2" goto do_start
@@ -106,14 +106,14 @@ goto menu
 rem ------------------------------------------------------------
 :banner
 echo ============================================================
-echo   MHWilds Ascendance OBT  -  离站台 (Offline Kit)
+echo   MHWilds Ascendance OBT  -  오프라인 도구
 echo ============================================================
 exit /b 0
 
 :quickstatus
-set "ST_STUB=未运行"
-set "ST_HOSTS=未配置"
-set "ST_CA=未安装"
+set "ST_STUB=꺼짐"
+set "ST_HOSTS=안 됨"
+set "ST_CA=안 됨"
 rem 缓存文件带本进程 PID，避免同时开两个窗口时互相占用同一个文件
 set "ST_FILE=%TEMP%\_kit_st_%RANDOM%%RANDOM%.txt"
 %PS% "%KITPS%\status.ps1" -Quick >"%ST_FILE%" 2>nul
@@ -126,7 +126,7 @@ if exist "%ST_FILE%" (
   del "%ST_FILE%" >nul 2>&1
 )
 echo.
-echo   状态:  桩 %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   CA %ST_CA%
+echo   상태:  서버 %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   인증서 %ST_CA%
 exit /b 0
 
 rem ------------------------------------------------------------
@@ -183,7 +183,7 @@ if not exist "%CORE%\logs\" goto no_logs
 start "" "%CORE%\logs"
 goto menu
 :no_logs
-echo   日志目录不存在，先运行过工具再看。
+echo   로그 폴더가 아직 없습니다. 먼저 [2] 시작을 해 보세요.
 timeout /t 2 >nul
 goto menu
 
