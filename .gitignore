@@ -26,3 +26,7 @@ __pycache__/
 # ---- 编辑器 ----
 .vscode/
 .idea/
+# ---- 로컬 전용 ----
+_backup_game/
+_test_server.out
+korean_dc_post.txt

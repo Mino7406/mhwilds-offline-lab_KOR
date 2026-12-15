@@ -2,6 +2,8 @@
 # 约定：$CORE 由各脚本自己算出来 = <根>\_b
 
 $ErrorActionPreference = "Stop"
+# 한국어 Windows(cp949)에서 중국어 로그 출력 시 Python이 죽지 않도록 UTF-8 모드 사용
+$env:PYTHONUTF8 = "1"
 
 function Get-KitPaths {
     $kitDir  = Split-Path $PSScriptRoot -Parent          # _kit
