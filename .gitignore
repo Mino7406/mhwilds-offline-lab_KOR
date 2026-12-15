@@ -30,3 +30,6 @@ __pycache__/
 _backup_game/
 _test_server.out
 korean_dc_post.txt
+
+# 진단 결과 (사용자 PC마다 다름)
+진단결과.txt

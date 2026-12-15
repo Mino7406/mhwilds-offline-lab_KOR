@@ -1,98 +1,119 @@
-﻿# MHWilds 베타 오프라인 실행 (이 PC 전용)
-# 1) 설치 상태 점검  2) 로컬 서버가 꺼져 있으면 켬  3) 게임 실행
-# 4) 게임이 끝나면 로컬 서버도 끔
-# 패치·hosts·인증서를 새로 설치하지 않는다. 이미 설치된 상태에만 기댄다.
+﻿# MHWilds 베타 오프라인 실행
+# 1) 설치 상태 점검  2) 가짜 서버가 꺼져 있으면 켬  3) 게임 실행
+# 4) 게임이 끝나면 이 스크립트가 켠 서버도 끔
+# 설치(hosts·인증서·패치)는 하지 않는다. Start.cmd → 1 로 설치된 상태에만 기댄다.
+# 어떤 오류가 나도 창을 바로 닫지 않고 이유를 보여 준다.
 param([switch]$NoLaunch)
 
-$ErrorActionPreference = "Stop"
 $env:PYTHONUTF8 = "1"   # 한국어 Windows(cp949)에서 중국어 로그로 서버가 죽지 않게
 
-$Root    = $PSScriptRoot
-$GameDir = "C:\Program Files (x86)\Steam\steamapps\common\MonsterHunterWildsBetatest"
-$GameExe = Join-Path $GameDir "MonsterHunterWilds.exe"
-$StubDir = Join-Path $Root "_b\stub"
-$LogDir  = Join-Path $Root "_b\logs"
-
 function Say($msg, $color = "Gray") { Write-Host $msg -ForegroundColor $color }
-
-function Get-StubProcess {
-    $c = Get-NetTCPConnection -LocalPort 443 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $c) { return $null }
-    return Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue
-}
-
-Say "=== MHWilds 베타 오프라인 실행 ===" Cyan
-
-# ---- 1. 점검 ----
-$problems = @()
-if (-not (Get-ChildItem Cert:\CurrentUser\Root | Where-Object { $_.Subject -like "*MHWilds Beta Offline Root CA*" })) {
-    $problems += "루트 인증서가 없습니다 (Start.cmd [1] 설치 필요)"
-}
-$hosts = Get-Content (Join-Path $env:SystemRoot "System32\drivers\etc\hosts") -ErrorAction SilentlyContinue
-if (-not ($hosts -match "MHWilds offline stub begin")) {
-    $problems += "hosts 설정이 없습니다 (Start.cmd [1] 설치 필요, 또는 다른 프로그램이 지움)"
-}
-if (-not (Test-Path (Join-Path $GameDir "steam_appid.txt"))) {
-    $problems += "steam_appid.txt가 없습니다 (Steam 파일 검사로 원복됐을 수 있음)"
-}
-if (-not (Test-Path $GameExe)) { $problems += "게임 exe를 찾을 수 없습니다: $GameExe" }
-
-if ($problems.Count -gt 0) {
-    Say "실행할 수 없습니다:" Red
-    $problems | ForEach-Object { Say ("  - " + $_) Yellow }
-    Read-Host "엔터를 누르면 닫힙니다"
+function Stop-WithMessage([string[]]$lines) {
+    Say ""
+    $lines | ForEach-Object { Say ("  " + $_) Yellow }
+    Say ""
+    Say "  원인을 모르겠으면 같은 폴더의 '진단.cmd'를 실행하고 결과를 붙여넣어 질문하세요." Cyan
+    Read-Host "엔터를 누르면 닫힙니다" | Out-Null
     exit 1
 }
-Say "[OK] 인증서 / hosts / 게임 파일" Green
 
-# ---- 2. 로컬 서버 ----
-$stub = Get-StubProcess
-$startedStub = $false
-if ($stub -and $stub.ProcessName -notlike "python*") {
-    Say ("443 포트를 다른 프로그램이 쓰고 있습니다: " + $stub.ProcessName + " (PID " + $stub.Id + ")") Red
-    Read-Host "엔터를 누르면 닫힙니다"
-    exit 1
-}
-if ($stub) {
-    Say ("[OK] 로컬 서버 이미 실행 중 (PID " + $stub.Id + ")") Green
-} else {
-    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
-    $py = (Get-Command python -ErrorAction Stop).Source
-    $stub = Start-Process -FilePath $py `
-        -ArgumentList @('"' + (Join-Path $StubDir "stub_server.py") + '"', "--host", "0.0.0.0", "--port", "443") `
-        -WorkingDirectory $StubDir -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput (Join-Path $LogDir "server.out") `
-        -RedirectStandardError  (Join-Path $LogDir "server.err")
-    $startedStub = $true
-    $ok = $false
-    for ($i = 0; $i -lt 20; $i++) {
-        Start-Sleep -Milliseconds 500
-        if (Get-StubProcess) { $ok = $true; break }
-        if ($stub.HasExited) { break }
+try {
+    . (Join-Path $PSScriptRoot "_kit\kit\common.ps1")
+    $ErrorActionPreference = "Continue"
+    $P = Get-KitPaths
+
+    Say "=== MHWilds 베타 오프라인 실행 ===" Cyan
+
+    # ---- 1. 점검 ----
+    $problems = @()
+    if (-not (Test-CaInstalled)) { $problems += "인증서가 설치되지 않았습니다 → Start.cmd → 1 (인증서 경고 창에서 '예')" }
+    if (-not (Test-HostsConfigured)) { $problems += "hosts 설정이 없습니다 → Start.cmd → 1 (백신이 hosts를 막았을 수 있음)" }
+    $py = Get-PythonExe
+    if (-not $py) { $problems += "파이썬을 찾을 수 없습니다 → python.org에서 설치하면서 'Add python.exe to PATH' 체크" }
+
+    $game = Get-GameDir
+    if (-not $game) {
+        Say "게임 폴더를 자동으로 찾지 못했습니다." Yellow
+        Say "  게임 폴더(MonsterHunterWilds.exe가 있는 폴더)를 이 창에 끌어다 놓고 엔터를 누르세요." Yellow
+        Say "  (스팀 → 게임 우클릭 → 관리 → 로컬 파일 보기)" DarkGray
+        $raw = Read-Host "  게임 폴더"
+        $game = Resolve-GameCandidate $raw
     }
-    if (-not $ok) {
-        Say "로컬 서버를 켜지 못했습니다. 로그:" Red
-        Get-Content (Join-Path $LogDir "server.err") -Tail 10 -ErrorAction SilentlyContinue
-        Read-Host "엔터를 누르면 닫힙니다"
-        exit 1
+    if (-not $game) { $problems += "게임 폴더를 찾을 수 없습니다" }
+    elseif (-not (Test-Path (Join-Path $game "steam_appid.txt"))) {
+        $problems += "스팀 우회 설정(steam_appid.txt)이 없습니다 → Start.cmd → 1 (스팀 무결성 검사 후에는 다시 해야 함)"
     }
-    Say ("[OK] 로컬 서버 시작 (PID " + $stub.Id + ")") Green
-}
+    if ($problems.Count -gt 0) { Stop-WithMessage (@("실행할 수 없습니다:") + ($problems | ForEach-Object { "- " + $_ })) }
+    Say "[OK] 인증서 / hosts / 파이썬 / 게임 폴더" Green
 
-if ($NoLaunch) { Say "게임 실행은 건너뜀 (-NoLaunch)"; exit 0 }
+    if (-not (Get-Process steam -ErrorAction SilentlyContinue)) {
+        Say "[주의] 스팀이 꺼져 있습니다. 스팀이 꺼져 있으면 게임이 바로 꺼질 수 있어요." Yellow
+        Read-Host "  스팀을 켜고 로그인한 뒤 엔터를 누르세요" | Out-Null
+    }
 
-# ---- 3. 게임 실행 ----
-if (Get-Process MonsterHunterWilds -ErrorAction SilentlyContinue) {
-    Say "게임이 이미 실행 중입니다." Yellow
-} else {
-    Say "게임 실행 중... (이 창은 게임이 끝나면 자동으로 닫힙니다)" Cyan
-    Start-Process -FilePath $GameExe -WorkingDirectory $GameDir | Out-Null
-    Start-Sleep -Seconds 5
-}
+    # ---- 2. 가짜 서버 ----
+    $startedPid = $null
+    $stubPid = Get-StubPid
+    if ($stubPid) {
+        Say ("[OK] 가짜 서버 이미 켜져 있음 (PID " + $stubPid + ")") Green
+    } else {
+        $owner = Get-NetTCPConnection -LocalPort $STUB_PORT -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($owner) {
+            $pn = (Get-Process -Id $owner.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+            Stop-WithMessage @(("443 포트를 다른 프로그램이 쓰고 있습니다: " + $pn + " (PID " + $owner.OwningProcess + ")"),
+                               "그 프로그램(가속기·Watt Toolkit·steamcommunity_302 등)을 끄고 다시 실행하세요.")
+        }
+        New-Item -ItemType Directory -Force -Path $P.Logs | Out-Null
+        $stubPy = Join-Path $P.Stub "stub_server.py"
+        $proc = Start-Process -FilePath $py -PassThru -WindowStyle Hidden -WorkingDirectory $P.Stub `
+            -ArgumentList @(('"' + $stubPy + '"'), "--host", $STUB_HOST, "--port", $STUB_PORT) `
+            -RedirectStandardOutput (Join-Path $P.Logs "server.out") `
+            -RedirectStandardError  (Join-Path $P.Logs "server.err")
+        $ok = $false
+        for ($i = 0; $i -lt 20; $i++) {
+            Start-Sleep -Milliseconds 500
+            if (Get-StubPid) { $ok = $true; break }
+            if ($proc.HasExited) { break }
+        }
+        if (-not $ok) {
+            $tail = Get-Content (Join-Path $P.Logs "server.err") -Tail 8 -ErrorAction SilentlyContinue
+            Stop-WithMessage (@("가짜 서버를 켜지 못했습니다. 오류 기록:") + @($tail))
+        }
+        $startedPid = $proc.Id
+        Say ("[OK] 가짜 서버 켬 (PID " + $proc.Id + ")") Green
+    }
 
-# ---- 4. 게임 종료 대기 후 서버 정리 ----
-while (Get-Process MonsterHunterWilds -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 5 }
-if ($startedStub -and -not $stub.HasExited) {
-    Stop-Process -Id $stub.Id -Force -ErrorAction SilentlyContinue
-    Say "게임 종료 → 로컬 서버도 종료했습니다." Green
+    if ($NoLaunch) { Say "게임 실행은 건너뜀 (-NoLaunch)"; exit 0 }
+
+    # ---- 3. 게임 실행 ----
+    $exe = Join-Path $game "MonsterHunterWilds.exe"
+    if (Test-GameRunning) {
+        Say "게임이 이미 실행 중입니다." Yellow
+    } else {
+        Say "게임 실행 중... (이 창은 게임이 끝나면 자동으로 닫힙니다. 닫지 마세요)" Cyan
+        Start-Process -FilePath $exe -WorkingDirectory $game | Out-Null
+        $alive = $false
+        for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 1
+            if (Test-GameRunning) { $alive = $true }
+            elseif ($alive -or $i -ge 10) { break }
+        }
+        if (-not (Test-GameRunning)) {
+            if ($startedPid) { Stop-Process -Id $startedPid -Force -ErrorAction SilentlyContinue }
+            Stop-WithMessage @("게임이 켜지자마자 꺼졌습니다. 다음을 확인하세요:",
+                               "1) 스팀이 켜져 있고 로그인돼 있는지",
+                               "2) Start.cmd → 1 을 다시 해서 게임 실행 파일 수정이 적용됐는지",
+                               "   (스팀 '게임 파일 무결성 확인'을 하면 수정이 지워짐)",
+                               "3) 게임 폴더에 다른 모드(REFramework 등)를 넣었다면 잠시 빼 보기")
+        }
+    }
+
+    # ---- 4. 게임 종료 대기 후 서버 정리 ----
+    while (Test-GameRunning) { Start-Sleep -Seconds 5 }
+    if ($startedPid) {
+        Stop-Process -Id $startedPid -Force -ErrorAction SilentlyContinue
+        Say "게임 종료 → 가짜 서버도 껐습니다." Green
+    }
+} catch {
+    Stop-WithMessage @("예상하지 못한 오류가 났습니다:", $_.Exception.Message, ([string]$_.InvocationInfo.PositionMessage))
 }
