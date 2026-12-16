@@ -96,10 +96,23 @@ if (Test-GameRunning) {
     Write-Warn2 "게임이 이미 실행 중이라 새로 켜지 않습니다."
 } else {
     $exe = Join-Path $game "MonsterHunterWilds.exe"
-    if (Test-Path $exe) {
+    $pm = Get-GamePatchMode $game
+    if ((Get-LaunchPref) -eq "steam") {
+        if ($pm -eq "patched" -or $pm -eq "partial") {
+            Write-Warn2 "실행 방식은 '스팀으로 실행'인데 게임 파일이 수정돼 있습니다. 메뉴 [9] → 2 를 다시 하세요."
+        }
+        Write-Info ("게임 실행: 스팀 (steam://rungameid/" + $BETA_APPID + ")")
+        Start-GameByPref $game
+        Write-Ok "스팀에 게임 실행을 요청했습니다"
+        Write-Info "  스팀에서 '게임이 출시되지 않음'이 뜨면 메뉴 [9] → 1 (exe 직접 실행)로 바꾸세요."
+    } elseif (Test-Path $exe) {
+        if ($pm -and $pm -ne "patched") {
+            Write-Warn2 ("게임 파일 수정 상태가 '" + $pm + "' 입니다. 게임이 바로 꺼지면 [1] 설치를 다시 하세요 (무결성 확인 후에는 꼭).")
+        }
         Write-Info ("게임 실행: " + $exe)
-        Start-Process -FilePath $exe -WorkingDirectory $game | Out-Null
+        Start-GameByPref $game
         Write-Ok "게임을 켰습니다"
+        Write-Info "  로딩(언어 선택) 직후 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면 메뉴 [9] → 2 (스팀으로 실행)."
     } else {
         Write-Err2 ("파일이 없습니다: " + $exe)
     }

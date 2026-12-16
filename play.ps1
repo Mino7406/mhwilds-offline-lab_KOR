@@ -40,9 +40,18 @@ try {
         $raw = Read-Host "  게임 폴더"
         $game = Resolve-GameCandidate $raw
     }
+    $pref = Get-LaunchPref
     if (-not $game) { $problems += "게임 폴더를 찾을 수 없습니다" }
-    elseif (-not (Test-Path (Join-Path $game "steam_appid.txt"))) {
-        $problems += "스팀 우회 설정(steam_appid.txt)이 없습니다 → Start.cmd → 1 (스팀 무결성 검사 후에는 다시 해야 함)"
+    else {
+        $pm = Get-GamePatchMode $game
+        if ($pm -eq "unknown") {
+            $problems += "지원하지 않는 게임 버전입니다 → 스팀에서 '게임 파일 무결성 확인' 후 Start.cmd → 1"
+        } elseif ($pref -eq "steam" -and $pm -and $pm -ne "original") {
+            $problems += "실행 방식은 '스팀으로 실행'인데 게임 파일이 수정돼 있습니다 → Start.cmd → 9 → 2"
+        } elseif ($pref -ne "steam" -and -not (Test-Path (Join-Path $game "steam_appid.txt"))) {
+            $problems += "스팀 우회 설정(steam_appid.txt)이 없습니다 → Start.cmd → 1 (스팀 무결성 검사 후에는 다시 해야 함)"
+            $problems += "  (스팀 플레이 버튼으로 베타가 켜지는 계정이면 대신 Start.cmd → 9 → 2 '스팀으로 실행')"
+        }
     }
     if ($problems.Count -gt 0) { Stop-WithMessage (@("실행할 수 없습니다:") + ($problems | ForEach-Object { "- " + $_ })) }
     Say "[OK] 인증서 / hosts / 파이썬 / 게임 폴더" Green
@@ -91,29 +100,56 @@ try {
     if (Test-GameRunning) {
         Say "게임이 이미 실행 중입니다." Yellow
     } else {
-        Say "게임 실행 중... (이 창은 게임이 끝나면 자동으로 닫힙니다. 닫지 마세요)" Cyan
-        Start-Process -FilePath $exe -WorkingDirectory $game | Out-Null
+        if ($pref -eq "steam") {
+            Say "게임 실행 중 (스팀으로)... (이 창은 게임이 끝나면 자동으로 닫힙니다. 닫지 마세요)" Cyan
+        } else {
+            Say "게임 실행 중... (이 창은 게임이 끝나면 자동으로 닫힙니다. 닫지 마세요)" Cyan
+        }
+        Start-GameByPref $game
+        # 스팀을 거치면 게임 프로세스가 뜨기까지 더 걸린다
+        $waitStart = if ($pref -eq "steam") { 40 } else { 10 }
         $alive = $false
-        for ($i = 0; $i -lt 30; $i++) {
+        for ($i = 0; $i -lt 60; $i++) {
             Start-Sleep -Seconds 1
             if (Test-GameRunning) { $alive = $true }
-            elseif ($alive -or $i -ge 10) { break }
+            elseif ($alive -or $i -ge $waitStart) { break }
         }
         if (-not (Test-GameRunning)) {
             if ($startedPid) { Stop-Process -Id $startedPid -Force -ErrorAction SilentlyContinue }
+            if ($pref -eq "steam") {
+                Stop-WithMessage @("게임이 켜지지 않았거나 바로 꺼졌습니다. 다음을 확인하세요:",
+                                   "1) 스팀이 켜져 있고 로그인돼 있는지",
+                                   "2) 스팀에 '게임이 출시되지 않음'이 떴다면 이 계정은 스팀으로 켤 수 없습니다",
+                                   "   → Start.cmd → 9 → 1 (exe 직접 실행)로 바꾸세요",
+                                   "3) 게임 폴더에 다른 모드(REFramework 등)를 넣었다면 잠시 빼 보기")
+            }
             Stop-WithMessage @("게임이 켜지자마자 꺼졌습니다. 다음을 확인하세요:",
                                "1) 스팀이 켜져 있고 로그인돼 있는지",
                                "2) Start.cmd → 1 을 다시 해서 게임 실행 파일 수정이 적용됐는지",
                                "   (스팀 '게임 파일 무결성 확인'을 하면 수정이 지워짐)",
-                               "3) 게임 폴더에 다른 모드(REFramework 등)를 넣었다면 잠시 빼 보기")
+                               "3) 게임 폴더에 다른 모드(REFramework 등)를 넣었다면 잠시 빼 보기",
+                               "4) 스팀 플레이 버튼으로는 베타가 켜지는 계정이면 Start.cmd → 9 → 2 (스팀으로 실행)")
         }
     }
 
     # ---- 4. 게임 종료 대기 후 서버 정리 ----
+    $launchedAt = Get-Date
     while (Test-GameRunning) { Start-Sleep -Seconds 5 }
     if ($startedPid) {
         Stop-Process -Id $startedPid -Force -ErrorAction SilentlyContinue
         Say "게임 종료 → 가짜 서버도 껐습니다." Green
+    }
+    # 몇 분 안에 꺼졌으면 로딩 중 튕긴 것일 수 있다
+    if (((Get-Date) - $launchedAt).TotalSeconds -lt 240) {
+        Say ""
+        Say "  게임이 금방 꺼졌습니다. 로딩(언어 선택) 직후 튕겼다면:" Yellow
+        if ($pref -eq "steam") {
+            Say "  - '진단.cmd'를 실행해 [문제] 항목을 확인하세요." Yellow
+        } else {
+            Say "  - 스팀 플레이 버튼으로 베타가 켜지는 계정이면 Start.cmd → 9 → 2 (스팀으로 실행)를 써 보세요." Yellow
+            Say "  - 아니면 '진단.cmd'를 실행해 [문제] 항목을 확인하세요." Yellow
+        }
+        Read-Host "엔터를 누르면 닫힙니다" | Out-Null
     }
 } catch {
     Stop-WithMessage @("예상하지 못한 오류가 났습니다:", $_.Exception.Message, ([string]$_.InvocationInfo.PositionMessage))
