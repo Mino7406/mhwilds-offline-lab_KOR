@@ -23,12 +23,6 @@
   python _b/tools/patch_exe.py --game "<GAME_DIR>" --apply
   python _b/tools/patch_exe.py --game "<GAME_DIR>" --restore
   python _b/tools/patch_exe.py --game "<GAME_DIR>" --install   # apply + steam_appid.txt=2246340
-  python _b/tools/patch_exe.py --game "<GAME_DIR>" --uninstall # restore + steam_appid.txt 삭제
-  python _b/tools/patch_exe.py --game "<GAME_DIR>" --mode      # patched/original/partial/unknown
-
-스팀 실행 방식: 스팀이 아직 베타(3065170) 실행을 허락하는 계정은 패치가 필요 없고,
-  오히려 appid 를 2246340 으로 바꾸면 로그인 단계에서 튕길 수 있다.
-  그런 계정은 --uninstall 로 원본 상태로 두고 steam://rungameid/3065170 으로 실행한다.
 """
 
 import argparse
@@ -109,73 +103,18 @@ def write_appid(game):
     print("steam_appid.txt 만듦 = " + APPID)
 
 
-def remove_appid(game):
-    """이 도구가 만든 steam_appid.txt(내용 2246340)만 지운다."""
-    p = os.path.join(game, "steam_appid.txt")
-    if not os.path.exists(p):
-        return
-    with open(p, "r", encoding="ascii", errors="replace") as f:
-        cur = f.read().strip()
-    if cur == APPID:
-        os.remove(p)
-        print("steam_appid.txt 지움")
-    else:
-        print("steam_appid.txt 는 이 도구가 만든 것이 아니라 그대로 둠 (값 %s)" % cur)
-
-
-def cmd_mode(game):
-    """한 단어로 상태 출력 (스크립트용).
-    patched  : 3곳 수정 + steam_appid.txt=2246340  -> exe 직접 실행
-    original : 3곳 원본 + steam_appid.txt(2246340) 없음 -> 스팀으로 실행
-    partial  : 위 둘이 섞임 (설치를 다시 해야 함)
-    unknown  : 지원하지 않는 빌드
-    missing  : exe 없음
-    """
-    st = read_state(game)
-    if st is None:
-        print("missing")
-        return 1
-    states = [x[3] for x in st]
-    # 이 도구가 만든 steam_appid.txt(2246340)만 센다. 다른 값은 스팀 실행에 영향 없음
-    ap = os.path.join(game, "steam_appid.txt")
-    has_appid = False
-    if os.path.exists(ap):
-        with open(ap, "r", encoding="ascii", errors="replace") as f:
-            has_appid = (f.read().strip() == APPID)
-    if any(s.startswith("unknown") for s in states):
-        print("unknown")
-    elif all(s == "patched" for s in states) and has_appid:
-        print("patched")
-    elif all(s == "orig" for s in states) and not has_appid:
-        print("original")
-    else:
-        print("partial")
-    return 0
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--game", required=True)
     ap.add_argument("--status", action="store_true")
-    ap.add_argument("--mode", action="store_true",
-                    help="patched / original / partial / unknown / missing 한 단어 출력")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--restore", action="store_true")
     ap.add_argument("--install", action="store_true",
                     help="apply + steam_appid.txt=2246340 만들기")
-    ap.add_argument("--uninstall", action="store_true",
-                    help="restore + steam_appid.txt 지우기 (스팀으로 실행하는 상태)")
     a = ap.parse_args()
 
     if a.status:
         return cmd_status(a.game)
-    if a.mode:
-        return cmd_mode(a.game)
-    if a.uninstall:
-        rc = _apply(a.game, False)
-        if rc == 0:
-            remove_appid(a.game)
-        return rc
     if a.restore:
         return _apply(a.game, False)
     if a.install:

@@ -87,7 +87,6 @@ echo   [5]  스팀 에뮬       에뮬레이터 설치·제거 (보통 필요 �
 echo   [6]  시간·기간       베타 기간·토큰 만료 점검
 echo   [7]  제거            hosts / 인증서 되돌리기
 echo   [8]  로그 폴더 열기
-echo   [9]  실행 방식       exe 직접 실행 / 스팀으로 실행 (로딩 중 튕길 때)
 echo   [0]  끝내기
 echo.
 set "SEL="
@@ -101,7 +100,6 @@ if "%SEL%"=="5" goto do_steam
 if "%SEL%"=="6" goto do_time
 if "%SEL%"=="7" goto do_uninstall
 if "%SEL%"=="8" goto do_logs
-if "%SEL%"=="9" goto do_mode
 if "%SEL%"=="0" goto do_exit
 goto menu
 
@@ -169,13 +167,6 @@ goto menu
 :do_time
 cls
 %PS% "%KITPS%\time.ps1"
-echo.
-pause
-goto menu
-
-:do_mode
-cls
-%PS% "%KITPS%\mode.ps1"
 echo.
 pause
 goto menu
