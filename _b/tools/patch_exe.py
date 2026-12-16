@@ -43,6 +43,11 @@ PATCHES = [
      "GetAppID == 3065170  je -> jmp"),
     (0xD89BBD6, 0xD89AFD6, "75", "eb",
      "BIsSubscribedApp(3065170) jne -> jmp"),
+    # 일부 PC에서 스팀이 켜져 있는데도 SteamAPI_IsSteamRunning 이 false 를 돌려
+    # 시작 직후 게임이 꺼진다. 그 종료 분기(je 0x5601F15)를 NOP 으로 지운다.
+    # 증상만 피하는 임시 해결책 (원인 미확인). 빌드 1.110.2.0 기준.
+    (0x5602117, 0x5601517, "0f84f8fdffff", "909090909090",
+     "IsSteamRunning == false  je -> nop"),
 ]
 EXE_NAME = "MonsterHunterWilds.exe"
 APPID = "2246340"
