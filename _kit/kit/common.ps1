@@ -319,6 +319,58 @@ function Test-GameRunning {
     return [bool](Get-Process MonsterHunterWilds -ErrorAction SilentlyContinue)
 }
 
+# ---- 실행 방식 ----
+# direct : exe 3곳 수정 + steam_appid.txt=2246340, exe 를 직접 실행 (기본값)
+#          스팀이 베타 실행 권한을 회수한 계정용
+# steam  : exe 원본 그대로, 스팀(steam://rungameid/3065170)으로 실행
+#          스팀 플레이 버튼으로 베타가 아직 켜지는 계정용. 이런 계정은 direct 로 하면
+#          로그인 단계(system.json 다음)에서 튕길 수 있다.
+# 선택은 _b\launch_mode.txt 에 저장한다 (없으면 direct).
+$BETA_APPID = "3065170"
+
+function Get-LaunchPref {
+    $f = Join-Path (Get-KitPaths).Core "launch_mode.txt"
+    if (Test-Path -LiteralPath $f) {
+        $v = ([System.IO.File]::ReadAllText($f)).Trim().ToLower()
+        if ($v -eq "steam") { return "steam" }
+    }
+    return "direct"
+}
+
+function Set-LaunchPref([string]$mode) {
+    $f = Join-Path (Get-KitPaths).Core "launch_mode.txt"
+    [System.IO.File]::WriteAllText($f, $mode)
+}
+
+# patch_exe.py --mode 결과: patched / original / partial / unknown / missing (실패 시 $null)
+function Get-GamePatchMode([string]$game) {
+    $exe = Get-PythonExe
+    $patch = Join-Path (Get-KitPaths).Tools "patch_exe.py"
+    if (-not $exe -or -not $game -or -not (Test-Path $patch)) { return $null }
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = & $exe $patch --game $game --mode 2>$null | Out-String
+        $w = $out.Trim()
+        if ($w -in @("patched", "original", "partial", "unknown", "missing")) { return $w }
+        return $null
+    } catch {
+        return $null
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
+
+# 실행 방식에 맞게 게임을 켠다.
+function Start-GameByPref([string]$game) {
+    if ((Get-LaunchPref) -eq "steam") {
+        Start-Process ("steam://rungameid/" + $BETA_APPID) | Out-Null
+    } else {
+        $exe = Join-Path $game "MonsterHunterWilds.exe"
+        Start-Process -FilePath $exe -WorkingDirectory $game | Out-Null
+    }
+}
+
 function Write-Head([string]$text) {
     Write-Host ""
     Write-Host ("=== " + $text + " ===") -ForegroundColor Cyan
