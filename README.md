@@ -1,5 +1,7 @@
 # 몬헌 와일즈 어센던스 베타 — 오프라인으로 하는 법 (한국어 PC용)
 
+[![디시인사이드 몬헌 갤러리 원글][dc-badge]][dc-post]
+
 베타 서버가 닫혀서 게임을 못 켜는 분들을 위한 도구입니다.
 **내 PC 안에 가짜 서버를 띄워서 게임이 거기에 접속하게** 해 줍니다.
 
@@ -345,3 +347,6 @@ python "$env:USERPROFILE\Desktop\mhwilds-offline-lab\korean\add_ko_routes.py"
 - [원본 저장소](https://github.com/OranImp/mhwilds-offline-lab) — OranImp (중국어)
 
 세이브 보존과 연구 목적의 프로젝트입니다. 게임 본편과 Capcom 리소스는 포함하지 않습니다.
+
+[dc-post]: https://gall.dcinside.com/mgallery/board/view/?id=capcommh&no=1558534
+[dc-badge]: https://img.shields.io/badge/%EB%94%94%EC%8B%9C%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C-%EB%AA%AC%ED%97%8C%20%EA%B0%A4%EB%9F%AC%EB%A6%AC%20%EC%9B%90%EA%B8%80-3b4690?style=flat&logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAECUlEQVR4nMWWeWwUVRzHv%2B%2FN7BZ6s7a1Bttq5CqGWFIUKpBCMYtpE4EmGrAqFAVTqohKJNEaIpSQqtF6JHhVubacgZAWodgS27gp1RYCKR4otoiUgrK2trvdYw7zZrfLznaW7m7r8vlnMu%2Flve933u94Q%2BBhtrGSACgEsBpADoA4jC59AJoBfAbgkPnEOpkNEo94DAATgEWIDEcAFJlPrLMSz5cfjqC4r4kl1HPskRaHR7OQemJ%2Bu1hNPQl3u8ihoWZ7cdFMPL44CzqeGw0DccyAJnq9tkBvnx0vleSiuuoZLFwwBZQohRQ2VGtw%2BZMP4WTNC6j6eBlmPXiPas5udynPu1Lj8eZrC7Ht%2FSdG30CBcarynDwxBe%2BWL8IHFYWYMulOzQ0y0seNyACvNZicHKt6z85KwxcfLcXx%2Bp9wrr1rRIJBGdD5JVh%2FvwOxsVF49JFMZKQbVHNWq1N5chyFMW8y7rs3CZev9KCh8YKyLiwD%2FmzcegyUEpQ8OweZfqFgDZ2Z21JWgOzpad7xNc%2FNQfWBNuw7dMabN1pQBIHTKaL5%2B06sKDHhZNOv6g2IW8xXnBETrceq5TnYv30FFhdMU04obAODSJKM1tN%2FwJfEhOhb9gTDuGisX5sH0%2BdPY%2F7cifCvWooQiYpSR81%2Fw7Yzl7GytBqvb6pFx6Ub3vG7xydic1k%2BKt56bPgcsA04ET1Wr2mA5YIvsnKruzladx4VlQ3KSV347S%2BYT3Ug3zgVzxc%2FjMSEsei62osPP2lS7wcNOjotCIR%2FrGWPgy93t2Dre%2FWK%2BCCiKKHmWDtWrd2Lix1%2Fo%2BSVA%2Fizq2f4E%2Fj6mx9xf2aq951l%2BWA8Z2ZnDDGw3dSCK1d7A5q%2Bdq0Ppa8eRL91aFnyWgtqj5%2FH%2FLkTMGN6uvL%2Bcuk86HiK%2BLgxQ7LZ8o%2FtluIMSZY1xRmaIWBHt2FjDUz7W%2BFyiUhJisWmN%2FKVO8If20DgGg8GGmjC4RCwrcqMZSt3oK7hZyXZkpPULZoxwssQw5Zh9%2FU%2BbH67DsVrTDj1QydaWi%2Bp5jPSDMrlxfMhV7QCmW2s9Cmk4UmIH4Odnz6FOwzsR%2FomNyxWnG3vQv23v6DJfDHo%2FagsS6Hoo%2FdfO5YUVSk9XhBurmWGWEJ%2B1%2Fx70HsxbTJrwTsyx%2BkQDuyvaf2LeciaNh6Ha89hz8HTIa0XRRfIjHlb7FH6GHehRxiH0%2BqgguDskUIMw2jANJk2pZTbZRvo8bbUSMC0mCbTpoTQDQSku99mgSC6%2F27%2BT5gG02Kabm12weSWp4ii66wgOlMp5cFzOhASXl0HgmW8ILogSQJ4Tt%2FNcboH2hrLrnv7WHZuOSvJClESiiVJMMiyPMIep4YQIlPKWzjKf8W%2BvK2xTEm8%2FwC92XQ8J%2BHbdAAAAABJRU5ErkJggg%3D%3D
