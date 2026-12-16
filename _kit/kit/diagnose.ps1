@@ -64,10 +64,25 @@ if (Test-Path $leaf) { Pass "서버 인증서 파일" } else { Warn "서버 인�
 # ---- 4. hosts / 주소 ----
 Section "4. 주소 돌리기 (hosts)"
 $blockIPs = @(Get-HostsBlockIPs)
-if ((Test-HostsConfigured) -and -not (Test-HostsValid)) {
-    Fail "hosts 주소가 잘못됨" ("hosts에 " + ($blockIPs -join ", ") + " 이(가) 써져 있음 (예전 버전 버그)") "ZIP을 새로 받은 뒤 Start.cmd → 1 → 2 (hosts가 127.0.0.1로 다시 써짐)"
-} elseif (Test-HostsConfigured) { Pass "hosts에 설정 있음" ($blockIPs -join ", ") }
-else { Fail "hosts 설정 없음" "캡콤 서버 주소가 내 PC로 돌려지지 않음" "Start.cmd → 1 다시 (관리자 창에서 '예'). 백신의 hosts 보호 기능이 막을 수 있음" }
+$hostsOn = Test-HostsConfigured
+$hostsSession = Get-HostsSessionPid
+$hostsLog = (Get-HostsSessionFiles).Log
+if ($hostsOn -and -not (Test-HostsValid)) {
+    Fail "hosts 주소가 잘못됨" ("hosts에 " + ($blockIPs -join ", ") + " 이(가) 써져 있음 (예전 버전 버그)") "Start.cmd → 3 으로 지운 뒤 → 2"
+} elseif ($hostsOn -and ($hostsSession -or (Test-GameRunning))) {
+    Pass "hosts 적용 중" (($blockIPs -join ", ") + $(if ($hostsSession) { "  도우미 PID " + $hostsSession } else { "" }))
+} elseif ($hostsOn) {
+    Warn "hosts가 남아 있음" "게임이 꺼져 있는데 hosts가 켜져 있음 → 본편이 R1152. Start.cmd → 3 으로 지우기"
+} else {
+    Pass "hosts 꺼짐 (정상)" "Start.cmd → 2 로 게임을 켤 때만 적용됨"
+}
+if (Test-Path $hostsLog) {
+    Add-Line "    hosts 도우미 최근 기록:"
+    Get-Content $hostsLog -Tail 4 -Encoding UTF8 -ErrorAction SilentlyContinue | ForEach-Object { Add-Line ("      " + $_) }
+}
+if (-not $hostsOn) {
+    Add-Line "    (hosts가 꺼져 있어서 주소 확인은 건너뜀. 게임을 켠 채로 진단하면 확인함)"
+} else {
 $names = @("hjm.rebe.capcom.com", "mtm.rebe.capcom.com", "api.obt.wilds.monsterhunter.com")
 $dnsBad = @()
 foreach ($n in $names) {
@@ -81,7 +96,8 @@ foreach ($n in $names) {
     }
 }
 if ($dnsBad.Count -eq 0) { Pass "주소가 내 PC로 연결됨" }
-else { Fail "주소가 진짜 서버로 감" "hosts가 적용되지 않음" "백신(V3·알약 등) hosts 보호 끄기, VPN·가속기 끄기 → Start.cmd → 1 → 2" }
+else { Fail "주소가 진짜 서버로 감" "hosts가 적용되지 않음" "백신(V3·알약 등) hosts 보호 끄기, VPN·가속기 끄기 → Start.cmd → 2" }
+}
 
 # ---- 5. 프록시 ----
 Section "5. 프록시"
@@ -114,7 +130,9 @@ else {
         Warn "서버 꺼짐" "게임하기 전에 Start.cmd → 2 (진단 결과를 정확히 보려면 서버를 켠 뒤 다시 진단)"
     }
 }
-if ($stubPid) {
+if ($stubPid -and -not $hostsOn) {
+    Add-Line "    (hosts가 꺼져 있어서 HTTPS 접속 시험은 건너뜀. 게임을 켠 채로 진단하면 시험함)"
+} elseif ($stubPid) {
     # 실제 HTTPS 접속: 윈도우 인증서 신뢰 + hosts + 서버 응답을 한 번에 확인
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

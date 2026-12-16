@@ -1,7 +1,8 @@
 ﻿# MHWilds 베타 오프라인 실행
 # 1) 설치 상태 점검  2) 가짜 서버가 꺼져 있으면 켬  3) 게임 실행
 # 4) 게임이 끝나면 이 스크립트가 켠 서버도 끔
-# 설치(hosts·인증서·패치)는 하지 않는다. Start.cmd → 1 로 설치된 상태에만 기댄다.
+# hosts 는 게임을 켜 둔 동안만 적용한다 (관리자 권한 창 한 번). 게임이 꺼지면 도우미가 되돌린다.
+# 설치(인증서·패치)는 하지 않는다. Start.cmd → 1 로 설치된 상태에만 기댄다.
 # 어떤 오류가 나도 창을 바로 닫지 않고 이유를 보여 준다.
 param([switch]$NoLaunch)
 
@@ -27,8 +28,6 @@ try {
     # ---- 1. 점검 ----
     $problems = @()
     if (-not (Test-CaInstalled)) { $problems += "인증서가 설치되지 않았습니다 → Start.cmd → 1 (인증서 경고 창에서 '예')" }
-    if (-not (Test-HostsConfigured)) { $problems += "hosts 설정이 없습니다 → Start.cmd → 1 (백신이 hosts를 막았을 수 있음)" }
-    elseif (-not (Test-HostsValid)) { $problems += "hosts에 잘못된 주소(0.0.0.0)가 써져 있습니다 (예전 버전 버그) → Start.cmd → 1 을 다시 하세요" }
     $py = Get-PythonExe
     if (-not $py) { $problems += "파이썬을 찾을 수 없습니다 → python.org에서 설치하면서 'Add python.exe to PATH' 체크" }
 
@@ -54,7 +53,7 @@ try {
         }
     }
     if ($problems.Count -gt 0) { Stop-WithMessage (@("실행할 수 없습니다:") + ($problems | ForEach-Object { "- " + $_ })) }
-    Say "[OK] 인증서 / hosts / 파이썬 / 게임 폴더" Green
+    Say "[OK] 인증서 / 파이썬 / 게임 폴더" Green
 
     if (-not (Get-Process steam -ErrorAction SilentlyContinue)) {
         Say "[주의] 스팀이 꺼져 있습니다. 스팀이 꺼져 있으면 게임이 바로 꺼질 수 있어요." Yellow
@@ -93,7 +92,14 @@ try {
         Say ("[OK] 가짜 서버 켬 (PID " + $proc.Id + ")") Green
     }
 
-    if ($NoLaunch) { Say "게임 실행은 건너뜀 (-NoLaunch)"; exit 0 }
+    # ---- hosts (게임을 켜 둔 동안만) ----
+    if (-not (Start-HostsSession)) {
+        if ($startedPid) { Stop-Process -Id $startedPid -Force -ErrorAction SilentlyContinue }
+        Stop-WithMessage @("hosts 를 적용하지 못해서 게임을 켜지 않았습니다.",
+                           "관리자 권한 창에서 '예'를 눌러야 합니다. 백신의 hosts 보호 기능이 막을 수도 있습니다.")
+    }
+
+    if ($NoLaunch) { Say "게임 실행은 건너뜀 (-NoLaunch). 5분 안에 게임을 켜지 않으면 hosts 가 되돌려집니다"; exit 0 }
 
     # ---- 3. 게임 실행 ----
     $exe = Join-Path $game "MonsterHunterWilds.exe"
@@ -116,6 +122,7 @@ try {
         }
         if (-not (Test-GameRunning)) {
             if ($startedPid) { Stop-Process -Id $startedPid -Force -ErrorAction SilentlyContinue }
+            [void](Stop-HostsSession -Quiet)
             if ($pref -eq "steam") {
                 Stop-WithMessage @("게임이 켜지지 않았거나 바로 꺼졌습니다. 다음을 확인하세요:",
                                    "1) 스팀이 켜져 있고 로그인돼 있는지",
@@ -139,6 +146,7 @@ try {
         Stop-Process -Id $startedPid -Force -ErrorAction SilentlyContinue
         Say "게임 종료 → 가짜 서버도 껐습니다." Green
     }
+    Say "hosts 는 잠시 뒤 자동으로 되돌려집니다 (본편은 그냥 켜면 됨)." Green
     # 몇 분 안에 꺼졌으면 켜지자마자 튕긴 것일 수 있다
     if (((Get-Date) - $launchedAt).TotalSeconds -lt 240) {
         Say ""

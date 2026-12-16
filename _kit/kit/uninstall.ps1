@@ -23,6 +23,7 @@ else { Write-Info "원래 꺼져 있음" }
 # ---- 2. hosts ----
 Write-Info ""
 Write-Info "[2/4] hosts 설정 지우기"
+if (Get-HostsSessionPid) { [void](Stop-HostsSession -Quiet) }
 if (Test-HostsConfigured) {
     $hs = Join-Path $P.Tools "uninstall_hosts.ps1"
     try {

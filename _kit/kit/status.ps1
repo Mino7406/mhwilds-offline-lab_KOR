@@ -4,7 +4,10 @@
 $P = Get-KitPaths
 
 $stub  = if (Test-StubRunning) { "켜짐 (PID " + (Get-StubPid) + ")" } else { "꺼짐" }
-$hosts = if (-not (Test-HostsConfigured)) { "안 됨" } elseif (Test-HostsValid) { "됨" } else { "잘못됨(0.0.0.0) [1] 다시" }
+$hosts = if (-not (Test-HostsConfigured)) { "꺼짐(게임 켤 때만)" }
+         elseif (-not (Test-HostsValid)) { "잘못됨(0.0.0.0) [3] 으로 지우기" }
+         elseif ((Get-HostsSessionPid) -or (Test-GameRunning)) { "켜짐(게임 끄면 해제)" }
+         else { "남아 있음 [3] 으로 지우기" }
 $ca    = if (Test-CaInstalled) { "됨" } else { "안 됨" }
 $gdir  = Get-GameDir
 

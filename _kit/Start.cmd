@@ -79,9 +79,9 @@ cls
 call :banner
 call :quickstatus
 echo.
-echo   [1]  설치            인증서 만들기, 인증서 신뢰, hosts 설정, 게임 수정
-echo   [2]  시작            가짜 서버 켜고 게임 실행
-echo   [3]  정지            가짜 서버 끄기
+echo   [1]  설치            인증서 만들기, 인증서 신뢰, 게임 수정
+echo   [2]  시작            가짜 서버 + hosts 켜고 게임 실행 (게임 끄면 hosts 자동 해제)
+echo   [3]  정지            가짜 서버 끄기 + hosts 되돌리기
 echo   [4]  상태 확인       서버 / hosts / 인증서 / 게임
 echo   [5]  스팀 에뮬       에뮬레이터 설치·제거 (보통 필요 없음)
 echo   [6]  시간·기간       베타 기간·토큰 만료 점검
@@ -149,7 +149,7 @@ goto menu
 :do_stop
 cls
 %PS% "%KITPS%\stop.ps1"
-timeout /t 2 >nul
+timeout /t 4 >nul
 goto menu
 
 :do_status

@@ -319,6 +319,94 @@ function Test-GameRunning {
     return [bool](Get-Process MonsterHunterWilds -ErrorAction SilentlyContinue)
 }
 
+# ---- hosts: 게임을 켜 둔 동안만 적용 ----
+# 베타와 본편이 같은 캡콤 도메인을 써서, hosts 를 계속 켜 두면 본편이 R1152 가 난다.
+# _b\tools\hosts_session.ps1 (관리자, 창 없음)이 hosts 를 쓰고, 게임이 꺼지면 스스로 되돌린다.
+function Get-HostsSessionFiles {
+    $logs = (Get-KitPaths).Logs
+    return @{ Pid = (Join-Path $logs "hosts_session.pid"); Stop = (Join-Path $logs "hosts_session.stop"); Log = (Join-Path $logs "hosts_session.log") }
+}
+
+# 실행 중인 hosts_session 의 PID (없으면 $null)
+function Get-HostsSessionPid {
+    $f = Get-HostsSessionFiles
+    if (-not (Test-Path -LiteralPath $f.Pid)) { return $null }
+    $n = 0
+    if (-not [int]::TryParse(([System.IO.File]::ReadAllText($f.Pid)).Trim(), [ref]$n)) { return $null }
+    $p = Get-Process -Id $n -ErrorAction SilentlyContinue
+    if ($p -and $p.ProcessName -eq "powershell") { return $n }
+    return $null
+}
+
+# hosts 를 적용하고 게임이 꺼질 때 되돌리는 도우미를 켠다 (관리자 권한 창이 한 번 뜸).
+# hosts 가 제대로 적용되면 $true.
+function Start-HostsSession {
+    $f = Get-HostsSessionFiles
+    $old = Get-HostsSessionPid
+    if ($old -and (Test-HostsConfigured) -and (Test-HostsValid)) {
+        Write-Ok ("hosts 적용 중 (도우미 PID " + $old + ")")
+        return $true
+    }
+    if ($old) { [void](Stop-HostsSession -Quiet) }
+    New-Item -ItemType Directory -Force -Path (Split-Path $f.Pid -Parent) | Out-Null
+    Remove-Item -LiteralPath $f.Stop -Force -ErrorAction SilentlyContinue
+
+    $hs = Join-Path (Get-KitPaths).Tools "hosts_session.ps1"
+    if (-not (Test-Path $hs)) { Write-Err2 ("파일이 없습니다: " + $hs); return $false }
+    Write-Info "hosts 적용: 관리자 권한 창이 뜨면 '예'를 누르세요 (게임을 끄면 자동으로 되돌립니다)"
+    try {
+        Start-Process powershell -Verb RunAs -WindowStyle Hidden -ErrorAction Stop `
+            -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',"`"$hs`"" | Out-Null
+    } catch {
+        Write-Err2 ("관리자 권한 창이 거부됐습니다. hosts 없이는 게임이 접속하지 못합니다 (R1152): " + $_.Exception.Message)
+        return $false
+    }
+    for ($i = 0; $i -lt 30; $i++) {
+        Start-Sleep -Milliseconds 500
+        if ((Test-HostsConfigured) -and (Test-HostsValid)) {
+            Write-Ok "hosts 적용됨 (게임을 끄면 자동으로 되돌립니다)"
+            return $true
+        }
+    }
+    Write-Err2 "hosts 가 적용되지 않았습니다. 백신(V3·알약 등)의 hosts 보호 기능을 끄고 다시 하세요"
+    Write-Info ("  기록: " + $f.Log)
+    return $false
+}
+
+# hosts 를 지금 되돌린다. 도우미가 있으면 신호만 보내고(권한 창 없음), 없는데 hosts 가 남아 있으면
+# uninstall_hosts.ps1 을 관리자 권한으로 실행한다. hosts 가 지워졌으면 $true.
+function Stop-HostsSession([switch]$Quiet) {
+    $f = Get-HostsSessionFiles
+    $sp = Get-HostsSessionPid
+    if ($sp) {
+        [System.IO.File]::WriteAllText($f.Stop, "stop")
+        for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Milliseconds 500
+            if (-not (Get-HostsSessionPid)) { break }
+        }
+    }
+    if (-not (Test-HostsConfigured)) {
+        if (-not $Quiet) { Write-Ok "hosts 되돌림 (본편이 진짜 서버에 접속 가능)" }
+        return $true
+    }
+    $hs = Join-Path (Get-KitPaths).Tools "uninstall_hosts.ps1"
+    if (-not $Quiet) { Write-Info "hosts 를 지웁니다: 관리자 권한 창이 뜨면 '예'를 누르세요" }
+    try {
+        Start-Process powershell -Verb RunAs -WindowStyle Hidden -Wait -ErrorAction Stop `
+            -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$hs`"" | Out-Null
+    } catch {
+        if (-not $Quiet) { Write-Err2 ("관리자 권한 창이 거부됐습니다: " + $_.Exception.Message) }
+        return $false
+    }
+    Start-Sleep -Milliseconds 500
+    if (Test-HostsConfigured) {
+        if (-not $Quiet) { Write-Err2 "hosts 가 아직 남아 있습니다. 본편이 R1152 가 나면 [7] 제거를 하세요" }
+        return $false
+    }
+    if (-not $Quiet) { Write-Ok "hosts 되돌림 (본편이 진짜 서버에 접속 가능)" }
+    return $true
+}
+
 # ---- 실행 방식 ----
 # direct : exe 3곳 수정 + steam_appid.txt=2246340, exe 를 직접 실행 (기본값)
 #          스팀이 베타 실행 권한을 회수한 계정용

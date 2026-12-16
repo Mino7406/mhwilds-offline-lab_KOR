@@ -58,26 +58,13 @@ if (Test-CaInstalled) {
     else { Write-Err2 "등록 실패. [1] 을 다시 하세요 (보안 경고 창에서 '예')" }
 } else { Write-Err2 ("파일이 없습니다: " + $caPath) }
 
-# ---- 4. hosts（需要管理员）----
-Write-Info "[4/5] hosts 설정 (캡콤 서버 주소를 내 PC로)"
-if ((Test-HostsConfigured) -and (Test-HostsValid)) {
-    Write-Ok "hosts 이미 설정됨 (주소 13개)"
-} else {
-    if (Test-HostsConfigured) { Write-Warn2 "hosts 에 0.0.0.0 이 들어 있습니다 (예전 버전 버그). 127.0.0.1 로 다시 씁니다" }
-    $hs = Join-Path $P.Tools "install_hosts.ps1"
-    if (-not (Test-Path $hs)) { Write-Err2 ("파일이 없습니다: " + $hs); return }
-    Write-Warn2 "hosts 를 고치려면 관리자 권한이 필요합니다. 잠시 뒤 뜨는 창에서 '예'를 누르세요"
-    Start-Sleep -Milliseconds 600
-    try {
-        Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$hs`"" -Wait -ErrorAction Stop
-        Start-Sleep -Seconds 1
-        if (Test-HostsConfigured) { Write-Ok "hosts 설정 완료" }
-        else { Write-Err2 "hosts 설정이 적용되지 않았습니다. 백신의 hosts 보호 기능을 끄고 [1] 을 다시 하세요" }
-    } catch {
-        Write-Err2 ("관리자 권한 창이 거부됐거나 실패했습니다: " + $_.Exception.Message)
-        Write-Info "관리자 PowerShell 에서 직접 실행할 수도 있습니다:"
-        Write-Info ("    powershell -ExecutionPolicy Bypass -File `"" + $hs + "`"")
-    }
+# ---- 4. hosts ----
+# hosts 는 [2] 로 게임을 켤 때만 적용하고 게임이 꺼지면 되돌린다 (계속 켜 두면 본편이 R1152).
+Write-Info "[4/5] hosts (캡콤 서버 주소를 내 PC로)"
+Write-Ok "hosts 는 [2] 로 게임을 켤 때만 적용되고, 게임을 끄면 자동으로 되돌려집니다"
+if ((Test-HostsConfigured) -and -not (Get-HostsSessionPid) -and -not (Test-GameRunning)) {
+    Write-Warn2 "예전 방식으로 hosts 가 계속 켜져 있습니다 (본편 R1152 원인). 지웁니다"
+    [void](Stop-HostsSession)
 }
 
 # ---- 收尾 ----
@@ -101,6 +88,6 @@ if ($game -and (Test-Path $patch) -and ((Get-LaunchPref) -eq "steam")) {
 
 Write-Head "설치 결과"
 Write-Info ("인증서: " + $(if (Test-CaInstalled) { "OK" } else { "안 됨" }))
-Write-Info ("hosts : " + $(if (Test-HostsConfigured) { "OK" } else { "안 됨" }))
+Write-Info "hosts : 게임을 켤 때만 적용 (관리자 권한 창에서 '예')"
 Write-Info ""
 Write-Info "다음: 메뉴에서 [2] 시작을 고르세요."

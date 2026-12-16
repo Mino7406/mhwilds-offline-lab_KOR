@@ -18,9 +18,6 @@ Write-Head "가짜 서버 시작"
 if (-not (Test-CaInstalled)) {
     Write-Warn2 "인증서가 등록되지 않았습니다. 게임이 접속에 실패합니다. 먼저 [1] 설치를 하세요."
 }
-if (-not (Test-HostsConfigured)) {
-    Write-Warn2 "hosts 가 설정되지 않았습니다. 게임이 진짜 서버로 갑니다 (R1152). 먼저 [1] 을 하세요."
-}
 
 # ---- 证书自检 / 自动签发 ----
 # make_certs.py 是增量的：已有证书有效就复用，缺失、过期、或"还没生效"
@@ -88,8 +85,14 @@ if (Test-Path $selftest) {
     }
 }
 
+# ---- hosts: 게임을 켜 둔 동안만 ----
+if (-not (Start-HostsSession)) {
+    Write-Err2 "hosts 를 적용하지 못해서 게임을 켜지 않습니다. 가짜 서버는 [3] 으로 끄세요."
+    return
+}
+
 # ---- 启动游戏 ----
-if ($NoLaunch) { Write-Info "게임 실행은 건너뜀 (-NoLaunch)"; return }
+if ($NoLaunch) { Write-Info "게임 실행은 건너뜀 (-NoLaunch). 5분 안에 게임을 켜지 않으면 hosts 가 되돌려집니다"; return }
 if (-not $game) { return }
 
 if (Test-GameRunning) {
@@ -121,3 +124,4 @@ if (Test-GameRunning) {
 Write-Info ""
 Write-Info "로그: _b\logs\server.out   |   _b\logs\ws_*.log   (메뉴 [8])"
 Write-Info "게임을 끝낼 때는 게임 메뉴에서 정상 종료해야 저장됩니다. 이 창은 닫아도 서버는 계속 켜져 있습니다."
+Write-Info "게임을 끄면 hosts 는 자동으로 되돌려집니다 (본편은 그냥 켜면 됨)."
