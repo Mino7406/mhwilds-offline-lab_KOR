@@ -10,7 +10,7 @@
 합치는 것 (키트 캐릭터에 이미 있는 것은 그대로 두고, 없는 것만 더함)
   - 아이템 상자      : 아이템마다 두 쪽 중 많은 개수
   - 장비 상자        : 무기·방어구·호석·곤충 중 키트에 없는 것 추가
-                       (장식주는 빼서 장식주 상자로, 조충 연결은 새 위치로 맞춤)
+                       (장식주는 빼서 장식주 상자로, 사냥벌레 연결은 새 위치로 맞춤)
   - 장식주 상자      : 장식주마다 두 쪽 중 많은 개수 + 위에서 뺀 장식주
   - 아티아 파츠      : 종류마다 두 쪽 중 많은 개수
   - 덧입기 해금      : 방어구·무기 외형 해금 (본편과 베타가 같은 번호를 씀)
@@ -49,10 +49,10 @@ INSECT_GLAIVE = 10               # 무기 종류(FreeVal0) 조충곤
 ALIGN_BASE = 20000               # 캡콤 이전 캐릭터의 EntryNum = 20000 + 본편 상자 위치
 NO_ID16 = 0xFFFF
 NO_ID32 = 0xFFFFFFFF
-# Category_Gender: 0x00/0x01 방어구(성별), 0x0D 무기, 0x15 호석, 0x25 조충
+# Category_Gender: 0x00/0x01 방어구(성별), 0x0D 무기, 0x15 호석, 0x25 사냥벌레
 # (캡콤이 베타로 옮긴 캐릭터 상자에 이 다섯 종류가 본편과 같은 형식으로 들어 있음)
-CAT_NAME = {0x00: T("방어구", "Armor"), 0x01: T("방어구", "Armor"), 0x0D: T("무기", "Weapon"), 0x15: T("호석", "Talisman"), 0x25: T("조충", "Kinsect")}
-# 장비 상자에서 "같은 장비"를 가르는 필드 (장식주·조충 연결·표시 플래그는 제외)
+CAT_NAME = {0x00: T("방어구", "Armor"), 0x01: T("방어구", "Armor"), 0x0D: T("무기", "Weapon"), 0x15: T("호석", "Talisman"), 0x25: T("사냥벌레", "Kinsect")}
+# 장비 상자에서 "같은 장비"를 가르는 필드 (장식주·사냥벌레 연결·표시 플래그는 제외)
 EQUIP_KEY = ["Category_Gender", "FreeVal0", "FreeVal1", "FreeVal2",
              "BonusByCreating", "BonusByGrinding", "GrindingNum"]
 
@@ -212,7 +212,7 @@ def merge_equip(src_eq, dst_eq, rep):
     skipped = [0]
 
     def src_kinsect(s):
-        """본편 조충봉이 연결한 조충의 본편 위치 (없으면 None)"""
+        """본편 조충곤이 연결한 사냥벌레의 본편 위치 (없으면 None)"""
         if s.int("Category_Gender") != WEAPON or s.int("FreeVal0") != INSECT_GLAIVE:
             return None
         ref = s.int("FreeVal3")
@@ -249,16 +249,16 @@ def merge_equip(src_eq, dst_eq, rep):
             return
         add_new(sidx, s, free.pop(0), take_entry())
 
-    # 1) 조충 말고 전부
+    # 1) 사냥벌레 말고 전부
     for sidx, e in enumerate(sbox["vals"]):
         cg = e[1].int("Category_Gender")
         if cg not in (EMPTY_EQUIP, KINSECT):
             match_or_add(sidx, e[1])
 
-    # 2) 조충. 새로 넣은 조충봉이 쓰는 조충은 키트의 다른 조충봉과 섞이지 않게 새로 복사한다.
+    # 2) 사냥벌레. 새로 넣은 조충곤이 쓰는 사냥벌레는 키트의 다른 조충곤과 섞이지 않게 새로 복사한다.
     #    키트 상자는 FreeVal3 를 "상자 위치"로 쓰는 경우(키트에서 만든 캐릭터)와
     #    "EntryNum - 20000"으로 읽히는 경우(캡콤이 본편에서 옮긴 캐릭터, EquipBoxType 2)가 있어
-    #    새 조충은 위치 d 에 두고 EntryNum 을 20000 + d 로 맞춰 어느 쪽으로 읽어도 같은 조충이 되게 한다.
+    #    새 사냥벌레는 위치 d 에 두고 EntryNum 을 20000 + d 로 맞춰 어느 쪽으로 읽어도 같은 사냥벌레가 되게 한다.
     need_copy = {src_kinsect(sbox["vals"][si][1]) for si, _ in new_items} - {None}
     for sidx, e in enumerate(sbox["vals"]):
         s = e[1]
@@ -275,11 +275,11 @@ def merge_equip(src_eq, dst_eq, rep):
         used_entry.add(ALIGN_BASE + slot)
         add_new(sidx, s, slot, ALIGN_BASE + slot)
 
-    # 3) 새 조충봉의 조충 연결(FreeVal3)을 새 위치로 맞춘다. 다른 장비는 본편 값 그대로 (캡콤 이전과 같음)
+    # 3) 새 조충곤의 사냥벌레 연결(FreeVal3)을 새 위치로 맞춘다. 다른 장비는 본편 값 그대로 (캡콤 이전과 같음)
     for sidx, didx in new_items:
         ref = src_kinsect(sbox["vals"][sidx][1])
         if ref is not None:
-            # 조충을 못 넣었으면(상자 가득) 엉뚱한 장비를 가리키지 않게 "없음"
+            # 사냥벌레를 못 넣었으면(상자 가득) 엉뚱한 장비를 가리키지 않게 "없음"
             dbox["vals"][didx][1].set_int("FreeVal3", moved.get(ref, NO_ID32))
 
     if counts:
@@ -365,7 +365,7 @@ def merge_hunter(src, dst):
 
     nfix = fix_glaive_links(de)
     if nfix:
-        rep.append(T("조충곤 조충 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
+        rep.append(T("조충곤 사냥벌레 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
     return rep
 
 

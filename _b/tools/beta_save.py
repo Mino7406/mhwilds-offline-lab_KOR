@@ -156,12 +156,12 @@ def check_system(kit_dir, kit_sid):
                    "  그 파일을 다른 곳으로 옮기고 [2] 시작으로 게임을 한 번 켜서 새로 만든 뒤 다시 하세요.", "Kit system file (%s) is damaged or belongs to another account: %s\n  Move that file elsewhere, start the game once with [2] Start to recreate it, then try again.") % (SYSTEM_FILE, e))
 
 
-# ---------------------------------------------------------------- 조충곤 ↔ 조충 연결 고치기
-# 조충곤(무기 FreeVal0=10)의 FreeVal3 = 장비 상자에서 자기 조충이 있는 "칸 번호". 게임은 이 칸을 그대로 읽는다.
+# ---------------------------------------------------------------- 조충곤 ↔ 사냥벌레 연결 고치기
+# 조충곤(무기 FreeVal0=10)의 FreeVal3 = 장비 상자에서 자기 사냥벌레가 있는 "칸 번호". 게임은 이 칸을 그대로 읽는다.
 # 캡콤이 본편 캐릭터를 베타로 옮길 때 장비 칸이 몇 칸씩 밀렸는데 FreeVal3 는 본편 칸 번호 그대로라,
-# 조충이 아닌 장비(호석·방어구)를 가리키게 됐다 → 그 조충곤을 착용하면 게임이 튕김
-# (app.PlayerManager.generateHunterCreateInfo 에서 방어구 번호를 조충 번호로 읽고 크래시, 2026-12-18 확인).
-# 옮겨진 장비의 EntryNum 은 20000 + 본편 칸 번호라서, EntryNum 이 20000 + FreeVal3 인 조충을 찾아 그 칸으로 고친다.
+# 사냥벌레가 아닌 장비(호석·방어구)를 가리키게 됐다 → 그 조충곤을 착용하면 게임이 튕김
+# (app.PlayerManager.generateHunterCreateInfo 에서 방어구 번호를 사냥벌레 번호로 읽고 크래시, 2026-12-18 확인).
+# 옮겨진 장비의 EntryNum 은 20000 + 본편 칸 번호라서, EntryNum 이 20000 + FreeVal3 인 사냥벌레를 찾아 그 칸으로 고친다.
 GLAIVE_WEAPON = 0x0D
 GLAIVE_TYPE = 10
 KINSECT_CAT = 0x25
@@ -169,7 +169,7 @@ ENTRY_BASE = 20000
 
 
 def fix_glaive_links(equip):
-    """조충곤이 조충이 아닌 칸을 가리키면 맞는 조충 칸으로 고친다. 고친 개수를 돌려준다."""
+    """조충곤이 사냥벌레가 아닌 칸을 가리키면 맞는 사냥벌레 칸으로 고친다. 고친 개수를 돌려준다."""
     box = equip.arr("_EquipBox")["vals"]
     kin = [i for i, e in enumerate(box) if e[1].int("Category_Gender") == KINSECT_CAT]
     if not kin:
@@ -185,14 +185,14 @@ def fix_glaive_links(equip):
         ref = c.int("FreeVal3")
         if ref < len(box) and box[ref][1].int("Category_Gender") == KINSECT_CAT:
             continue
-        target = by_entry.get(ENTRY_BASE + ref, kin[0])   # 못 찾으면 상자의 첫 조충 (튕기는 것보다 나음)
+        target = by_entry.get(ENTRY_BASE + ref, kin[0])   # 못 찾으면 상자의 첫 사냥벌레 (튕기는 것보다 나음)
         c.set_int("FreeVal3", target)
         fixed += 1
     return fixed
 
 
 def fix_glaives_in_plain(plain):
-    """키트 캐릭터 한 명(cUserSaveParam)의 세이브 평문에서 조충 연결을 고친다. (새 평문, 고친 개수)"""
+    """키트 캐릭터 한 명(cUserSaveParam)의 세이브 평문에서 사냥벌레 연결을 고친다. (새 평문, 고친 개수)"""
     tops, tail = rz.parse_file(plain)
     top = tops[0][1]
     if not top.has("_Equip"):
@@ -292,7 +292,7 @@ def main():
         new, nfix = fix_glaives_in_plain(new)
         if nfix:
             rz.parse_file(new)
-            print(T("조충곤 조충 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
+            print(T("조충곤 사냥벌레 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
         jobs.append((f, new, flavor, short))
         print(T("옮길 캐릭터    : %s (베타 헌터 ID %s -> %s)", "Character     : %s (beta hunter ID %s -> %s)") % (f, short, kit_ids[1]))
 
