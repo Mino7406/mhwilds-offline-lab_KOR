@@ -440,7 +440,7 @@ function Get-HostsSessionPid {
 
 # hosts 를 적용하고 게임이 꺼질 때 되돌리는 도우미를 켠다 (관리자 권한 창이 한 번 뜸).
 # hosts 가 제대로 적용되면 $true.
-function Start-HostsSession {
+function Start-HostsSession([string]$Game = "") {
     $f = Get-HostsSessionFiles
     $old = Get-HostsSessionPid
     if ($old -and (Test-HostsConfigured) -and (Test-HostsValid)) {
@@ -456,7 +456,7 @@ function Start-HostsSession {
     Write-Info (Tr "hosts 적용: 관리자 권한 창이 뜨면 '예'를 누르세요 (게임을 끄면 자동으로 되돌립니다)" "Applying hosts: click 'Yes' when the administrator prompt appears (it is undone automatically when you close the game)")
     try {
         Start-Process powershell -Verb RunAs -WindowStyle Hidden -ErrorAction Stop `
-            -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',"`"$hs`"" | Out-Null
+            -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',"`"$hs`"",'-BetaExe',"`"$(if ($Game) { [IO.Path]::Combine($Game, 'MonsterHunterWilds.exe') })`"" | Out-Null
     } catch {
         Write-Err2 ((Tr "관리자 권한 창이 거부됐습니다. hosts 없이는 게임이 접속하지 못합니다 (R1152): " "The administrator prompt was declined. Without hosts the game cannot connect (R1152): ") + $_.Exception.Message)
         return $false

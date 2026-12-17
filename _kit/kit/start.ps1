@@ -87,7 +87,7 @@ if (Test-Path $selftest) {
 }
 
 # ---- hosts: 게임을 켜 둔 동안만 ----
-if (-not (Start-HostsSession)) {
+if (-not (Start-HostsSession $game)) {
     Write-Err2 (Tr "hosts 를 적용하지 못해서 게임을 켜지 않습니다. 가짜 서버는 [3] 으로 끄세요." "Could not apply hosts, so the game is not started. Stop the fake server with [3].")
     return
 }

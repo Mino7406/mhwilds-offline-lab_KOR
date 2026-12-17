@@ -8,9 +8,15 @@
 #
 # _b\logs\hosts_session.stop 파일이 생기면 바로 끝낸다 (메뉴 [3] 정지 / [7] 제거가 만든다).
 # PC 가 꺼지거나 이 프로세스가 강제로 죽으면 hosts 가 남는다 → 메뉴 [3] 으로 지운다.
+#
+# 안전장치: 세션 중에 「본편 와일즈」가 켜지면 바로 메뉴 [3] 정지와 같은 일을 한다
+#   (가짜 서버 끄기 + hosts 되돌리기). 본편은 프로그램 이름만으로 판단하지 않고,
+#   스팀의 본편 설치 정보(appmanifest_2246340.acf 의 installdir) 폴더에서 켜진 것만 본편으로 본다.
+#   베타(-BetaExe)와 다른 게임에는 반응하지 않는다.
 param(
     [int]$AppearTimeout = 300,   # 게임이 뜨기를 기다리는 최대 시간(초)
-    [int]$Grace = 20             # 게임이 꺼진 뒤 다시 뜨는지(재시작) 지켜보는 시간(초)
+    [int]$Grace = 20,            # 게임이 꺼진 뒤 다시 뜨는지(재시작) 지켜보는 시간(초)
+    [string]$BetaExe = ""        # 베타 게임 exe 전체 경로 (본편과 구별용)
 )
 
 # 화면 문구 언어 (한국어 / English): KIT_LANG 환경 변수, 없으면 _b\lang.txt
@@ -44,7 +50,50 @@ function Invoke-Tool([string]$name) {
         Write-Log ("    " + $name + (Tr " 오류: " " error: ") + $_.Exception.Message)
     }
 }
-function Test-Game { return [bool](Get-Process MonsterHunterWilds -ErrorAction SilentlyContinue) }
+function Get-NormPath([string]$p) {
+    if (-not $p) { return "" }
+    try { return [IO.Path]::GetFullPath($p.Trim().Trim('"')).TrimEnd('\').ToLowerInvariant() } catch { return $p.ToLowerInvariant() }
+}
+$script:BetaExeNorm = Get-NormPath $BetaExe
+
+# 이 exe 가 스팀 본편 와일즈(2246340) 설치 폴더의 것인지
+function Test-MainWildsExe([string]$exePath) {
+    if (-not $exePath) { return $false }
+    if ((Get-NormPath $exePath) -eq $script:BetaExeNorm) { return $false }
+    if ([IO.Path]::GetFileName($exePath) -ne "MonsterHunterWilds.exe") { return $false }
+    try {
+        $dir = Split-Path $exePath -Parent                 # ...\steamapps\common\<installdir>
+        $common = Split-Path $dir -Parent
+        $steamapps = Split-Path $common -Parent
+        if ((Split-Path $common -Leaf) -ne "common") { return $false }
+        $acf = Join-Path $steamapps "appmanifest_2246340.acf"
+        if (-not (Test-Path -LiteralPath $acf)) { return $false }
+        $m = [regex]::Match([IO.File]::ReadAllText($acf), '"installdir"\s+"([^"]+)"')
+        return ($m.Success -and ($m.Groups[1].Value -eq (Split-Path $dir -Leaf)))
+    } catch { return $false }
+}
+
+# 켜져 있는 MonsterHunterWilds 프로세스를 본편 / 그 밖(베타)으로 나눈다
+function Get-WildsProcs {
+    $main = @(); $beta = @()
+    foreach ($p in @(Get-Process MonsterHunterWilds -ErrorAction SilentlyContinue)) {
+        $path = $null; try { $path = $p.Path } catch { }
+        if (Test-MainWildsExe $path) { $main += $p } else { $beta += $p }
+    }
+    return @{ Main = $main; Beta = $beta }
+}
+function Test-Game { return ((Get-WildsProcs).Beta.Count -gt 0) }
+function Test-MainGame { return ((Get-WildsProcs).Main.Count -gt 0) }
+
+# 메뉴 [3] 정지와 같은 일: 가짜 서버를 끈다 (hosts 는 finally 에서 되돌림)
+function Stop-ForMainGame {
+    Write-Log (Tr "본편 와일즈가 켜져서 정지([3])를 실행합니다: 가짜 서버 끄기 + hosts 되돌리기" "The main Monster Hunter Wilds started, running Stop ([3]): stopping the fake server + restoring hosts")
+    try {
+        Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -and $_.CommandLine -match 'stub_server\.py' } |
+            ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Write-Log ((Tr "    가짜 서버 끔 PID " "    fake server stopped PID ") + $_.ProcessId) }
+    } catch { }
+}
 function Test-StopAsked { return (Test-Path -LiteralPath $stopFile) }
 
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -64,6 +113,7 @@ try {
     $t0 = Get-Date
     while (-not (Test-Game)) {
         if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); return }
+        if (Test-MainGame) { Stop-ForMainGame; return }
         if (((Get-Date) - $t0).TotalSeconds -ge $AppearTimeout) { Write-Log (Tr "게임이 뜨지 않아서 끝냅니다" "The game did not start, exiting"); return }
         Start-Sleep -Seconds 2
     }
@@ -73,6 +123,7 @@ try {
     $goneSince = $null
     while ($true) {
         if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); break }
+        if (Test-MainGame) { Stop-ForMainGame; break }
         if (Test-Game) {
             if ($goneSince) { Write-Log (Tr "게임이 다시 켜짐" "Game started again") }
             $goneSince = $null
