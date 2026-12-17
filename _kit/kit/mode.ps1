@@ -36,7 +36,8 @@ Write-Info ""
 Write-Info ((Tr "  [3] 스팀 바로가기로 실행 (패드용)" "  [3] Run via Steam shortcut (for gamepads)") + $(if ($pref -eq "shortcut") { (Tr "  ← 지금" "  <- current") } else { "" }))
 Write-Info (Tr "      [1] 과 같지만, 스팀에 「비 Steam 게임」으로 추가한 바로가기로 켭니다." "      Same as [1], but starts through a shortcut added to Steam as a 'Non-Steam Game'.")
 Write-Info (Tr "      스팀이 게임에 붙어서 PS·스위치·일반 패드도 스팀 입력으로 쓸 수 있습니다." "      Steam attaches to the game, so PlayStation, Switch and generic pads work via Steam Input.")
-Write-Info (Tr "      (Xbox 패드는 [1] 에서도 보통 그냥 됩니다)" "      (Xbox pads usually work in [1] already)")
+Write-Info (Tr "      [1] 에서 패드가 안 될 때만 쓰세요. Xbox·듀얼센스처럼 [1] 에서 되는 패드는" "      Use this only if your pad does not work in [1]. Pads that work in [1] (Xbox, DualSense)")
+Write-Info (Tr "      여기서 오히려 안 될 수 있습니다." "      may stop working here.")
 Write-Info ""
 $sel = Read-Host (Tr "  번호 선택 (그냥 엔터 = 돌아가기)" "  Choose a number (just Enter = back)")
 
