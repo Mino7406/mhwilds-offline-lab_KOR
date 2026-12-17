@@ -93,6 +93,19 @@ echo.
 set "SEL="
 set /p "SEL=  번호 선택: "
 
+if "%SEL%"=="0" goto do_exit
+if "%SEL%"=="8" goto do_update
+if not defined ST_UPD goto dispatch
+rem 새 버전이 나와 있으면 어떤 메뉴든 실행하기 전에 먼저 받으라고 안내한다
+for %%s in (1 2 3 4 5 6 7 9) do if "%SEL%"=="%%s" goto update_gate
+goto menu
+
+:update_gate
+cls
+%PS% "%KITPS%\update.ps1" -Gate
+if errorlevel 10 goto do_update_apply
+
+:dispatch
 if "%SEL%"=="1" goto do_install
 if "%SEL%"=="2" goto do_start
 if "%SEL%"=="3" goto do_stop
@@ -159,7 +172,6 @@ rem ------------------------------------------------------------
 :do_install
 cls
 %PS% "%KITPS%\install.ps1"
-if errorlevel 10 goto do_update_apply
 echo.
 pause
 goto menu
@@ -167,7 +179,6 @@ goto menu
 :do_start
 cls
 %PS% "%KITPS%\start.ps1"
-if errorlevel 10 goto do_update_apply
 echo.
 pause
 goto menu

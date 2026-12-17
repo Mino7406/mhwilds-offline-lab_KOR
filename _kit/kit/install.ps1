@@ -3,7 +3,6 @@
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
 Invoke-KitCleanup
-if (Request-KitUpdate) { exit 10 }
 
 Write-Head "설치"
 

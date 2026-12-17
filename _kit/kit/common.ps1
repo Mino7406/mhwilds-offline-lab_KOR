@@ -537,29 +537,6 @@ function Invoke-KitCleanup {
     }
 }
 
-# [1] 설치·[2] 시작 전에: 새 릴리즈가 있으면 업데이트할지 묻는다. 받기로 하면 $true
-# (호출한 스크립트가 exit 10 -> Start.cmd 가 업데이트 창을 띄우고 닫힌다)
-function Request-KitUpdate {
-    $upd = Get-UpdateInfo
-    if (-not $upd) { return $false }
-    Write-Warn2 ("새 버전 " + $upd.Version + " 이 나왔습니다 (지금 " + (Get-KitVersion) + ")")
-    if (Test-GameRunning) { Write-Info "  게임을 끈 뒤 [8] 업데이트로 받으세요."; return $false }
-    # 같은 버전은 한 번만 묻는다 (넘긴 뒤에는 메뉴 위 알림과 [8] 로 받을 수 있음)
-    $skipFile = Join-Path (Get-KitPaths).Logs "update_skipped.txt"
-    if ((Test-Path -LiteralPath $skipFile) -and ([System.IO.File]::ReadAllText($skipFile).Trim() -eq $upd.Version)) { return $false }
-    $yn = Read-Host "  먼저 업데이트할까요? 끝나면 메뉴가 다시 열립니다 (y/n)"
-    if ($yn -notmatch '^[yY]') {
-        try { [System.IO.File]::WriteAllText($skipFile, $upd.Version) } catch { }
-        Write-Info "  넘어갑니다. 나중에 [8] 업데이트로 받을 수 있습니다."
-        return $false
-    }
-    if (Test-StubRunning) {
-        $stopPs = Join-Path $PSScriptRoot "stop.ps1"
-        if (Test-Path -LiteralPath $stopPs) { & $stopPs | Out-Null }
-    }
-    return $true
-}
-
 function Write-Head([string]$text) {
     Write-Host ""
     Write-Host ("=== " + $text + " ===") -ForegroundColor Cyan

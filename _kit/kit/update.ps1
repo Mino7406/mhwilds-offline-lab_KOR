@@ -3,7 +3,7 @@
 #              Start.cmd 가 실행 중인 동안 그 파일을 덮어쓰면 cmd 가 엉뚱한 줄을 읽기 때문.
 #  -Apply      실제로 받아서 덮어쓰고 Start.cmd 를 다시 연다.
 # 지키는 것: 인증서(_b\certs\ca, leaf), 로그, 실행 방식(_b\launch_mode.txt), bind.conf, 세이브 백업, _runtime
-param([switch]$Apply, [string]$Relaunch)
+param([switch]$Apply, [switch]$Gate, [string]$Relaunch)
 
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
@@ -14,6 +14,24 @@ function Stop-Here([string]$msg) {
     Write-Err2 $msg
     if ($Apply) { Read-Host "  엔터를 누르면 닫힙니다" | Out-Null }
     exit 1
+}
+
+if ($Gate) {
+    # 메뉴에서 아무 번호나 눌렀는데 새 버전이 있을 때: 먼저 받으라고 안내. 넘기면 누른 메뉴를 그대로 실행
+    $upd = Get-UpdateInfo
+    if (-not $upd) { exit 0 }
+    Write-Head "새 버전이 나왔습니다. 먼저 최신 버전을 받아 주세요"
+    Write-Info ("지금 버전 : " + (Get-KitVersion) + "   ->   새 버전 : " + $upd.Version)
+    if ($upd.Notes) {
+        Write-Info ""
+        ($upd.Notes -split "`r?`n") | Select-Object -First 10 | ForEach-Object { Write-Info ("  " + $_) }
+    }
+    Write-Info ""
+    if (Test-GameRunning) { Write-Warn2 "게임이 켜져 있어 지금은 받을 수 없습니다. 게임을 끈 뒤 [8] 로 받으세요."; Start-Sleep -Seconds 2; exit 0 }
+    $yn = Read-Host "  지금 받을까요? 끝나면 메뉴가 다시 열립니다 (Y/n, 엔터 = 받기)"
+    if ($yn -match '^[nN]') { Write-Info "이번만 넘어가고 누른 메뉴를 실행합니다."; exit 0 }
+    if (Test-StubRunning) { & (Join-Path $PSScriptRoot "stop.ps1") | Out-Null }
+    exit 10
 }
 
 if (-not $Apply) {
@@ -29,9 +47,9 @@ if (-not $Apply) {
     }
     Write-Info ""
     if (Test-GameRunning) { Write-Err2 "게임을 끈 뒤에 다시 하세요"; exit 0 }
-    if (Test-StubRunning) { Write-Err2 "가짜 서버가 켜져 있습니다. 먼저 [3] 정지를 한 뒤 다시 하세요"; exit 0 }
-    $yn = Read-Host "  지금 업데이트할까요? (y/n)"
-    if ($yn -notmatch '^[yY]') { Write-Info "돌아갑니다"; exit 0 }
+    $yn = Read-Host "  지금 업데이트할까요? (Y/n, 엔터 = 받기)"
+    if ($yn -match '^[nN]') { Write-Info "돌아갑니다"; exit 0 }
+    if (Test-StubRunning) { & (Join-Path $PSScriptRoot "stop.ps1") | Out-Null }
     exit 10
 }
 

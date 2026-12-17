@@ -7,7 +7,6 @@
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
 Invoke-KitCleanup
-if (Request-KitUpdate) { exit 10 }
 $pyExe = Get-PythonExe
 if (-not $pyExe) {
     Write-Err2 "파이썬을 찾을 수 없습니다. python.org 에서 Python 3.11 이상을 설치하면서 'Add python.exe to PATH' 를 체크하세요."
