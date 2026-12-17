@@ -113,6 +113,22 @@ def emu_target(game):
     return os.path.join(base, SAVE_SUB), sid
 
 
+def ensure_game_closed():
+    """세이브를 쓰기 직전에 게임이 켜져 있지 않은지 다시 본다.
+    켜져 있으면 게임이 나중에 메모리의 세이브로 덮어써서 결과가 사라진다."""
+    if os.name != "nt":
+        return
+    try:
+        import subprocess
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq MonsterHunterWilds.exe", "/NH"],
+                             capture_output=True, timeout=20).stdout or b""
+    except Exception:
+        return
+    # 안내문은 시스템 언어(cp949 등)라 바이트로 받아 영문 실행 파일 이름만 찾는다
+    if b"monsterhunterwilds.exe" in out.lower():
+        raise Fail("게임이 켜져 있습니다. 게임을 완전히 끈 뒤 다시 하세요 (세이브는 바뀌지 않았습니다)")
+
+
 def backup_kit(backup_root, kit_dir):
     """키트 세이브(SS4_*)를 <backup_root>/_backup_save/<시각> 에 복사. 같은 초에 두 번 돌아도 덮어쓰지 않는다."""
     stamp = time.strftime("%Y%m%d_%H%M%S")
@@ -242,6 +258,7 @@ def main():
         out.append((f, enc))
 
     # 2) 키트 세이브 백업
+    ensure_game_closed()
     bdir = backup_kit(a.backup_root, kit_dir)
     print("키트 세이브 백업: %s" % bdir)
 

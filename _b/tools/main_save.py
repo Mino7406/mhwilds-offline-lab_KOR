@@ -32,7 +32,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import save_crypto as sc   # noqa: E402
 import rsz_save as rz      # noqa: E402
-from beta_save import (Fail, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
+from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
                        KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
                        check_system)
 
@@ -429,6 +429,9 @@ def main():
         print("  - " + line)
     if a.check:
         return 0
+    if out_plain == plain:
+        print("바뀐 것이 없어 저장하지 않습니다 (이미 다 합쳐져 있음)")
+        return 0
 
     # 확인: 다시 읽히는지, 암호화가 맞는지
     rz.parse_file(out_plain)
@@ -436,6 +439,7 @@ def main():
     if sc.decrypt_file(enc, kit_sid)[0] != out_plain:
         raise Fail("다시 암호화한 결과가 맞지 않아 중단합니다 (키트 세이브는 그대로)")
 
+    ensure_game_closed()
     bdir = backup_kit(a.backup_root, kit_dir)
     print("키트 세이브 백업: %s" % bdir)
     write_kit_slot(kit_dir, f, enc)
