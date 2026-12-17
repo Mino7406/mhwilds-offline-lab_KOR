@@ -514,7 +514,7 @@ function Stop-HostsSession([switch]$Quiet) {
 #          스팀 플레이 버튼으로 베타가 아직 켜지는 계정용. 이런 계정은 direct 로 하면
 #          로그인 단계(system.json 다음)에서 튕길 수 있다.
 # shortcut: direct 와 같은 수정된 exe 를, 스팀에 추가한 「비 Steam 게임」 바로가기로 켠다.
-#          스팀이 게임에 붙어서 Steam Input(PS·스위치·일반 패드 변환)이 동작한다. 패드용.
+#          스팀이 게임에 붙어서 Steam Input(PS·스위치·일반 패드 변환)이 동작한다. 1번에서 패드가 안 될 때용.
 # 선택은 _b\launch_mode.txt 에 저장한다 (없으면 direct).
 $BETA_APPID = "3065170"
 

@@ -21,7 +21,7 @@ $pmText = switch ($pm) {
     default    { (Tr "확인 못 함" "could not check") }
 }
 Write-Info ((Tr "게임 폴더    : " "Game folder : ") + $game)
-Write-Info ((Tr "지금 방식    : " "Current mode: ") + $(switch ($pref) { "steam" { (Tr "스팀으로 실행" "Run via Steam") } "shortcut" { (Tr "스팀 바로가기로 실행 (패드용)" "Run via Steam shortcut (for gamepads)") } default { (Tr "exe 직접 실행 (기본)" "Run exe directly (default)") } }))
+Write-Info ((Tr "지금 방식    : " "Current mode: ") + $(switch ($pref) { "steam" { (Tr "스팀으로 실행" "Run via Steam") } "shortcut" { (Tr "스팀 바로가기로 실행" "Run via Steam shortcut") } default { (Tr "exe 직접 실행 (기본)" "Run exe directly (default)") } }))
 Write-Info ((Tr "게임 파일    : " "Game files  : ") + $pmText)
 Write-Info ""
 Write-Info ((Tr "  [1] exe 직접 실행 (기본)" "  [1] Run exe directly (default)") + $(if ($pref -eq "direct") { (Tr "      ← 지금" "            <- current") } else { "" }))
@@ -33,7 +33,7 @@ Write-Info (Tr "      스팀 플레이 버튼으로 베타가 아직 켜지는 �
 Write-Info (Tr "      [1] 방식에서 켜자마자(크래시 보고 창) 튕기면 이쪽을 쓰세요." "      Use this if mode [1] crashes right away (crash report window).")
 Write-Info (Tr "      게임 파일을 원본으로 되돌리고, 게임은 스팀을 통해 켭니다." "      Restores the original game files and starts the game through Steam.")
 Write-Info ""
-Write-Info ((Tr "  [3] 스팀 바로가기로 실행 (패드용)" "  [3] Run via Steam shortcut (for gamepads)") + $(if ($pref -eq "shortcut") { (Tr "  ← 지금" "  <- current") } else { "" }))
+Write-Info ((Tr "  [3] 스팀 바로가기로 실행 (1번에서 패드가 안 될 때)" "  [3] Run via Steam shortcut (if your pad does not work in [1])") + $(if ($pref -eq "shortcut") { (Tr "  ← 지금" "  <- current") } else { "" }))
 Write-Info (Tr "      [1] 과 같지만, 스팀에 「비 Steam 게임」으로 추가한 바로가기로 켭니다." "      Same as [1], but starts through a shortcut added to Steam as a 'Non-Steam Game'.")
 Write-Info (Tr "      스팀이 게임에 붙어서 PS·스위치·일반 패드도 스팀 입력으로 쓸 수 있습니다." "      Steam attaches to the game, so PlayStation, Switch and generic pads work via Steam Input.")
 Write-Info (Tr "      [1] 에서 패드가 안 될 때만 쓰세요. Xbox·듀얼센스처럼 [1] 에서 되는 패드는" "      Use this only if your pad does not work in [1]. Pads that work in [1] (Xbox, DualSense)")

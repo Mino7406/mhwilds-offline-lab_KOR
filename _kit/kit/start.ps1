@@ -113,7 +113,7 @@ if (Test-GameRunning) {
         if ($pm -and $pm -ne "patched") {
             Write-Warn2 ((Tr "게임 파일 수정 상태가 '" "Game patch state is '") + $pm + (Tr "' 입니다. 게임이 바로 꺼지면 [1] 설치를 다시 하세요 (무결성 확인 후에는 꼭)." "'. If the game closes immediately, run [1] Install again (always after an integrity check)."))
         }
-        if ((Get-LaunchPref) -eq "shortcut") { Write-Info (Tr "게임 실행: 스팀 바로가기 (패드용)" "Starting game: Steam shortcut (for gamepads)") } else { Write-Info ((Tr "게임 실행: " "Starting game: ") + $exe) }
+        if ((Get-LaunchPref) -eq "shortcut") { Write-Info (Tr "게임 실행: 스팀 바로가기" "Starting game: Steam shortcut") } else { Write-Info ((Tr "게임 실행: " "Starting game: ") + $exe) }
         Start-GameByPref $game
         Write-Ok (Tr "게임을 켰습니다" "Game started")
         Write-Info (Tr "  켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면 메뉴 [6] → 2 (스팀으로 실행)." "  If it crashes right away but starts from Steam's Play button on your account, use menu [6] -> 2 (Run via Steam).")

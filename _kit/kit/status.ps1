@@ -17,7 +17,7 @@ Write-Output ("HOSTS=" + $hosts)
 Write-Output ("CA="    + $ca)
 $upd = Get-UpdateInfo
 if ($upd) { Write-Output ("UPDATE=" + $upd.Version) }
-Write-Output ("MODE=" + $(switch (Get-LaunchPref) { "steam" { (Tr "스팀으로 실행" "Run via Steam") } "shortcut" { (Tr "스팀 바로가기 (패드용)" "Steam shortcut (for gamepads)") } default { (Tr "exe 직접 실행 (기본)" "Run exe directly (default)") } }))
+Write-Output ("MODE=" + $(switch (Get-LaunchPref) { "steam" { (Tr "스팀으로 실행" "Run via Steam") } "shortcut" { (Tr "스팀 바로가기" "Steam shortcut") } default { (Tr "exe 직접 실행 (기본)" "Run exe directly (default)") } }))
 
 if ($Quick) { return }
 

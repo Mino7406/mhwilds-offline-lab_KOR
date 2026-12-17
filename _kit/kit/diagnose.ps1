@@ -163,7 +163,7 @@ if (-not $game) {
     } else {
     if ($pref -eq "shortcut") {
         $sc = Find-GameShortcut $game
-        if ($sc) { Pass (Tr "실행 방식" "Launch mode") ((Tr "스팀 바로가기로 실행 (패드용) - 바로가기: " "Run via Steam shortcut (for gamepads) - shortcut: ") + $sc.Name) }
+        if ($sc) { Pass (Tr "실행 방식" "Launch mode") ((Tr "스팀 바로가기로 실행 - 바로가기: " "Run via Steam shortcut - shortcut: ") + $sc.Name) }
         else { Warn (Tr "스팀 바로가기 없음" "No Steam shortcut") (Tr "실행 방식은 '스팀 바로가기'인데 바로가기를 못 찾아 exe 로 켭니다. 스팀 → 게임 추가 → 비 Steam 게임 추가 → MonsterHunterWilds.exe, 그 뒤 스팀 재시작" "Launch mode is 'Steam shortcut' but no shortcut was found, so the exe is started. Steam -> Add a Game -> Add a Non-Steam Game -> MonsterHunterWilds.exe, then restart Steam") }
     } else {
     Pass (Tr "실행 방식" "Launch mode") (Tr "exe 직접 실행 (기본) - 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지면 Start.cmd → 6 → 2 · 패드가 안 되면 6 → 3" "Run exe directly (default) - if it crashes right away but works from Steam's Play button, Start.cmd -> 6 -> 2 / if your gamepad does not work, 6 -> 3")
