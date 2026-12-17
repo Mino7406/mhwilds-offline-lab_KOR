@@ -72,8 +72,9 @@ mhwilds-offline-lab\
    _b
    _kit
    docs
-   korean
+   LICENSE
    README.md
+   THIRD_PARTY_NOTICES.md
    Start.cmd   ← 이것만 쓰면 됩니다
    VERSION
    진단.cmd    ← 안 될 때 실행

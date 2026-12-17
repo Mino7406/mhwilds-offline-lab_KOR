@@ -580,6 +580,10 @@ function Invoke-KitCleanup {
         if (Test-Path -LiteralPath $old -PathType Leaf) {
             Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
             if (-not (Test-Path -LiteralPath $old)) { Write-Info ("옛 버전 파일 정리: " + $rel) }
+            $dir = Split-Path -Parent $old
+            if ($dir -and ($dir.TrimEnd('\') -ne $root.TrimEnd('\')) -and (Test-Path -LiteralPath $dir) -and -not (Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
+                Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue   # 비면 폴더도 정리
+            }
         }
     }
 }
