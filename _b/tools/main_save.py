@@ -37,7 +37,7 @@ import save_crypto as sc   # noqa: E402
 import rsz_save as rz      # noqa: E402
 from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
                        KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
-                       check_system)
+                       check_system, fix_glaive_links)
 
 MAIN_APPID = "2246340"
 MAIN_FILE = "data001Slot.bin"   # 본편 캐릭터 3칸이 모두 들어 있는 파일 (읽기 전용)
@@ -362,6 +362,10 @@ def merge_hunter(src, dst):
     rep.append(T("덧입기(방어구·무기 외형) 해금: %d개 새로 켬", "Layered (armor/weapon looks) unlocks: %d newly enabled") % n)
 
     merge_money(src, dst, rep)
+
+    nfix = fix_glaive_links(de)
+    if nfix:
+        rep.append(T("조충곤 조충 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
     return rep
 
 
