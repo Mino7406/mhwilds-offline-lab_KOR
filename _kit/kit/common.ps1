@@ -573,6 +573,69 @@ function Find-GameShortcut([string]$game) {
     return $null
 }
 
+# 키트가 스팀에 자동으로 넣는 바로가기 이름 (steam_shortcut.py 의 KIT_NAME 과 같아야 함)
+$KIT_SHORTCUT_NAME = "MonsterHunterWilds (Offline Kit)"
+
+# 스팀 바로가기 자동 추가(-Remove 면 삭제). 스팀이 켜져 있으면 정상 종료 → 파일 수정 → 다시 켬.
+# 게임이 켜져 있거나 스팀이 안 꺼지면 아무것도 바꾸지 않는다. 성공하면 $true.
+function Invoke-GameShortcutChange([string]$game, [switch]$Remove) {
+    if (Test-GameRunning) { Write-Err2 (Tr "게임이 켜져 있어서 스팀 바로가기를 바꾸지 않습니다. 게임을 끈 뒤 다시 하세요." "The game is running, so the Steam shortcut is not changed. Close the game and try again."); return $false }
+    $py = Get-PythonExe
+    $tool = Join-Path (Get-KitPaths).Tools "steam_shortcut.py"
+    if (-not $py) { Write-Err2 (Tr "파이썬이 없습니다. 먼저 [1] 설치를 하세요" "No Python. Run [1] Install first"); return $false }
+    $reg = $null; try { $reg = Get-ItemProperty "HKCU:\Software\Valve\Steam" -ErrorAction Stop } catch { }
+    if (-not $reg -or -not $reg.SteamPath) { Write-Err2 (Tr "스팀 설치 폴더를 찾지 못했습니다" "Could not find the Steam install folder"); return $false }
+    $steamRoot = [string]$reg.SteamPath
+    $steamExe = if ($reg.SteamExe) { [string]$reg.SteamExe } else { Join-Path $steamRoot "steam.exe" }
+    # 스팀을 끄면 로그인 계정 정보가 사라지므로 먼저 읽어 둔다
+    $acc = ""
+    try { $au = (Get-ItemProperty "HKCU:\Software\Valve\Steam\ActiveProcess" -ErrorAction Stop).ActiveUser; if ($au -and [int64]$au -gt 0) { $acc = [string]$au } } catch { }
+    if (-not $acc) {
+        $dirs = @(Get-ChildItem -LiteralPath (Join-Path $steamRoot "userdata") -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d+$' -and $_.Name -ne "0" })
+        if ($dirs.Count -eq 1) { $acc = $dirs[0].Name }
+    }
+    if (-not $acc) { Write-Err2 (Tr "어느 스팀 계정인지 알 수 없습니다. 스팀을 켜고 로그인한 뒤 다시 하세요." "Cannot tell which Steam account to use. Start Steam, log in, then try again."); return $false }
+
+    $wasRunning = [bool](Get-Process -Name steam -ErrorAction SilentlyContinue)
+    if ($wasRunning) {
+        Write-Info (Tr "스팀을 잠깐 끕니다 (스팀이 켜져 있으면 바로가기 파일을 덮어쓰기 때문) ..." "Closing Steam for a moment (Steam would overwrite the shortcut file while running) ...")
+        try { Start-Process -FilePath $steamExe -ArgumentList "-shutdown" -ErrorAction Stop } catch { }
+        $t0 = Get-Date
+        while ((Get-Process -Name steam -ErrorAction SilentlyContinue) -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 500 }
+        if (Get-Process -Name steam -ErrorAction SilentlyContinue) {
+            Write-Err2 (Tr "스팀이 꺼지지 않아서 그만둡니다 (아무것도 바꾸지 않음). 스팀을 직접 종료한 뒤 다시 하세요." "Steam did not close, stopping (nothing changed). Exit Steam yourself and try again.")
+            return $false
+        }
+        Start-Sleep -Seconds 2
+    }
+    $exe = [IO.Path]::Combine($game, "MonsterHunterWilds.exe")
+    $mode = if ($Remove) { "--remove" } else { "--add" }
+    $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    $out = (& $py $tool --steam-root $steamRoot --exe $exe --account $acc $mode 2>$null | Out-String).Trim()
+    $ErrorActionPreference = $prev
+    $r = $null; try { $r = $out | ConvertFrom-Json } catch { }
+    $ok = ($r -and $r.ok)
+    if ($ok -and $r.changed) {
+        if ($Remove) { Write-Ok (Tr "스팀에서 키트 바로가기를 지웠습니다" "Removed the kit shortcut from Steam") }
+        else { Write-Ok ((Tr "스팀에 바로가기를 추가했습니다: " "Added a shortcut to Steam: ") + $KIT_SHORTCUT_NAME) }
+    } elseif ($ok) {
+        Write-Info (Tr "바꿀 것이 없습니다 (이미 그 상태)" "Nothing to change (already done)")
+    } else {
+        $why = if (-not $r) { $out } else { switch ([string]$r.error) {
+            "game"    { Tr "게임이 켜져 있음" "the game is running" }
+            "steam"   { Tr "스팀이 아직 켜져 있음" "Steam is still running" }
+            "account" { Tr "스팀 계정 폴더를 찾지 못함" "Steam account folder not found" }
+            "verify"  { Tr "쓴 결과 확인 실패 (원래대로 둠)" "could not verify the result (left as it was)" }
+            default   { [string]$r.error } } }
+        Write-Err2 ((Tr "스팀 바로가기를 바꾸지 못했습니다 (아무것도 바꾸지 않음): " "Could not change the Steam shortcut (nothing changed): ") + $why)
+    }
+    if ($wasRunning) {
+        Write-Info (Tr "스팀을 다시 켭니다" "Starting Steam again")
+        try { Start-Process -FilePath $steamExe -ErrorAction Stop } catch { Write-Warn2 (Tr "스팀을 직접 켜 주세요" "Please start Steam yourself") }
+    }
+    return [bool]$ok
+}
+
 function Write-ShortcutHowTo([string]$game) {
     Write-Info (Tr "  스팀에 게임을 「비 Steam 게임」으로 한 번만 추가해 주세요:" "  Add the game to Steam once as a 'Non-Steam Game':")
     Write-Info (Tr "    1) 스팀 왼쪽 아래 「+ 게임 추가」 → 「비 Steam 게임 추가...」" "    1) Steam, bottom left: '+ Add a Game' -> 'Add a Non-Steam Game...'")

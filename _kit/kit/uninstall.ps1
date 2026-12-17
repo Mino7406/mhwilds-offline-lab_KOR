@@ -92,7 +92,12 @@ $lm = Join-Path $P.Core "launch_mode.txt"
 if (Test-Path -LiteralPath $lm) { Remove-Item -LiteralPath $lm -Force; Write-Ok (Tr "기본값(exe 직접 실행)으로 돌렸습니다" "Reset to default (run exe directly)") }
 else { Write-Info (Tr "원래 기본값" "already default") }
 if ($game -and ($sc = Find-GameShortcut $game)) {
-    Write-Info ((Tr "  스팀에 추가했던 바로가기 '" "  Remove the shortcut '") + $sc.Name + (Tr "' 는 스팀 라이브러리에서 우클릭 → 관리 → 「라이브러리에서 숨기기」 또는 바로가기 제거로 지우세요" "' you added to Steam yourself: right-click it in the Steam library -> Manage -> 'Hide this game' or remove the shortcut"))
+    if ($sc.Name -eq $KIT_SHORTCUT_NAME) {
+        # 키트가 자동으로 넣은 바로가기는 키트가 지운다 (스팀이 잠깐 꺼졌다 켜짐)
+        [void](Invoke-GameShortcutChange $game -Remove)
+    } else {
+        Write-Info ((Tr "  스팀에 추가했던 바로가기 '" "  Remove the shortcut '") + $sc.Name + (Tr "' 는 스팀 라이브러리에서 우클릭 → 관리 → 「라이브러리에서 숨기기」 또는 바로가기 제거로 지우세요" "' you added to Steam yourself: right-click it in the Steam library -> Manage -> 'Hide this game' or remove the shortcut"))
+    }
 }
 
 # ---- 키트 세이브 (선택) ----

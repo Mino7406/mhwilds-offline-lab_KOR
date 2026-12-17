@@ -88,8 +88,20 @@ switch ($sel) {
             Write-Info (Tr "  이제 [2] 시작을 누르면 이 바로가기로 게임이 켜집니다." "  [2] Start will now launch the game through this shortcut.")
         } else {
             Write-Warn2 (Tr "아직 스팀에서 게임 바로가기를 찾지 못했습니다." "Could not find the game shortcut in Steam yet.")
-            Write-ShortcutHowTo $game
-            Write-Info (Tr "  바로가기가 없으면 [2] 시작은 지금처럼 exe 로 바로 켭니다." "  Without a shortcut, [2] Start launches the exe directly as before.")
+            Write-Info (Tr "  키트가 스팀에 「비 Steam 게임」 바로가기를 자동으로 추가할 수 있습니다." "  The kit can add a 'Non-Steam Game' shortcut to Steam automatically.")
+            Write-Info (Tr "  스팀이 켜져 있으면 잠깐 꺼졌다가 다시 켜집니다 (다운로드·채팅이 잠깐 끊김)." "  If Steam is running it closes for a moment and starts again (downloads and chat pause briefly).")
+            $yn = Read-Host (Tr "  자동으로 추가할까요? (y/n)" "  Add it automatically? (y/n)")
+            if ($yn -match '^[yY]') {
+                [void](Invoke-GameShortcutChange $game)
+                $sc = Find-GameShortcut $game
+            }
+            if ($sc) {
+                Write-Ok ((Tr "스팀 바로가기 찾음: " "Steam shortcut found: ") + $sc.Name + (Tr "  (계정 " "  (account ") + $sc.Account + ")")
+                Write-Info (Tr "  이제 [2] 시작을 누르면 이 바로가기로 게임이 켜집니다." "  [2] Start will now launch the game through this shortcut.")
+            } else {
+                Write-ShortcutHowTo $game
+                Write-Info (Tr "  바로가기가 없으면 [2] 시작은 지금처럼 exe 로 바로 켭니다." "  Without a shortcut, [2] Start launches the exe directly as before.")
+            }
         }
     }
     default { Write-Info (Tr "돌아갑니다" "Going back") }
