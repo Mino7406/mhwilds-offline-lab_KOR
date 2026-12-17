@@ -88,6 +88,8 @@ function Test-MainGame { return ((Get-WildsProcs).Main.Count -gt 0) }
 # 메뉴 [3] 정지와 같은 일: 가짜 서버를 끈다 (hosts 는 finally 에서 되돌림)
 function Stop-ForMainGame {
     Write-Log (Tr "본편 와일즈가 켜져서 정지([3])를 실행합니다: 가짜 서버 끄기 + hosts 되돌리기" "The main Monster Hunter Wilds started, running Stop ([3]): stopping the fake server + restoring hosts")
+    # 다음에 Start.cmd 를 열면 메뉴 아래에 한 번 알려 주도록 표시를 남긴다
+    try { [IO.File]::WriteAllText((Join-Path $logs "main_guard.flag"), (Get-Date -Format "yyyy-MM-dd HH:mm:ss")) } catch { }
     try {
         Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
             Where-Object { $_.CommandLine -and $_.CommandLine -match 'stub_server\.py' } |

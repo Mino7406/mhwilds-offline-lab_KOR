@@ -99,6 +99,7 @@ echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 
 echo.
 echo   [0]  English Change  화면 언어를 영어로 바꾸기 / Switch to English
 echo.
+call :guardnote
 set "SEL="
 set /p "SEL=  번호 선택: "
 goto menu_sel
@@ -121,6 +122,7 @@ echo   [9]  Advanced        detailed status / Steam emu / time and period / log 
 echo.
 echo   [0]  한국어 변경     Switch to Korean / 화면 언어를 한국어로 바꾸기
 echo.
+call :guardnote
 set "SEL="
 set /p "SEL=  Choose a number: "
 
@@ -184,6 +186,23 @@ if "%SEL%"=="2" goto do_steam
 if "%SEL%"=="3" goto do_time
 if "%SEL%"=="4" goto do_logs
 goto menu
+
+rem ------------------------------------------------------------
+rem 본편 와일즈가 켜져서 hosts 도우미가 자동 정지했으면 (_b\logs\main_guard.flag) 한 번 알려 준다
+:guardnote
+if not exist "%CORE%\logs\main_guard.flag" exit /b 0
+for /F %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
+if "%KLANG%"=="en" goto guardnote_en
+echo   %ESC%[96m몬스터 헌터 와일즈(본편) 실행을 감지했습니다.%ESC%[0m
+echo   %ESC%[96m안전장치가 작동해 가짜 서버를 끄고 hosts 를 되돌려 정지 상태로 바꿨습니다.%ESC%[0m
+goto guardnote_done
+:guardnote_en
+echo   %ESC%[96mDetected that Monster Hunter Wilds (main game) was started.%ESC%[0m
+echo   %ESC%[96mThe safety guard stopped the fake server and restored hosts (now in the stopped state).%ESC%[0m
+:guardnote_done
+echo.
+del "%CORE%\logs\main_guard.flag" >nul 2>&1
+exit /b 0
 
 rem ------------------------------------------------------------
 rem 화면 언어: _b\lang.txt 에 en 이 있으면 English (메뉴 [0] 으로 바꿈)
