@@ -13,6 +13,8 @@
 #   (가짜 서버 끄기 + hosts 되돌리기). 본편은 프로그램 이름만으로 판단하지 않고,
 #   스팀의 본편 설치 정보(appmanifest_2246340.acf 의 installdir) 폴더에서 켜진 것만 본편으로 본다.
 #   베타(-BetaExe)와 다른 게임에는 반응하지 않는다.
+#   베타를 끄고 hosts 를 되돌린 뒤에도, 가짜 서버가 켜져 있는 동안은 계속 지켜보다가
+#   본편이 켜지면 가짜 서버를 끈다 (메뉴 [3] 정지 상태로).
 param(
     [int]$AppearTimeout = 300,   # 게임이 뜨기를 기다리는 최대 시간(초)
     [int]$Grace = 20,            # 게임이 꺼진 뒤 다시 뜨는지(재시작) 지켜보는 시간(초)
@@ -86,6 +88,13 @@ function Test-Game { return ((Get-WildsProcs).Beta.Count -gt 0) }
 function Test-MainGame { return ((Get-WildsProcs).Main.Count -gt 0) }
 
 # 메뉴 [3] 정지와 같은 일: 가짜 서버를 끈다 (hosts 는 finally 에서 되돌림)
+function Test-StubUp {
+    try {
+        return [bool](Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -and $_.CommandLine -match 'stub_server\.py' })
+    } catch { return $false }
+}
+
 function Stop-ForMainGame {
     Write-Log (Tr "본편 와일즈가 켜져서 정지([3])를 실행합니다: 가짜 서버 끄기 + hosts 되돌리기" "The main Monster Hunter Wilds started, running Stop ([3]): stopping the fake server + restoring hosts")
     # 다음에 Start.cmd 를 열면 메뉴 아래에 한 번 알려 주도록 표시를 남긴다
@@ -108,24 +117,28 @@ if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 [System.IO.File]::WriteAllText($pidFile, [string]$PID)
 Write-Log ((Tr "시작 PID " "Start PID ") + $PID + (Tr "  (게임 대기 " "  (waiting for the game ") + $AppearTimeout + (Tr "초)" "s)"))
 
+$script:EndReason = ""
 try {
     Invoke-Tool "install_hosts.ps1"
 
     # ---- 게임이 뜨기를 기다림 ----
+    # (return 을 쓰면 스크립트가 끝나 아래의 「지켜보기」를 못 하므로 표시만 하고 빠져나온다)
     $t0 = Get-Date
-    while (-not (Test-Game)) {
-        if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); return }
-        if (Test-MainGame) { Stop-ForMainGame; return }
-        if (((Get-Date) - $t0).TotalSeconds -ge $AppearTimeout) { Write-Log (Tr "게임이 뜨지 않아서 끝냅니다" "The game did not start, exiting"); return }
+    $appeared = $false
+    while ($true) {
+        if (Test-Game) { $appeared = $true; break }
+        if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); $script:EndReason = "stop"; break }
+        if (Test-MainGame) { Stop-ForMainGame; $script:EndReason = "main"; break }
+        if (((Get-Date) - $t0).TotalSeconds -ge $AppearTimeout) { Write-Log (Tr "게임이 뜨지 않아서 끝냅니다" "The game did not start, exiting"); break }
         Start-Sleep -Seconds 2
     }
-    Write-Log (Tr "게임 실행 확인" "Game detected")
+    if ($appeared) { Write-Log (Tr "게임 실행 확인" "Game detected") }
 
     # ---- 게임이 꺼지기를 기다림 (꺼진 뒤 잠깐 안에 다시 뜨면 계속 기다림) ----
     $goneSince = $null
-    while ($true) {
-        if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); break }
-        if (Test-MainGame) { Stop-ForMainGame; break }
+    while ($appeared) {
+        if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); $script:EndReason = "stop"; break }
+        if (Test-MainGame) { Stop-ForMainGame; $script:EndReason = "main"; break }
         if (Test-Game) {
             if ($goneSince) { Write-Log (Tr "게임이 다시 켜짐" "Game started again") }
             $goneSince = $null
@@ -139,7 +152,18 @@ try {
     }
 } finally {
     Invoke-Tool "uninstall_hosts.ps1"
-    Remove-Item -LiteralPath $stopFile -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
     Write-Log (Tr "끝 (hosts 되돌림)" "Done (hosts restored)")
 }
+
+# ---- hosts 를 되돌린 뒤: 가짜 서버가 켜져 있는 동안 본편이 켜지는지 계속 지켜봄 ----
+if ($script:EndReason -ne "stop" -and $script:EndReason -ne "main" -and -not (Test-StopAsked)) {
+    if (Test-StubUp) { Write-Log (Tr "가짜 서버가 켜져 있는 동안 본편 실행을 지켜봅니다" "Watching for the main game while the fake server is running") }
+    while (Test-StubUp) {
+        if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); break }
+        if (Test-MainGame) { Stop-ForMainGame; break }
+        Start-Sleep -Seconds 3
+    }
+    Write-Log (Tr "지켜보기 끝" "Stopped watching")
+}
+Remove-Item -LiteralPath $stopFile -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
