@@ -15,6 +15,8 @@ $gdir  = Get-GameDir
 Write-Output ("STUB="  + $stub)
 Write-Output ("HOSTS=" + $hosts)
 Write-Output ("CA="    + $ca)
+$upd = Get-UpdateInfo
+if ($upd) { Write-Output ("UPDATE=" + $upd.Version) }
 
 if ($Quick) { return }
 

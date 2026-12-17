@@ -82,12 +82,12 @@ echo.
 echo   [1]  설치            인증서 만들기, 인증서 신뢰, 게임 수정
 echo   [2]  시작            가짜 서버 + hosts 켜고 게임 실행 (게임 끄면 hosts 자동 해제)
 echo   [3]  정지            가짜 서버 끄기 + hosts 되돌리기
-echo   [4]  상태 확인       서버 / hosts / 인증서 / 게임
-echo   [5]  스팀 에뮬       에뮬레이터 설치·제거 (보통 필요 없음)
-echo   [6]  시간·기간       베타 기간·토큰 만료 점검
+echo   [4]  베타 세이브     정식 베타 때 캐릭터를 이어서 가져오기
+echo   [5]  본편 세이브     본편의 장비·아이템·돈을 키트 캐릭터에 합치기 (본편 세이브는 안 바뀜)
+echo   [6]  실행 방식       exe 직접 실행 / 스팀으로 실행 (켜자마자 튕길 때)
 echo   [7]  제거            hosts / 인증서 되돌리기
-echo   [8]  로그 폴더 열기
-echo   [9]  실행 방식       exe 직접 실행 / 스팀으로 실행 (켜자마자 튕길 때)
+echo   [8]  업데이트        새 버전 확인하고 받기
+echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 / 로그 폴더
 echo   [0]  끝내기
 echo.
 set "SEL="
@@ -96,13 +96,34 @@ set /p "SEL=  번호 선택: "
 if "%SEL%"=="1" goto do_install
 if "%SEL%"=="2" goto do_start
 if "%SEL%"=="3" goto do_stop
-if "%SEL%"=="4" goto do_status
-if "%SEL%"=="5" goto do_steam
-if "%SEL%"=="6" goto do_time
+if "%SEL%"=="4" goto do_betasave
+if "%SEL%"=="5" goto do_mainsave
+if "%SEL%"=="6" goto do_mode
 if "%SEL%"=="7" goto do_uninstall
-if "%SEL%"=="8" goto do_logs
-if "%SEL%"=="9" goto do_mode
+if "%SEL%"=="8" goto do_update
+if "%SEL%"=="9" goto advanced
 if "%SEL%"=="0" goto do_exit
+goto menu
+
+:advanced
+cls
+call :banner
+echo.
+echo   고급 메뉴
+echo.
+echo   [1]  상태 자세히     서버 / hosts / 인증서 / 게임
+echo   [2]  스팀 에뮬       에뮬레이터 설치·제거 (보통 필요 없음)
+echo   [3]  시간·기간       베타 기간·토큰 만료 점검
+echo   [4]  로그 폴더 열기
+echo   [0]  돌아가기
+echo.
+set "SEL="
+set /p "SEL=  번호 선택: "
+
+if "%SEL%"=="1" goto do_status
+if "%SEL%"=="2" goto do_steam
+if "%SEL%"=="3" goto do_time
+if "%SEL%"=="4" goto do_logs
 goto menu
 
 rem ------------------------------------------------------------
@@ -116,6 +137,7 @@ exit /b 0
 set "ST_STUB=꺼짐"
 set "ST_HOSTS=안 됨"
 set "ST_CA=안 됨"
+set "ST_UPD="
 rem 缓存文件带本进程 PID，避免同时开两个窗口时互相占用同一个文件
 set "ST_FILE=%TEMP%\_kit_st_%RANDOM%%RANDOM%.txt"
 %PS% "%KITPS%\status.ps1" -Quick >"%ST_FILE%" 2>nul
@@ -124,17 +146,20 @@ if exist "%ST_FILE%" (
     if "%%a"=="STUB"  set "ST_STUB=%%b"
     if "%%a"=="HOSTS" set "ST_HOSTS=%%b"
     if "%%a"=="CA"    set "ST_CA=%%b"
+    if "%%a"=="UPDATE" set "ST_UPD=%%b"
   )
   del "%ST_FILE%" >nul 2>&1
 )
 echo.
 echo   상태:  서버 %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   인증서 %ST_CA%
+if defined ST_UPD echo   [새 버전 %ST_UPD% 이 나왔습니다]  메뉴 [8] 로 업데이트하세요
 exit /b 0
 
 rem ------------------------------------------------------------
 :do_install
 cls
 %PS% "%KITPS%\install.ps1"
+if errorlevel 10 goto do_update_apply
 echo.
 pause
 goto menu
@@ -142,6 +167,7 @@ goto menu
 :do_start
 cls
 %PS% "%KITPS%\start.ps1"
+if errorlevel 10 goto do_update_apply
 echo.
 pause
 goto menu
@@ -179,6 +205,34 @@ cls
 echo.
 pause
 goto menu
+
+:do_betasave
+cls
+%PS% "%KITPS%\betasave.ps1"
+echo.
+pause
+goto menu
+
+:do_mainsave
+cls
+%PS% "%KITPS%\mainsave.ps1"
+echo.
+pause
+goto menu
+
+:do_update
+cls
+%PS% "%KITPS%\update.ps1"
+if errorlevel 10 goto do_update_apply
+echo.
+pause
+goto menu
+
+:do_update_apply
+rem 이 창이 Start.cmd 를 읽고 있는 동안 덮어쓰면 안 되므로 새 창에서 업데이트하고 이 창은 닫는다
+start "MHWilds 업데이트" %PS% "%KITPS%\update.ps1" -Apply -Relaunch "%~f0"
+endlocal
+exit
 
 :do_uninstall
 cls

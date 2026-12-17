@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+본편 와일즈 캐릭터의 장비·아이템·돈을 키트(베타) 캐릭터에 합친다.
+
+★ 본편 세이브(data001Slot.bin 등)는 읽기만 한다. 이 스크립트가 쓰는 파일은
+  키트 캐릭터 파일(SS4_data002~004Slot.bin) 하나뿐이고, 쓰기 함수가 그 밖의
+  이름을 받으면 그대로 멈춘다.
+
+합치는 것 (키트 캐릭터에 이미 있는 것은 그대로 두고, 없는 것만 더함)
+  - 아이템 상자      : 아이템마다 두 쪽 중 많은 개수
+  - 장비 상자        : 무기·방어구·호석·곤충 중 키트에 없는 것 추가
+                       (장식주는 빼서 장식주 상자로, 조충 연결은 새 위치로 맞춤)
+  - 장식주 상자      : 장식주마다 두 쪽 중 많은 개수 + 위에서 뺀 장식주
+  - 아티아 파츠      : 종류마다 두 쪽 중 많은 개수
+  - 덧입기 해금      : 방어구·무기 외형 해금 (본편과 베타가 같은 번호를 씀)
+  - 소지금·포인트    : 두 쪽 중 큰 값
+건드리지 않는 것: 착용 중인 장비, 진행도, 외형, 오트모(아이루) 장비, 이름·헌터 ID
+
+  python main_save.py --backup-root <폴더> [--game <게임 폴더>] [--check]
+"""
+
+import argparse
+import copy
+import glob
+import os
+import shutil
+import struct
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import save_crypto as sc   # noqa: E402
+import rsz_save as rz      # noqa: E402
+from beta_save import (Fail, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
+                       KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
+                       check_system)
+
+MAIN_APPID = "2246340"
+MAIN_FILE = "data001Slot.bin"   # 본편 캐릭터 3칸이 모두 들어 있는 파일 (읽기 전용)
+
+EMPTY_EQUIP = 0x8D               # 장비 상자 빈칸의 Category_Gender
+KINSECT = 0x25
+WEAPON = 0x0D
+INSECT_GLAIVE = 10               # 무기 종류(FreeVal0) 조충곤
+ALIGN_BASE = 20000               # 캡콤 이전 캐릭터의 EntryNum = 20000 + 본편 상자 위치
+NO_ID16 = 0xFFFF
+NO_ID32 = 0xFFFFFFFF
+# Category_Gender: 0x00/0x01 방어구(성별), 0x0D 무기, 0x15 호석, 0x25 조충
+# (캡콤이 베타로 옮긴 캐릭터 상자에 이 다섯 종류가 본편과 같은 형식으로 들어 있음)
+CAT_NAME = {0x00: "방어구", 0x01: "방어구", 0x0D: "무기", 0x15: "호석", 0x25: "조충"}
+# 장비 상자에서 "같은 장비"를 가르는 필드 (장식주·조충 연결·표시 플래그는 제외)
+EQUIP_KEY = ["Category_Gender", "FreeVal0", "FreeVal1", "FreeVal2",
+             "BonusByCreating", "BonusByGrinding", "GrindingNum"]
+
+
+# ---------------------------------------------------------------- 파일 다루기
+def write_kit_slot(kit_dir, fname, data):
+    """키트 캐릭터 파일만 쓴다. 본편 파일 이름이면 절대 쓰지 않는다."""
+    if fname not in SLOT_FILES or not fname.startswith("SS4_"):
+        raise Fail("안전장치: 키트 캐릭터 파일이 아닌 %s 에는 쓰지 않습니다" % fname)
+    dst = os.path.join(kit_dir, fname)
+    tmp = dst + ".tmp"
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.replace(tmp, dst)
+
+
+def read_save(path, sid):
+    try:
+        with open(path, "rb") as fh:          # 읽기 전용
+            raw = fh.read()
+        plain, flavor = sc.decrypt_file(raw, sid)
+    except sc.InvalidSave as e:
+        raise Fail("%s 를 풀지 못했습니다: %s" % (os.path.basename(path), e))
+    return plain, flavor
+
+
+def hunters(plain):
+    """세이브 안의 캐릭터 목록 [(순번, Class)]. 본편은 배열, 키트 슬롯은 하나."""
+    try:
+        tops, tail = rz.parse_file(plain)
+    except Exception:
+        raise Fail("세이브 내용을 읽지 못했습니다 (파일이 손상됐거나 게임 버전이 다름)")
+    top = tops[0][1]
+    if top.hash == rz.name_hash("app.savedata.cUserSaveParam"):
+        return tops, tail, [(0, top)]
+    if not top.has("_Data"):
+        raise Fail("세이브 구조가 예상과 다릅니다")
+    arr = top.arr("_Data")
+    return tops, tail, [(i, v[1]) for i, v in enumerate(arr["vals"])]
+
+
+def is_active(h):
+    return h.int("Active") == 1
+
+
+def label(h):
+    return "%s (%s)" % (h.cls("_BasicData").str("CharName"), h.str("HunterShortId"))
+
+
+def choose(title, items):
+    """items: [(값, 설명)]. 하나면 그대로, 여러 개면 번호를 묻는다."""
+    if len(items) == 1:
+        return items[0][0]
+    print(title)
+    for i, (_, desc) in enumerate(items, 1):
+        print("  [%d] %s" % (i, desc))
+    while True:
+        s = input("  번호 선택: ").strip()
+        if s.isdigit() and 1 <= int(s) <= len(items):
+            return items[int(s) - 1][0]
+
+
+# ---------------------------------------------------------------- 합치기
+def ival(e, name):
+    return e[1].int(name)
+
+
+def mandrake_get(c, name):
+    raw = c.field(name)[2][2]
+    a, k = struct.unpack_from("<QQ", raw, 0)
+    if k == 0 or a % k:
+        raise Fail("%s 값을 해석하지 못했습니다" % name)
+    return a // k, k
+
+
+def mandrake_set(c, name, value, key):
+    f = c.field(name)
+    f[2] = ("sized", 16, struct.pack("<QQ", value * key, key))
+
+
+def merge_money(src, dst, rep):
+    sb, db = src.cls("_BasicData"), dst.cls("_BasicData")
+    for name, ko in (("Money", "소지금"), ("Point", "포인트"), ("TotalMoney", None), ("TotalPoint", None)):
+        sv, _ = mandrake_get(sb, name)
+        dv, key = mandrake_get(db, name)
+        if sv > dv:
+            mandrake_set(db, name, sv, key)
+            if ko:
+                rep.append("%s %s -> %s" % (ko, format(dv, ","), format(sv, ",")))
+
+
+def merge_counted(src_arr, dst_arr, id_name, empty, limit, extra=None):
+    """(아이디, 개수) 상자를 아이디마다 큰 개수로 합친다. extra: {아이디: 더할 개수}."""
+    want = {}
+    for e in src_arr["vals"]:
+        i, n = ival(e, id_name), ival(e, "Num")
+        if i != empty and n > 0 and (limit is None or i < limit):
+            want[i] = max(want.get(i, 0), n)
+    have = {}
+    for idx, e in enumerate(dst_arr["vals"]):
+        i = ival(e, id_name)
+        if i != empty and ival(e, "Num") > 0:
+            have[i] = idx
+    for i, n in (extra or {}).items():
+        base = max(want.get(i, 0), ival(dst_arr["vals"][have[i]], "Num") if i in have else 0)
+        want[i] = base + n
+    raised = added = skipped = 0
+    free = [idx for idx, e in enumerate(dst_arr["vals"])
+            if ival(e, id_name) == empty or ival(e, "Num") == 0]
+    for i, n in sorted(want.items()):
+        n = min(n, 9999)
+        if i in have:
+            e = dst_arr["vals"][have[i]][1]
+            if n > e.int("Num"):
+                e.set_int("Num", n)
+                raised += 1
+        elif free:
+            e = dst_arr["vals"][free.pop(0)][1]
+            e.set_int(id_name, i)
+            e.set_int("Num", n)
+            added += 1
+        else:
+            skipped += 1
+    return added, raised, skipped
+
+
+def equip_key(c):
+    return tuple(c.int(n) for n in EQUIP_KEY) + tuple(rz.arr_ints(c.arr("BowgunCustomizeId"))[:4])
+
+
+def merge_equip(src_eq, dst_eq, rep):
+    sbox, dbox = src_eq.arr("_EquipBox"), dst_eq.arr("_EquipBox")
+    known = set(CAT_NAME) | {e[1].int("Category_Gender") for e in dbox["vals"]}
+    # 키트 상자의 기존 장비를 (키 -> 위치들) 로
+    pool = {}
+    for idx, e in enumerate(dbox["vals"]):
+        c = e[1]
+        if c.int("Category_Gender") != EMPTY_EQUIP:
+            pool.setdefault(equip_key(c), []).append(idx)
+    free = [idx for idx, e in enumerate(dbox["vals"]) if e[1].int("Category_Gender") == EMPTY_EQUIP]
+    if not free:
+        raise Fail("키트 장비 상자에 빈칸이 없습니다")
+    template = copy.deepcopy(dbox["vals"][free[0]][1])
+    used_entry = {e[1].int("EntryNum") for e in dbox["vals"] if e[1].int("Category_Gender") != EMPTY_EQUIP}
+    next_entry = [max(used_entry or {0}) + 1]
+
+    def take_entry():
+        while next_entry[0] in used_entry:
+            next_entry[0] += 1
+        used_entry.add(next_entry[0])
+        return next_entry[0]
+
+    moved = {}          # 본편 위치 -> 키트 위치
+    new_items = []      # (본편 위치, 키트 위치)
+    gems = {}           # 빼낸 장식주 {아이디: 개수}
+    counts = {}
+    skipped = [0]
+
+    def src_kinsect(s):
+        """본편 조충봉이 연결한 조충의 본편 위치 (없으면 None)"""
+        if s.int("Category_Gender") != WEAPON or s.int("FreeVal0") != INSECT_GLAIVE:
+            return None
+        ref = s.int("FreeVal3")
+        if ref < len(sbox["vals"]) and sbox["vals"][ref][1].int("Category_Gender") == KINSECT:
+            return ref
+        return None
+
+    def add_new(sidx, s, didx, entry):
+        c = copy.deepcopy(template)
+        for n in EQUIP_KEY + ["FreeVal3", "FreeVal4", "FreeVal5"]:
+            c.set_int(n, s.int(n))
+        bow = rz.arr_ints(s.arr("BowgunCustomizeId"))
+        dl = len(c.arr("BowgunCustomizeId")["vals"])
+        rz.set_arr_ints(c.arr("BowgunCustomizeId"), (bow + [NO_ID16] * dl)[:dl])
+        al = len(c.arr("EquipmentAccessoryIdArray")["vals"])
+        rz.set_arr_ints(c.arr("EquipmentAccessoryIdArray"), [NO_ID16] * al)
+        for g in rz.arr_ints(s.arr("EquipmentAccessoryIdArray")):
+            if g != NO_ID16:
+                gems[g] = gems.get(g, 0) + 1
+        c.set_int("EntryNum", entry)
+        dbox["vals"][didx] = ("cls", c)
+        moved[sidx] = didx
+        new_items.append((sidx, didx))
+        name = CAT_NAME.get(s.int("Category_Gender"), "기타")
+        counts[name] = counts.get(name, 0) + 1
+
+    def match_or_add(sidx, s):
+        k = equip_key(s)
+        if pool.get(k):
+            moved[sidx] = pool[k].pop(0)
+            return
+        if s.int("Category_Gender") not in known or not free:
+            skipped[0] += 1
+            return
+        add_new(sidx, s, free.pop(0), take_entry())
+
+    # 1) 조충 말고 전부
+    for sidx, e in enumerate(sbox["vals"]):
+        cg = e[1].int("Category_Gender")
+        if cg not in (EMPTY_EQUIP, KINSECT):
+            match_or_add(sidx, e[1])
+
+    # 2) 조충. 새로 넣은 조충봉이 쓰는 조충은 키트의 다른 조충봉과 섞이지 않게 새로 복사한다.
+    #    키트 상자는 FreeVal3 를 "상자 위치"로 쓰는 경우(키트에서 만든 캐릭터)와
+    #    "EntryNum - 20000"으로 읽히는 경우(캡콤이 본편에서 옮긴 캐릭터, EquipBoxType 2)가 있어
+    #    새 조충은 위치 d 에 두고 EntryNum 을 20000 + d 로 맞춰 어느 쪽으로 읽어도 같은 조충이 되게 한다.
+    need_copy = {src_kinsect(sbox["vals"][si][1]) for si, _ in new_items} - {None}
+    for sidx, e in enumerate(sbox["vals"]):
+        s = e[1]
+        if s.int("Category_Gender") != KINSECT:
+            continue
+        if sidx not in need_copy:
+            match_or_add(sidx, s)
+            continue
+        slot = next((d for d in free if ALIGN_BASE + d not in used_entry), None)
+        if slot is None:
+            skipped[0] += 1
+            continue
+        free.remove(slot)
+        used_entry.add(ALIGN_BASE + slot)
+        add_new(sidx, s, slot, ALIGN_BASE + slot)
+
+    # 3) 새 조충봉의 조충 연결(FreeVal3)을 새 위치로 맞춘다. 다른 장비는 본편 값 그대로 (캡콤 이전과 같음)
+    for sidx, didx in new_items:
+        ref = src_kinsect(sbox["vals"][sidx][1])
+        if ref is not None:
+            # 조충을 못 넣었으면(상자 가득) 엉뚱한 장비를 가리키지 않게 "없음"
+            dbox["vals"][didx][1].set_int("FreeVal3", moved.get(ref, NO_ID32))
+
+    if counts:
+        rep.append("장비 추가: " + ", ".join("%s %d" % kv for kv in sorted(counts.items())))
+    else:
+        rep.append("장비 추가: 없음 (키트에 이미 다 있음)")
+    if skipped[0]:
+        rep.append("장비 %d개는 빈칸이 없거나 베타에 없는 종류라 건너뜀" % skipped[0])
+    return gems
+
+
+def merge_artian(src_eq, dst_eq):
+    sarr, darr = src_eq.arr("_ArtianPartsBox"), dst_eq.arr("_ArtianPartsBox")
+    keyf = ("Type_FixedId", "Performance_FixedId", "Rare_FixedId", "Bonus_FixedId")
+    want = {}
+    for e in sarr["vals"]:
+        c = e[1]
+        if c.int("Num") > 0:
+            k = tuple(c.int(n) for n in keyf)
+            if k not in want or c.int("Num") > want[k].int("Num"):
+                want[k] = c
+    have = {}
+    free = []
+    for idx, e in enumerate(darr["vals"]):
+        c = e[1]
+        if c.int("Num") > 0:
+            have[tuple(c.int(n) for n in keyf)] = c
+        else:
+            free.append(idx)
+    added = 0
+    for k, s in want.items():
+        if k in have:
+            if s.int("Num") > have[k].int("Num"):
+                have[k].set_int("Num", s.int("Num"))
+                added += 1
+        elif free:
+            darr["vals"][free.pop(0)] = ("cls", copy.deepcopy(s))
+            added += 1
+    return added
+
+
+def or_bits(src_flag, dst_flag):
+    """비트 플래그(_Value 배열)를 OR. 키트 쪽 길이를 넘는 비트는 버린다. 새로 켠 비트 수."""
+    s = rz.arr_ints(src_flag.arr("_Value"))
+    da = dst_flag.arr("_Value")
+    d = rz.arr_ints(da)
+    limit = dst_flag.int("_MaxElement")
+    new = 0
+    for i, w in enumerate(s[:len(d)]):
+        for b in range(32):
+            if (w >> b) & 1 and not (d[i] >> b) & 1 and i * 32 + b < limit:
+                d[i] |= 1 << b
+                new += 1
+    rz.set_arr_ints(da, d)
+    return new
+
+
+def merge_hunter(src, dst):
+    rep = []
+    si, di = src.cls("_Item"), dst.cls("_Item")
+    limit = dst.cls("_Item").cls("_ItemFoundFlag").int("_MaxElement")
+    a, r, s = merge_counted(si.arr("_BoxItem"), di.arr("_BoxItem"), "ItemIdFixed", 0, limit)
+    rep.append("아이템 상자: 새 아이템 %d종, 개수 늘림 %d종%s" % (a, r, (", 빈칸 부족으로 %d종 못 넣음" % s) if s else ""))
+
+    se, de = src.cls("_Equip"), dst.cls("_Equip")
+    gems = merge_equip(se, de, rep)
+    acc_limit = len(de.arr("AccessoryFavoriteFlag")["vals"])
+    a, r, s = merge_counted(se.arr("_AccessoryBox"), de.arr("_AccessoryBox"), "ID", NO_ID32, acc_limit, gems)
+    rep.append("장식주 상자: 새 장식주 %d종, 개수 늘림 %d종%s" % (a, r, (", 빈칸 부족 %d종" % s) if s else ""))
+
+    rep.append("아티아 파츠: %d종 추가·늘림" % merge_artian(se, de))
+
+    n = or_bits(se.cls("_OuterArmorFlags"), de.cls("_OuterArmorFlags"))
+    sw, dw = se.cls("_OuterWeaponFlagParam"), de.cls("_OuterWeaponFlagParam")
+    for fh, t, v in sw.fields:
+        if v[0] == "cls":
+            for f2 in dw.fields:
+                if f2[0] == fh and f2[2][0] == "cls":
+                    n += or_bits(v[1], f2[2][1])
+    rep.append("덧입기(방어구·무기 외형) 해금: %d개 새로 켬" % n)
+
+    merge_money(src, dst, rep)
+    return rep
+
+
+# ---------------------------------------------------------------- 실행
+def pick_main_account(root):
+    cands = [d.split(os.sep)[-4] for d in glob.glob(os.path.join(root, "userdata", "*", MAIN_APPID, SAVE_SUB))
+             if os.path.exists(os.path.join(d, MAIN_FILE))]
+    cands = [c for c in cands if c.isdigit()]
+    if not cands:
+        raise Fail("본편 세이브(%s)를 찾지 못했습니다. 본편을 이 PC에서 한 번이라도 저장했는지 확인하세요" % MAIN_FILE)
+    if len(cands) == 1:
+        return cands[0]
+    recent = most_recent_account(root)
+    return recent if recent in cands else choose("본편 세이브가 있는 스팀 계정이 여러 개입니다.", [(c, c) for c in cands])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--backup-root", required=True)
+    ap.add_argument("--game")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--steam-root", help="스팀 폴더 직접 지정 (시험용)")
+    ap.add_argument("--steam-mode", action="store_true",
+                    help="실행 방식이 '스팀으로 실행'일 때: 게임이 쓰는 정식 베타 세이브 폴더에 합친다")
+    a = ap.parse_args()
+
+    root = a.steam_root or steam_root()
+    if not root:
+        raise Fail("스팀 설치 폴더를 찾지 못했습니다")
+    acc = pick_main_account(root)
+    sid = STEAMID64_BASE + int(acc)
+    main_dir = os.path.join(root, "userdata", acc, MAIN_APPID, SAVE_SUB)
+    emu = None if a.steam_mode else emu_target(a.game)
+    appid = BETA_APPID if a.steam_mode else KIT_APPID
+    kit_dir, kit_sid = emu if emu else (os.path.join(root, "userdata", acc, appid, SAVE_SUB), sid)
+    print("본편 세이브    : %s  (읽기만 함)" % os.path.join(main_dir, MAIN_FILE))
+    print("키트 세이브    : %s%s" % (kit_dir, "  (스팀 에뮬)" if emu else "  (스팀으로 실행: 정식 베타 세이브)" if a.steam_mode else ""))
+    if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
+        raise Fail("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 캐릭터를 만든(또는 [4]로 가져온) 뒤 다시 하세요.")
+    check_system(kit_dir, kit_sid)
+
+    # 키트 캐릭터
+    kit_chars = []
+    for f in SLOT_FILES:
+        p = os.path.join(kit_dir, f)
+        if os.path.exists(p):
+            plain, flavor = read_save(p, kit_sid)
+            tops, tail, hs = hunters(plain)
+            if is_active(hs[0][1]):
+                kit_chars.append(((f, plain, flavor, tops, tail, hs[0][1]), "%s  [%s]" % (label(hs[0][1]), f)))
+    if not kit_chars:
+        raise Fail("키트 세이브에 캐릭터가 없습니다. 게임에서 캐릭터를 만들거나 [4]로 베타 캐릭터를 가져온 뒤 다시 하세요.")
+    f, plain, flavor, tops, tail, dst = choose("합칠 키트 캐릭터를 고르세요.", kit_chars)
+
+    # 본편 캐릭터 (읽기 전용)
+    mplain, _ = read_save(os.path.join(main_dir, MAIN_FILE), sid)
+    _, _, mh = hunters(mplain)
+    act = [(h, "%d번 칸: %s" % (i + 1, label(h))) for i, h in mh if is_active(h)]
+    if not act:
+        raise Fail("본편 세이브에 캐릭터가 없습니다")
+    src = choose("가져올 본편 캐릭터를 고르세요.", act)
+    print("본편 캐릭터    : %s" % label(src))
+    print("키트 캐릭터    : %s  [%s]" % (label(dst), f))
+
+    rep = merge_hunter(src, dst)
+    out_plain = rz.write_file(tops, tail)
+    for line in rep:
+        print("  - " + line)
+    if a.check:
+        return 0
+
+    # 확인: 다시 읽히는지, 암호화가 맞는지
+    rz.parse_file(out_plain)
+    enc = sc.encrypt_file(out_plain, kit_sid, flavor)
+    if sc.decrypt_file(enc, kit_sid)[0] != out_plain:
+        raise Fail("다시 암호화한 결과가 맞지 않아 중단합니다 (키트 세이브는 그대로)")
+
+    bdir = backup_kit(a.backup_root, kit_dir)
+    print("키트 세이브 백업: %s" % bdir)
+    write_kit_slot(kit_dir, f, enc)
+    print("넣음           : %s" % f)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        rc = main()
+    except Fail as e:
+        print("[실패] " + str(e))
+        rc = 1
+    except (EOFError, KeyboardInterrupt):
+        print("[중단] 선택하지 않아 그만둡니다 (세이브는 바뀌지 않았습니다)")
+        rc = 1
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print("[실패] 예상하지 못한 오류: %s: %s (세이브는 바뀌지 않았습니다)" % (type(e).__name__, e))
+        rc = 1
+    raise SystemExit(rc)

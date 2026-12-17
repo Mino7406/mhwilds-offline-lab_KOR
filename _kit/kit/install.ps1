@@ -2,6 +2,8 @@
 
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
+Invoke-KitCleanup
+if (Request-KitUpdate) { exit 10 }
 
 Write-Head "설치"
 
@@ -74,12 +76,12 @@ Write-Info "[5/5] 게임 실행 파일 수정 (스팀 확인 우회)"
 $patch = Join-Path $P.Tools "patch_exe.py"
 $game = Get-GameDir -Override $GameDir -Interactive
 if ($game -and (Test-Path $patch) -and ((Get-LaunchPref) -eq "steam")) {
-    # [9] 에서 '스팀으로 실행'을 고른 사용자: 게임 파일을 고치지 않는다
-    Write-Ok "실행 방식이 '스팀으로 실행'이라 게임 파일을 고치지 않습니다 (바꾸려면 메뉴 [9])"
+    # [6] 에서 '스팀으로 실행'을 고른 사용자: 게임 파일을 고치지 않는다
+    Write-Ok "실행 방식이 '스팀으로 실행'이라 게임 파일을 고치지 않습니다 (바꾸려면 메뉴 [6])"
     & $py $patch --game $game --uninstall 2>&1 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
 } elseif ($game -and (Test-Path $patch)) {
     & $py $patch --game $game --install 2>&1 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
-    Write-Info "  참고: 이 방식으로 켰을 때 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면, 메뉴 [9] 에서 '스팀으로 실행'을 고르세요."
+    Write-Info "  참고: 이 방식으로 켰을 때 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면, 메뉴 [6] 에서 '스팀으로 실행'을 고르세요."
 } elseif (-not $game) {
     Write-Warn2 "게임 폴더를 못 찾아서 게임 수정을 건너뜁니다. [1] 을 다시 하고 게임 폴더를 끌어다 놓으세요"
 } else {

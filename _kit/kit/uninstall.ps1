@@ -58,7 +58,7 @@ if ($All) {
     }
 } else {
     if (Test-Path (Join-Path $P.Steam "install_manifest.json")) {
-        Write-Warn2 "에뮬레이터가 설치돼 있습니다. 지우려면 메뉴 [5] 에서 제거하세요"
+        Write-Warn2 "에뮬레이터가 설치돼 있습니다. 지우려면 메뉴 [9] → 2 에서 제거하세요"
     } else { Write-Info "설치 안 됨" }
 }
 

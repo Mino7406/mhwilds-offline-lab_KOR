@@ -459,6 +459,107 @@ function Start-GameByPref([string]$game) {
     }
 }
 
+# ---- 업데이트 확인 ----
+# 루트의 VERSION 과 GitHub 최신 릴리즈 태그(vX.Y.Z)를 비교한다.
+# 메뉴를 열 때마다 묻지 않도록 결과를 _b\logs\update_check.json 에 6시간 보관한다.
+$UPDATE_REPO = "Mino7406/mhwilds-offline-lab_KOR"
+
+function Get-KitVersion {
+    $f = Join-Path (Get-KitPaths).Root "VERSION"
+    if (Test-Path -LiteralPath $f) { return ([System.IO.File]::ReadAllText($f)).Trim() }
+    return "0.0.0"
+}
+
+function ConvertTo-KitVersion([string]$s) {
+    $s = ($s -replace '^[vV]', '').Trim()
+    $v = $null
+    if ([version]::TryParse($s, [ref]$v)) { return $v }
+    return $null
+}
+
+# 새 버전이 있으면 @{ Version; Url; Notes; Asset } 아니면 $null. 인터넷이 안 되면 조용히 $null.
+function Get-UpdateInfo([switch]$Force) {
+    $logs = (Get-KitPaths).Logs
+    $cache = Join-Path $logs "update_check.json"
+    $rel = $null
+    if (-not $Force -and (Test-Path -LiteralPath $cache)) {
+        try {
+            $c = [System.IO.File]::ReadAllText($cache) | ConvertFrom-Json
+            if (((Get-Date) - [datetime]$c.checked).TotalHours -lt 6) { $rel = $c }
+        } catch { $rel = $null }
+    }
+    if (-not $rel) {
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+            $r = Invoke-RestMethod -Uri ("https://api.github.com/repos/" + $UPDATE_REPO + "/releases/latest") `
+                 -Headers @{ "User-Agent" = "mhwilds-offline-lab" } -TimeoutSec 4 -UseBasicParsing
+            $asset = @($r.assets | Where-Object { $_.name -like "*.zip" }) | Select-Object -First 1
+            $rel = [pscustomobject]@{
+                checked = (Get-Date).ToString("o")
+                tag     = [string]$r.tag_name
+                url     = [string]$r.html_url
+                notes   = [string]$r.body
+                asset   = $(if ($asset) { [string]$asset.browser_download_url } else { [string]$r.zipball_url })
+            }
+            if (-not (Test-Path -LiteralPath $logs)) { New-Item -ItemType Directory -Force -Path $logs | Out-Null }
+            [System.IO.File]::WriteAllText($cache, ($rel | ConvertTo-Json))
+        } catch {
+            # 인터넷이 안 되면 메뉴를 열 때마다 기다리지 않도록 실패도 기록해 둔다
+            try {
+                if (-not (Test-Path -LiteralPath $logs)) { New-Item -ItemType Directory -Force -Path $logs | Out-Null }
+                [System.IO.File]::WriteAllText($cache, (@{ checked = (Get-Date).ToString("o"); tag = "" } | ConvertTo-Json))
+            } catch { }
+            return $null
+        }
+    }
+    $latest = ConvertTo-KitVersion $rel.tag
+    $mine = ConvertTo-KitVersion (Get-KitVersion)
+    if ($latest -and $mine -and $latest -gt $mine) {
+        return @{ Version = ($rel.tag -replace '^[vV]', ''); Url = $rel.url; Notes = $rel.notes; Asset = $rel.asset }
+    }
+    return $null
+}
+
+# 옛 버전에 있다가 없어진 파일 지우기 (새 ZIP 을 옛 폴더에 덮어 푼 경우 등).
+# 목록(_b\removed_files.txt)에 적힌 것만, 이 키트 폴더 안에서만 지운다. 폴더 이름은 상관없다.
+function Invoke-KitCleanup {
+    $root = (Get-KitPaths).Root
+    $list = Join-Path $root "_b\removed_files.txt"
+    if (-not (Test-Path -LiteralPath $list)) { return }
+    foreach ($line in [System.IO.File]::ReadAllLines($list)) {
+        $rel = $line.Trim()
+        if (-not $rel -or $rel.StartsWith("#") -or $rel.Contains("..") -or [System.IO.Path]::IsPathRooted($rel)) { continue }
+        $old = Join-Path $root $rel
+        if (Test-Path -LiteralPath $old -PathType Leaf) {
+            Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path -LiteralPath $old)) { Write-Info ("옛 버전 파일 정리: " + $rel) }
+        }
+    }
+}
+
+# [1] 설치·[2] 시작 전에: 새 릴리즈가 있으면 업데이트할지 묻는다. 받기로 하면 $true
+# (호출한 스크립트가 exit 10 -> Start.cmd 가 업데이트 창을 띄우고 닫힌다)
+function Request-KitUpdate {
+    $upd = Get-UpdateInfo
+    if (-not $upd) { return $false }
+    Write-Warn2 ("새 버전 " + $upd.Version + " 이 나왔습니다 (지금 " + (Get-KitVersion) + ")")
+    if (Test-GameRunning) { Write-Info "  게임을 끈 뒤 [8] 업데이트로 받으세요."; return $false }
+    # 같은 버전은 한 번만 묻는다 (넘긴 뒤에는 메뉴 위 알림과 [8] 로 받을 수 있음)
+    $skipFile = Join-Path (Get-KitPaths).Logs "update_skipped.txt"
+    if ((Test-Path -LiteralPath $skipFile) -and ([System.IO.File]::ReadAllText($skipFile).Trim() -eq $upd.Version)) { return $false }
+    $yn = Read-Host "  먼저 업데이트할까요? 끝나면 메뉴가 다시 열립니다 (y/n)"
+    if ($yn -notmatch '^[yY]') {
+        try { [System.IO.File]::WriteAllText($skipFile, $upd.Version) } catch { }
+        Write-Info "  넘어갑니다. 나중에 [8] 업데이트로 받을 수 있습니다."
+        return $false
+    }
+    if (Test-StubRunning) {
+        $stopPs = Join-Path $PSScriptRoot "stop.ps1"
+        if (Test-Path -LiteralPath $stopPs) { & $stopPs | Out-Null }
+    }
+    return $true
+}
+
 function Write-Head([string]$text) {
     Write-Host ""
     Write-Host ("=== " + $text + " ===") -ForegroundColor Cyan

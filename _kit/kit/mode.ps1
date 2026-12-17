@@ -52,7 +52,7 @@ switch ($sel) {
         Invoke-Patch "--install"
         if ((Get-GamePatchMode $game) -eq "patched") {
             Set-LaunchPref "direct"
-            Write-Ok "exe 직접 실행 방식으로 바꿨습니다. [2] 시작 또는 Play.cmd 로 켜세요."
+            Write-Ok "exe 직접 실행 방식으로 바꿨습니다. [2] 시작으로 켜세요."
         } else {
             Write-Err2 "게임 파일을 고치지 못했습니다. 위 메시지를 확인하세요."
         }
@@ -61,7 +61,7 @@ switch ($sel) {
         Invoke-Patch "--uninstall"
         if ((Get-GamePatchMode $game) -eq "original") {
             Set-LaunchPref "steam"
-            Write-Ok "스팀 실행 방식으로 바꿨습니다. [2] 시작 또는 Play.cmd 로 켜세요."
+            Write-Ok "스팀 실행 방식으로 바꿨습니다. [2] 시작으로 켜세요."
             Write-Info "  (가짜 서버를 켠 뒤 스팀의 플레이 버튼으로 직접 켜도 됩니다)"
             Write-Info "  스팀에서 '게임이 출시되지 않음'이 뜨면 이 계정은 [1] 방식을 써야 합니다."
         } else {

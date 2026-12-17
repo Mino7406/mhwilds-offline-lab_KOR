@@ -28,6 +28,7 @@ __pycache__/
 .idea/
 # ---- 로컬 전용 ----
 _backup_game/
+_backup_save/
 _test_server.out
 korean_dc_post.txt
 

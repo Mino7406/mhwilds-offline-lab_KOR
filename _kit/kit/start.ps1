@@ -6,6 +6,8 @@
 
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
+Invoke-KitCleanup
+if (Request-KitUpdate) { exit 10 }
 $pyExe = Get-PythonExe
 if (-not $pyExe) {
     Write-Err2 "파이썬을 찾을 수 없습니다. python.org 에서 Python 3.11 이상을 설치하면서 'Add python.exe to PATH' 를 체크하세요."
@@ -102,12 +104,12 @@ if (Test-GameRunning) {
     $pm = Get-GamePatchMode $game
     if ((Get-LaunchPref) -eq "steam") {
         if ($pm -eq "patched" -or $pm -eq "partial") {
-            Write-Warn2 "실행 방식은 '스팀으로 실행'인데 게임 파일이 수정돼 있습니다. 메뉴 [9] → 2 를 다시 하세요."
+            Write-Warn2 "실행 방식은 '스팀으로 실행'인데 게임 파일이 수정돼 있습니다. 메뉴 [6] → 2 를 다시 하세요."
         }
         Write-Info ("게임 실행: 스팀 (steam://rungameid/" + $BETA_APPID + ")")
         Start-GameByPref $game
         Write-Ok "스팀에 게임 실행을 요청했습니다"
-        Write-Info "  스팀에서 '게임이 출시되지 않음'이 뜨면 메뉴 [9] → 1 (exe 직접 실행)로 바꾸세요."
+        Write-Info "  스팀에서 '게임이 출시되지 않음'이 뜨면 메뉴 [6] → 1 (exe 직접 실행)로 바꾸세요."
     } elseif (Test-Path $exe) {
         if ($pm -and $pm -ne "patched") {
             Write-Warn2 ("게임 파일 수정 상태가 '" + $pm + "' 입니다. 게임이 바로 꺼지면 [1] 설치를 다시 하세요 (무결성 확인 후에는 꼭).")
@@ -115,13 +117,13 @@ if (Test-GameRunning) {
         Write-Info ("게임 실행: " + $exe)
         Start-GameByPref $game
         Write-Ok "게임을 켰습니다"
-        Write-Info "  켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면 메뉴 [9] → 2 (스팀으로 실행)."
+        Write-Info "  켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면 메뉴 [6] → 2 (스팀으로 실행)."
     } else {
         Write-Err2 ("파일이 없습니다: " + $exe)
     }
 }
 
 Write-Info ""
-Write-Info "로그: _b\logs\server.out   |   _b\logs\ws_*.log   (메뉴 [8])"
+Write-Info "로그: _b\logs\server.out   |   _b\logs\ws_*.log   (메뉴 [9] → 4)"
 Write-Info "게임을 끝낼 때는 게임 메뉴에서 정상 종료해야 저장됩니다. 이 창은 닫아도 서버는 계속 켜져 있습니다."
 Write-Info "게임을 끄면 hosts 는 자동으로 되돌려집니다 (본편은 그냥 켜면 됨)."
