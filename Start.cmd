@@ -82,15 +82,21 @@ call :banner
 call :quickstatus
 echo.
 if "%KLANG%"=="en" goto menu_en
+echo   ■ 게임
 echo   [1]  설치            인증서 만들기, 인증서 신뢰, 게임 수정
 echo   [2]  시작            가짜 서버 + hosts 켜고 게임 실행 (게임 끄면 hosts 자동 해제)
 echo   [3]  정지            가짜 서버 끄기 + hosts 되돌리기
+echo.
+echo   ■ 세이브
 echo   [4]  베타 세이브     정식 베타 때 캐릭터를 이어서 가져오기
 echo   [5]  본편 세이브     본편의 장비·아이템·돈을 키트 캐릭터에 합치기 (본편 세이브는 안 바뀜)
+echo.
+echo   ■ 설정
 echo   [6]  실행 방식       지금: %ST_MODE%
 echo   [7]  초기화          게임·PC 설정을 전부 원래대로 (다음 베타·정식 출시 전에, 세이브는 그대로)
 echo   [8]  업데이트        새 버전 확인하고 받기
 echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 / 로그 폴더
+echo.
 echo   [0]  English Change  화면 언어를 영어로 바꾸기 / Switch to English
 echo.
 set "SEL="
@@ -98,15 +104,21 @@ set /p "SEL=  번호 선택: "
 goto menu_sel
 
 :menu_en
+echo   ■ Game
 echo   [1]  Install         make certificates, trust certificate, patch game
 echo   [2]  Start           fake server + hosts on, launch game (hosts cleared when game closes)
 echo   [3]  Stop            stop fake server + restore hosts
+echo.
+echo   ■ Save
 echo   [4]  Beta save       continue with your official-beta character
 echo   [5]  Main save       merge main-game gear, items, money into the kit character (main save untouched)
+echo.
+echo   ■ Settings
 echo   [6]  Launch mode     now: %ST_MODE%
 echo   [7]  Reset           undo all game/PC changes (before the next beta or full release; saves kept)
 echo   [8]  Update          check for and download a new version
 echo   [9]  Advanced        detailed status / Steam emu / time and period / log folder
+echo.
 echo   [0]  한국어 변경     Switch to Korean / 화면 언어를 한국어로 바꾸기
 echo.
 set "SEL="
