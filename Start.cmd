@@ -91,7 +91,7 @@ echo   [6]  실행 방식       지금: %ST_MODE%
 echo   [7]  초기화          게임·PC 설정을 전부 원래대로 (다음 베타·정식 출시 전에, 세이브는 그대로)
 echo   [8]  업데이트        새 버전 확인하고 받기
 echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 / 로그 폴더
-echo   [0]  English    화면 언어를 영어로 바꾸기
+echo   [0]  English Change  화면 언어를 영어로 바꾸기 / Switch to English
 echo.
 set "SEL="
 set /p "SEL=  번호 선택: "
@@ -107,7 +107,7 @@ echo   [6]  Launch mode     now: %ST_MODE%
 echo   [7]  Reset           undo all game/PC changes (before the next beta or full release; saves kept)
 echo   [8]  Update          check for and download a new version
 echo   [9]  Advanced        detailed status / Steam emu / time and period / log folder
-echo   [0]  한국어          switch the screen language to Korean
+echo   [0]  한국어 변경     Switch to Korean / 화면 언어를 한국어로 바꾸기
 echo.
 set "SEL="
 set /p "SEL=  Choose a number: "
