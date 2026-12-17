@@ -194,11 +194,11 @@ if not exist "%CORE%\logs\main_guard.flag" exit /b 0
 for /F %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
 if "%KLANG%"=="en" goto guardnote_en
 echo   %ESC%[96m※ 몬스터 헌터 와일즈(본편) 실행을 감지했습니다.%ESC%[0m
-echo   %ESC%[96m※ 안전장치가 작동해 가짜 서버를 끄고 hosts 를 되돌려 정지 상태로 바꿨습니다.%ESC%[0m
+echo   %ESC%[96m   안전장치가 작동해 가짜 서버를 끄고 hosts 를 되돌려 정지 상태로 바꿨습니다.%ESC%[0m
 goto guardnote_done
 :guardnote_en
 echo   %ESC%[96m※ Detected that Monster Hunter Wilds (main game) was started.%ESC%[0m
-echo   %ESC%[96m※ The safety guard stopped the fake server and restored hosts (now in the stopped state).%ESC%[0m
+echo   %ESC%[96m   The safety guard stopped the fake server and restored hosts (now in the stopped state).%ESC%[0m
 :guardnote_done
 echo.
 del "%CORE%\logs\main_guard.flag" >nul 2>&1
