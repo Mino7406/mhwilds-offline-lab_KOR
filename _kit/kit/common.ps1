@@ -304,6 +304,57 @@ function Get-PythonExe {
     return $null
 }
 
+# ---- 키트 전용 파이썬 (PC에 파이썬이 없을 때 1번 설치가 받음) ----
+# python.org 공식 embeddable 패키지를 이 폴더의 _runtime\python 에만 풀어 쓴다.
+# 윈도우에 설치하지 않으므로 PATH·다른 프로그램에 영향이 없다. 받은 파일은 SHA256 으로 확인한다.
+$KIT_PY_VERSION = "3.13.17"
+$KIT_PY_URL     = "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip"
+$KIT_PY_SHA256  = "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"
+$KIT_PIP_URL    = "https://files.pythonhosted.org/packages/81/58/267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/pip-26.3.1-py3-none-any.whl"
+$KIT_PIP_SHA256 = "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb"
+
+function Install-KitPython {
+    $root = (Get-KitPaths).Root
+    $dest = Join-Path $root "_runtime\python"
+    if (-not [Environment]::Is64BitOperatingSystem) { Write-Err2 "64비트 윈도우가 아니라 키트 전용 파이썬을 받을 수 없습니다"; return $false }
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mhw_py_" + [guid]::NewGuid().ToString("N"))
+    $stage = $dest + ".new"
+    try {
+        New-Item -ItemType Directory -Force $tmp | Out-Null
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $ProgressPreference = "SilentlyContinue"
+        $pyZip = Join-Path $tmp "python.zip"; $pipZip = Join-Path $tmp "pip.zip"
+        Write-Info ("  파이썬 " + $KIT_PY_VERSION + " 받는 중 (python.org, 약 11MB) ...")
+        Invoke-WebRequest -UseBasicParsing -Uri $KIT_PY_URL -OutFile $pyZip -TimeoutSec 300
+        Write-Info "  pip 받는 중 (pypi.org, 약 2MB) ..."
+        Invoke-WebRequest -UseBasicParsing -Uri $KIT_PIP_URL -OutFile $pipZip -TimeoutSec 300
+        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $pyZip).Hash -ne $KIT_PY_SHA256.ToUpper() -or
+            (Get-FileHash -Algorithm SHA256 -LiteralPath $pipZip).Hash -ne $KIT_PIP_SHA256.ToUpper()) {
+            Write-Err2 "받은 파일이 공식 파일과 다릅니다 (중간에 바뀌었거나 덜 받아짐). 설치하지 않았습니다"
+            return $false
+        }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+        [IO.Compression.ZipFile]::ExtractToDirectory($pyZip, $stage)
+        # ._pth 가 있으면 스크립트 폴더를 import 경로에서 빼므로 지운다 (보통 파이썬처럼 동작)
+        Get-ChildItem -LiteralPath $stage -Filter "*._pth" | Remove-Item -Force
+        $site = Join-Path $stage "Lib\site-packages"
+        New-Item -ItemType Directory -Force $site | Out-Null
+        [IO.Compression.ZipFile]::ExtractToDirectory($pipZip, $site)   # 휠은 풀면 그대로 설치된 상태
+        if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+        New-Item -ItemType Directory -Force (Split-Path -Parent $dest) | Out-Null
+        Move-Item -LiteralPath $stage -Destination $dest
+        $script:KitPythonExe = $null
+        return [bool](Test-PythonCandidate (Join-Path $dest "python.exe"))
+    } catch {
+        Write-Err2 ("파이썬을 받지 못했습니다: " + $_.Exception.Message)
+        return $false
+    } finally {
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+}
+
 # 安全地测试 python 导入：Windows PowerShell 5.1 下原生命令的 stderr 在
 # $ErrorActionPreference="Stop" 时会变成 NativeCommandError 抛出，
 # 所以这里临时切回 Continue 并把 stderr 丢掉。

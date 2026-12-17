@@ -43,7 +43,7 @@ if (Test-Path $startCmd) {
 Section "2. 파이썬"
 $py = Get-PythonExe
 if (-not $py) {
-    Fail "파이썬 없음" "설치된 파이썬(3.9 이상)을 찾지 못했습니다" "python.org에서 Python 3.11 이상 설치 후 Start.cmd 를 다시 열어 [1]"
+    Fail "파이썬 없음" "쓸 수 있는 파이썬(3.9 이상)이 없습니다" "Start.cmd → [1] 설치 (키트 전용 파이썬을 자동으로 받음, 인터넷 필요)"
 } else {
     $ver = (& $py -c "import sys;print('%d.%d.%d'%sys.version_info[:3])" 2>$null)
     Pass "파이썬" ($ver + "  " + $py)

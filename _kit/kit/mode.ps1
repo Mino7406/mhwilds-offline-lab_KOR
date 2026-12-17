@@ -8,7 +8,7 @@ Write-Head "실행 방식 바꾸기"
 $game = Get-GameDir -Override $GameDir -Interactive
 if (-not $game) { Write-Err2 "게임 폴더를 찾을 수 없습니다"; return }
 $py = Get-PythonExe
-if (-not $py) { Write-Err2 "파이썬을 찾을 수 없습니다"; return }
+if (-not $py) { Write-Err2 "파이썬이 아직 없습니다. 먼저 [1] 설치를 하세요"; return }
 $patch = Join-Path $P.Tools "patch_exe.py"
 
 $pref = Get-LaunchPref

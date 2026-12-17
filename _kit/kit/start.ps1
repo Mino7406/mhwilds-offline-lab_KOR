@@ -9,7 +9,7 @@ $P = Get-KitPaths
 Invoke-KitCleanup
 $pyExe = Get-PythonExe
 if (-not $pyExe) {
-    Write-Err2 "파이썬을 찾을 수 없습니다. python.org 에서 Python 3.11 이상을 설치하면서 'Add python.exe to PATH' 를 체크하세요."
+    Write-Err2 "파이썬이 아직 없습니다. 먼저 [1] 설치를 하세요 (파이썬이 없으면 1번이 키트 전용 파이썬을 자동으로 받습니다)."
     return
 }
 

@@ -10,12 +10,16 @@ Write-Head "설치"
 Write-Info "[1/5] 파이썬 확인"
 $py = Get-PythonExe
 if (-not $py) {
-    Write-Err2 "파이썬을 찾을 수 없습니다. python.org 에서 Python 3.11 이상을 설치한 뒤 이 창을 닫고 Start.cmd 를 다시 열어 [1] 을 하세요."
+    Write-Warn2 "이 PC에 파이썬이 없어서 키트 전용 파이썬을 받습니다 (이 폴더의 _runtime 안에만 들어가고 윈도우에는 설치하지 않음)"
+    if (Install-KitPython) { $py = Get-PythonExe }
+}
+if (-not $py) {
+    Write-Err2 "파이썬을 준비하지 못했습니다. 인터넷 연결을 확인하고 [1] 을 다시 하세요. 계속 안 되면 진단.cmd 를 실행하세요."
     return
 }
 $bundled = ($py -like "*\_runtime\python\*")
 $ver = (& $py -c "import sys;print('%d.%d'%sys.version_info[:2])" 2>$null)
-Write-Ok ("Python " + $ver + "  " + $py + $(if ($bundled) { "  (내장 파이썬)" } else { "" }))
+Write-Ok ("Python " + $ver + "  " + $py + $(if ($bundled) { "  (키트 전용 파이썬)" } else { "" }))
 
 $depsOk = Test-PythonImport "import msgpack, h2, cryptography"
 if (-not $depsOk) {
@@ -25,6 +29,19 @@ if (-not $depsOk) {
     & $py -m pip install --quiet msgpack h2 cryptography 2>&1 | Out-Null
     $ErrorActionPreference = $prevEap
     $depsOk = Test-PythonImport "import msgpack, h2, cryptography"
+    if (-not $depsOk -and -not $bundled) {
+        # PC의 파이썬이 오래됐거나 pip 이 망가진 경우: 키트 전용 파이썬으로 다시 시도
+        Write-Warn2 "PC의 파이썬으로 부품을 설치하지 못해 키트 전용 파이썬을 받아 다시 해 봅니다 ..."
+        if (Install-KitPython) {
+            $py = Get-PythonExe
+            $bundled = $true
+            Write-Ok ("Python " + $KIT_PY_VERSION + "  " + $py + "  (키트 전용 파이썬)")
+            $ErrorActionPreference = "Continue"
+            & $py -m pip install --quiet --disable-pip-version-check --no-warn-script-location msgpack h2 cryptography 2>&1 | Out-Null
+            $ErrorActionPreference = $prevEap
+            $depsOk = Test-PythonImport "import msgpack, h2, cryptography"
+        }
+    }
 }
 if ($depsOk) { Write-Ok "파이썬 부품 준비됨 (msgpack, h2, cryptography)" } else { Write-Err2 "부품 설치 실패. 인터넷 연결을 확인하고 [1] 을 다시 하세요. 계속 안 되면 진단.cmd 를 실행하세요" }
 

@@ -36,6 +36,9 @@ def make_ctx():
     ctx = ssl.create_default_context(cafile=CA)
     ctx.check_hostname = True
     ctx.verify_mode = ssl.CERT_REQUIRED
+    # Python 3.13+ 는 기본으로 VERIFY_X509_STRICT 를 켜서 키트 인증서(AKI 확장 없음)를 거부한다.
+    # 게임은 이 검사를 하지 않으므로 자가 점검도 3.12 이전과 같은 기준으로 맞춘다.
+    ctx.verify_flags &= ~getattr(ssl, "VERIFY_X509_STRICT", 0)
     return ctx
 
 
