@@ -11,6 +11,8 @@
 > 원본은 중국 개발자의 [OranImp/mhwilds-offline-lab](https://github.com/OranImp/mhwilds-offline-lab)입니다.
 > 한국어 PC에서 막히던 문제(`cp949` 오류, 「네트워크에 접속하지 못했습니다」)는 **이미 고쳐져 있어서** 따로 패치를 받을 필요가 없습니다.
 
+> 📖 **처음이라면 이 설명서를 1번부터 순서대로 따라 하세요.** 순서를 건너뛰면 안 켜지는 경우가 대부분입니다.
+
 > ⚠️ 비공식 도구입니다. PC 설정(hosts 파일, 인증서)과 게임 실행 파일을 바꿉니다. **본인 판단으로 사용하세요.**
 > 다 쓴 뒤에는 [그만 쓸 때](#그만-쓸-때-꼭-하세요) 항목대로 원래대로 돌려놓을 수 있습니다.
 
@@ -51,6 +53,8 @@
 
 ## 2. 이 프로그램 받기
 
+![프로그램 받기](docs/images/02_download.png)
+
 1. 이 페이지 오른쪽의 **[Releases](https://github.com/Mino7406/mhwilds-offline-lab_KOR/releases/latest)** → 최신 버전의 **`mhwilds-offline-lab_KOR-v….zip`** 받기
 2. 받은 ZIP 파일을 **압축 풀기** (오른쪽 클릭 → 모두 압축 풀기)
 3. 풀린 `mhwilds-offline-lab` 폴더를 **바탕화면** 같은 알기 쉬운 곳에 두기
@@ -75,7 +79,7 @@ mhwilds-offline-lab\
 
 ## 3. 설치 (Start.cmd → 1)
 
-![설치](docs/images/05_install.png)
+![설치](docs/images/03_install.png)
 
 1. `mhwilds-offline-lab\Start.cmd` 더블클릭
 2. 메뉴가 나오면 **`1`** 입력 후 엔터
@@ -105,7 +109,7 @@ steam_appid.txt 만듦 = 2246340
 
 ## 4. 실행 (Start.cmd → 2)
 
-![실행](docs/images/08_run.png)
+![실행](docs/images/04_run.png)
 
 메뉴에서 **`2`** 입력 후 엔터 → 가짜 서버가 켜지고 게임이 실행됩니다.
 
@@ -122,7 +126,7 @@ steam_appid.txt 만듦 = 2246340
 
 ## 5. 처음 켤 때 당황하지 마세요
 
-![첫 화면](docs/images/09_first-screen.png)
+![첫 화면](docs/images/05_first-screen.png)
 
 | 이런 화면이 나오면 | 이렇게 하세요 |
 |---|---|
@@ -134,6 +138,8 @@ steam_appid.txt 만듦 = 2246340
 ---
 
 ## 6. 세이브 가져오기 (4 베타 · 5 본편)
+
+![세이브 가져오기](docs/images/06_save.png)
 
 **먼저 할 일**: `2` 로 게임을 한 번 켜서 **타이틀 화면까지** 들어갔다가 끄세요. 그래야 키트 세이브 폴더가 생깁니다.
 
@@ -163,6 +169,8 @@ steam_appid.txt 만듦 = 2246340
 
 ## 7. 업데이트 (Start.cmd → 8)
 
+![업데이트](docs/images/07_update.png)
+
 새 버전이 [릴리즈](https://github.com/Mino7406/mhwilds-offline-lab_KOR/releases)에 올라오면
 메뉴 위에 **「새 버전 X.Y.Z 이 나왔습니다」** 가 뜨고, **어떤 번호를 누르든 실행하기 전에 먼저 최신 버전을 받으라고 안내**합니다.
 
@@ -178,7 +186,7 @@ steam_appid.txt 만듦 = 2246340
 
 ## 8. 스팀 「게임이 출시되지 않음」 / 켜자마자 튕김
 
-![스팀 오류](docs/images/06_steam-error.png)
+![스팀 오류](docs/images/08_steam-error.png)
 
 베타가 끝나면서 스팀이 베타 실행 권한을 회수해서, **스팀 플레이 버튼으로 켜면** 이 창이 뜹니다.
 **따로 할 일은 없습니다.** 3번 설치가 게임 실행 파일을 고쳐서 `Start.cmd` → `2` 로는 켜집니다.
@@ -257,6 +265,8 @@ python _b\tools\patch_exe.py --game "<게임 폴더>" --restore   # 원래대로
 ---
 
 ## 그만 쓸 때 (꼭 하세요)
+
+![다음부터 / 다 쓰면](docs/images/09_next-time.png)
 
 1. `Start.cmd` → **`7`** 입력 후 엔터
 2. 확인을 물으면 대문자로 **`YES`** 입력 후 엔터

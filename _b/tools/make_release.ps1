@@ -9,6 +9,9 @@ param(
     [string]$Notes
 )
 $ErrorActionPreference = "Stop"
+# gh·git 출력(한글 릴리즈 설명)을 UTF-8 로 읽는다. 안 하면 cp949 로 읽혀 이전 설명이 깨진다
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+$OutputEncoding = [Console]::OutputEncoding
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 Set-Location $root
 
@@ -35,8 +38,17 @@ git push origin $tag
 $prevBody = ""
 try { $prevBody = (gh release view --json body --jq .body 2>$null) -join "`n" } catch { }
 if (-not $Notes) { $Notes = (git log --format="- %s" ("v" + $cur) + "..HEAD" 2>$null | Where-Object { $_ -notmatch '^- release:' }) -join "`n" }
-$body = "## " + $tag + " 고친 점`n" + $Notes.Trim()
-if ($prevBody.Trim()) { $body += "`n`n---`n`n" + $prevBody.Trim() }
+# 맨 위의 고정 안내(">" 로 시작하는 첫 문단, README 를 읽어 달라는 말)는 계속 맨 위에 둔다
+$pinned = ""
+$rest = $prevBody.Trim()
+if ($rest.StartsWith(">")) {
+    $cut = $rest.IndexOf("`n`n")
+    if ($cut -gt 0) { $pinned = $rest.Substring(0, $cut).Trim(); $rest = $rest.Substring($cut).Trim() } else { $pinned = $rest; $rest = "" }
+}
+$body = ""
+if ($pinned) { $body = $pinned + "`n`n" }
+$body += "## " + $tag + " 고친 점`n" + $Notes.Trim()
+if ($rest) { $body += "`n`n---`n`n" + $rest }
 $nf = Join-Path $env:TEMP ("release_notes_" + $tag + ".md")
 [System.IO.File]::WriteAllText($nf, $body, (New-Object System.Text.UTF8Encoding($false)))
 gh release create $tag $zip --title $tag --notes-file $nf
