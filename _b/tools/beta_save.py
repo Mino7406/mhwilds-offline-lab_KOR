@@ -15,6 +15,8 @@
   python beta_save.py --backup-root <폴더> --check  # 무엇을 옮길지 보기만
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import glob

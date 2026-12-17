@@ -31,6 +31,8 @@
   그런 계정은 --uninstall 로 원본 상태로 두고 steam://rungameid/3065170 으로 실행한다.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import os

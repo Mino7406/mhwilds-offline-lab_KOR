@@ -9,6 +9,8 @@ MH Wilds 세이브(복호화본)의 필드 구조를 읽고 다시 쓰는 모듈
 parse_file -> write_file 은 원본과 바이트 단위로 같게 돌아온다.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import struct
 

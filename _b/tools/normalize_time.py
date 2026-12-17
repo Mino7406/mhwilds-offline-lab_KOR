@@ -18,6 +18,8 @@
   python _b/tools/normalize_time.py --dry-run  # 只看会改什么
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import json

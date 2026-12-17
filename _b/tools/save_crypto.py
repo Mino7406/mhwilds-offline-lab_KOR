@@ -16,6 +16,8 @@ https://github.com/Mi5hmasH/MandarinJuice) 의 MandarinJuiceCore 를 파이썬�
   python save_crypto.py encrypt <in> <out> <steamid64>
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import base64
 import os
