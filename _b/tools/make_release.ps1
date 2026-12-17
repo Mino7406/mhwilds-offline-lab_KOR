@@ -3,7 +3,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File _b\tools\make_release.ps1 -Version 1.1.0 -Notes "바뀐 점"
 #   (-Notes 를 빼면 커밋 목록으로 자동 작성)
-#   릴리즈 설명은 "새 고친 점" 을 맨 위에 두고 이전 릴리즈 설명을 아래에 그대로 붙여 누적한다.
+#   릴리즈 설명은 "새 고친 점" 을 맨 위, 그 아래 README 안내(CAUTION), 그 아래 이전 릴리즈 설명을 그대로 붙여 누적한다.
 param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Notes
@@ -38,16 +38,19 @@ git push origin $tag
 $prevBody = ""
 try { $prevBody = (gh release view --json body --jq .body 2>$null) -join "`n" } catch { }
 if (-not $Notes) { $Notes = (git log --format="- %s" ("v" + $cur) + "..HEAD" 2>$null | Where-Object { $_ -notmatch '^- release:' }) -join "`n" }
-# 맨 위의 고정 안내(">" 로 시작하는 첫 문단, README 를 읽어 달라는 말)는 계속 맨 위에 둔다
+# 순서: 새 고친 점 -> 고정 안내(README 를 읽어 달라는 "> [!CAUTION]" 문단) -> --- -> 이전 설명
+# 고정 안내는 이전 설명 어디에 있든 떼어 내서 새 고친 점 바로 아래에 다시 둔다
 $pinned = ""
-$rest = $prevBody.Trim()
-if ($rest.StartsWith(">")) {
-    $cut = $rest.IndexOf("`n`n")
-    if ($cut -gt 0) { $pinned = $rest.Substring(0, $cut).Trim(); $rest = $rest.Substring($cut).Trim() } else { $pinned = $rest; $rest = "" }
+$rest = $prevBody.Replace("`r`n", "`n").Trim()
+$m = [regex]::Match($rest, '(?m)^> \[!CAUTION\][^\n]*(\n>[^\n]*)*')
+if ($m.Success) {
+    $pinned = $m.Value.Trim()
+    $rest = ($rest.Remove($m.Index, $m.Length)).Trim()
+    $rest = ($rest -replace '^(---\s*)+', '').Trim()
+    $rest = $rest -replace "\n{3,}", "`n`n"
 }
-$body = ""
-if ($pinned) { $body = $pinned + "`n`n" }
-$body += "## " + $tag + " 고친 점`n" + $Notes.Trim()
+$body = "## " + $tag + " 고친 점`n" + $Notes.Trim()
+if ($pinned) { $body += "`n`n" + $pinned }
 if ($rest) { $body += "`n`n---`n`n" + $rest }
 $nf = Join-Path $env:TEMP ("release_notes_" + $tag + ".md")
 [System.IO.File]::WriteAllText($nf, $body, (New-Object System.Text.UTF8Encoding($false)))
