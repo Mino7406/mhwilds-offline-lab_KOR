@@ -3,3 +3,4 @@ play.ps1
 korean\한국어_적용_가이드.pdf
 korean\한국어_적용_가이드.md
 korean\add_ko_routes.py
+使用说明.txt
