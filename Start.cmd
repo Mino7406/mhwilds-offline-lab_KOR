@@ -141,8 +141,10 @@ goto menu
 
 rem ------------------------------------------------------------
 :banner
+set "KITVER="
+if exist "%CORE%\..\VERSION" set /p KITVER=<"%CORE%\..\VERSION"
 echo ============================================================
-echo   MHWilds Ascendance OBT  -  오프라인 도구
+if defined KITVER (echo   MHWilds Ascendance OBT  -  오프라인 도구  v%KITVER%) else (echo   MHWilds Ascendance OBT  -  오프라인 도구)
 echo ============================================================
 exit /b 0
 
