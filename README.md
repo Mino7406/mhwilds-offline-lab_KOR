@@ -304,4 +304,6 @@ python _b\tools\patch_exe.py --game "<게임 폴더>" --restore   # 원래대로
 
 세이브 보존과 연구 목적의 프로젝트입니다. 게임 본편과 Capcom 리소스는 포함하지 않습니다.
 
+**라이선스**: [MIT](LICENSE) (원본 © OranImp). 세이브 암복호화 코드는 [MandarinJuice](https://github.com/Mi5hmasH/MandarinJuice) (MIT, © Michał Gębicki)에서 옮겨 왔습니다 — [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
 <a href="https://gall.dcinside.com/mgallery/board/view/?id=capcommh&no=1558534"><img src="docs/images/dcinside.png" width="20" alt="디시인사이드 몬헌 갤러리 원글" title="디시인사이드 몬헌 갤러리 원글"></a>
