@@ -461,7 +461,7 @@ function Start-GameByPref([string]$game) {
 
 # ---- 업데이트 확인 ----
 # 루트의 VERSION 과 GitHub 최신 릴리즈 태그(vX.Y.Z)를 비교한다.
-# 메뉴를 열 때마다 묻지 않도록 결과를 _b\logs\update_check.json 에 6시간 보관한다.
+# 메뉴를 열 때마다 묻지 않도록 결과를 _b\logs\update_check.json 에 보관한다 (성공 1시간, 실패 30분).
 $UPDATE_REPO = "Mino7406/mhwilds-offline-lab_KOR"
 
 function Get-KitVersion {
@@ -484,17 +484,23 @@ function Get-UpdateInfo([switch]$Force) {
     $rel = $null
     if (-not $Force -and (Test-Path -LiteralPath $cache)) {
         try {
-            $c = [System.IO.File]::ReadAllText($cache) | ConvertFrom-Json
-            # 성공한 확인은 6시간, 실패(인터넷 끊김·GitHub 일시 오류)는 30분만 믿는다
-            $ttl = if ($c.tag) { 6 } else { 0.5 }
+            $c = [System.IO.File]::ReadAllText($cache, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+            # 성공한 확인은 1시간, 실패(인터넷 끊김·GitHub 일시 오류)는 30분만 믿는다
+            # (GitHub 는 릴리즈 직후 1~2분 동안 이전 버전을 "최신"으로 알려 주기도 한다)
+            $ttl = if ($c.tag) { 1 } else { 0.5 }
             if (((Get-Date) - [datetime]$c.checked).TotalHours -lt $ttl) { $rel = $c }
         } catch { $rel = $null }
     }
     if (-not $rel) {
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-            $r = Invoke-RestMethod -Uri ("https://api.github.com/repos/" + $UPDATE_REPO + "/releases/latest") `
-                 -Headers @{ "User-Agent" = "mhwilds-offline-lab" } -TimeoutSec 4 -UseBasicParsing
+            # Windows PowerShell 5.1 은 응답 한글을 UTF-8 로 읽지 않으므로 바이트를 직접 UTF-8 로 푼다
+            $resp = Invoke-WebRequest -Uri ("https://api.github.com/repos/" + $UPDATE_REPO + "/releases/latest") `
+                 -Headers @{ "User-Agent" = "mhwilds-offline-lab"; "Accept" = "application/vnd.github+json" } -TimeoutSec 4 -UseBasicParsing
+            $ms = New-Object System.IO.MemoryStream
+            $resp.RawContentStream.Position = 0
+            $resp.RawContentStream.CopyTo($ms)
+            $r = [System.Text.Encoding]::UTF8.GetString($ms.ToArray()) | ConvertFrom-Json
             $asset = @($r.assets | Where-Object { $_.name -like "*.zip" }) | Select-Object -First 1
             $rel = [pscustomobject]@{
                 checked = (Get-Date).ToString("o")
@@ -504,7 +510,7 @@ function Get-UpdateInfo([switch]$Force) {
                 asset   = $(if ($asset) { [string]$asset.browser_download_url } else { [string]$r.zipball_url })
             }
             if (-not (Test-Path -LiteralPath $logs)) { New-Item -ItemType Directory -Force -Path $logs | Out-Null }
-            [System.IO.File]::WriteAllText($cache, ($rel | ConvertTo-Json))
+            [System.IO.File]::WriteAllText($cache, ($rel | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
         } catch {
             # 인터넷이 안 되면 메뉴를 열 때마다 기다리지 않도록 실패도 기록해 둔다
             try {

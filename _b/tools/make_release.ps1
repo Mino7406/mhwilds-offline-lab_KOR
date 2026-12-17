@@ -3,6 +3,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File _b\tools\make_release.ps1 -Version 1.1.0 -Notes "바뀐 점"
 #   (-Notes 를 빼면 커밋 목록으로 자동 작성)
+#   릴리즈 설명은 "새 고친 점" 을 맨 위에 두고 이전 릴리즈 설명을 아래에 그대로 붙여 누적한다.
 param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Notes
@@ -30,6 +31,14 @@ git archive --format=zip --prefix=mhwilds-offline-lab/ -o $zip $tag
 git push origin HEAD
 git push origin $tag
 
-if ($Notes) { gh release create $tag $zip --title $tag --notes $Notes }
-else        { gh release create $tag $zip --title $tag --generate-notes }
+# 릴리즈 설명은 누적: 새 버전의 고친 점을 맨 위에, 그 아래에 이전 릴리즈 설명을 그대로 붙인다
+$prevBody = ""
+try { $prevBody = (gh release view --json body --jq .body 2>$null) -join "`n" } catch { }
+if (-not $Notes) { $Notes = (git log --format="- %s" ("v" + $cur) + "..HEAD" 2>$null | Where-Object { $_ -notmatch '^- release:' }) -join "`n" }
+$body = "## " + $tag + " 고친 점`n" + $Notes.Trim()
+if ($prevBody.Trim()) { $body += "`n`n---`n`n" + $prevBody.Trim() }
+$nf = Join-Path $env:TEMP ("release_notes_" + $tag + ".md")
+[System.IO.File]::WriteAllText($nf, $body, (New-Object System.Text.UTF8Encoding($false)))
+gh release create $tag $zip --title $tag --notes-file $nf
+Remove-Item -LiteralPath $nf -ErrorAction SilentlyContinue
 Write-Host ("릴리즈 완료: " + $tag) -ForegroundColor Green
