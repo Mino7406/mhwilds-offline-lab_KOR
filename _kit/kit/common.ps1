@@ -7,6 +7,16 @@ $env:PYTHONUTF8 = "1"
 # 파이썬이 UTF-8 로 출력하므로 받는 쪽도 UTF-8 로 읽는다 (Start.cmd 밖에서 직접 실행해도 글자가 안 깨지게)
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
+# 화면 문구 언어: _b\lang.txt 에 en 이면 English, 아니면 한국어 (메뉴 [0] 으로 바꿈)
+# 파이썬 도구와 관리자 권한 창에도 같은 언어가 가도록 환경 변수로 넘긴다
+$script:KitLang = "ko"
+try {
+    $kitLangFile = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) "_b\lang.txt"
+    if (Test-Path -LiteralPath $kitLangFile) { if (([IO.File]::ReadAllText($kitLangFile)).Trim().ToLower() -eq "en") { $script:KitLang = "en" } }
+} catch { }
+$env:KIT_LANG = $script:KitLang
+function Tr([string]$ko, [string]$en) { if ($script:KitLang -eq "en") { $en } else { $ko } }
+
 function Get-KitPaths {
     $kitDir  = Split-Path $PSScriptRoot -Parent          # _kit
     $root    = Split-Path $kitDir -Parent                # 项目根
@@ -96,7 +106,7 @@ function Get-GameDir {
     if ($Override) {
         $r = Resolve-GameCandidate $Override
         if ($r) { return $r }
-        Write-Warn2 ("지정한 경로에 MonsterHunterWilds.exe 가 없습니다: " + $Override)
+        Write-Warn2 ((Tr "지정한 경로에 MonsterHunterWilds.exe 가 없습니다: " "MonsterHunterWilds.exe is not in that path: ") + $Override)
     }
 
     # 2) 已知默认位置
@@ -133,25 +143,25 @@ function Get-GameDir {
     if (-not $Interactive) { return $null }
 
     # 5) 手动输入 / 拖入
-    Write-Warn2 "게임 폴더를 자동으로 찾지 못했습니다. 직접 알려 주세요."
-    Write-Info  "  이런 것을 넣을 수 있습니다:"
-    Write-Info  "    - 게임 폴더 (MonsterHunterWilds.exe 가 있는 곳)"
-    Write-Info  "    - 스팀 라이브러리 폴더 (steamapps 가 있는 곳)"
-    Write-Info  "    - steamapps 폴더, common 폴더"
-    Write-Info  "    - 폴더를 이 창에 끌어다 놓기"
+    Write-Warn2 (Tr "게임 폴더를 자동으로 찾지 못했습니다. 직접 알려 주세요." "Could not find the game folder automatically. Please tell me where it is.")
+    Write-Info  (Tr "  이런 것을 넣을 수 있습니다:" "  You can enter any of these:")
+    Write-Info  (Tr "    - 게임 폴더 (MonsterHunterWilds.exe 가 있는 곳)" "    - the game folder (where MonsterHunterWilds.exe is)")
+    Write-Info  (Tr "    - 스팀 라이브러리 폴더 (steamapps 가 있는 곳)" "    - a Steam library folder (where steamapps is)")
+    Write-Info  (Tr "    - steamapps 폴더, common 폴더" "    - the steamapps folder or the common folder")
+    Write-Info  (Tr "    - 폴더를 이 창에 끌어다 놓기" "    - or drag and drop the folder onto this window")
     Write-Info  ""
 
     for ($i = 0; $i -lt 5; $i++) {
-        $raw = Read-Host "  게임 폴더 (그냥 엔터 = 건너뛰기)"
+        $raw = Read-Host (Tr "  게임 폴더 (그냥 엔터 = 건너뛰기)" "  Game folder (just Enter = skip)")
         if (-not $raw) { return $null }
         $r = Resolve-GameCandidate $raw
         if ($r) {
-            Write-Ok ("찾았습니다: " + $r)
+            Write-Ok ((Tr "찾았습니다: " "Found: ") + $r)
             return $r
         }
-        Write-Err2 "이 경로에서 MonsterHunterWilds.exe 를 찾을 수 없습니다. 다시 넣어 주세요."
+        Write-Err2 (Tr "이 경로에서 MonsterHunterWilds.exe 를 찾을 수 없습니다. 다시 넣어 주세요." "Could not find MonsterHunterWilds.exe in that path. Please try again.")
     }
-    Write-Err2 "여러 번 실패해서 건너뜁니다."
+    Write-Err2 (Tr "여러 번 실패해서 건너뜁니다." "Skipping after several failed attempts.")
     return $null
 }
 
@@ -316,7 +326,7 @@ $KIT_PIP_SHA256 = "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22
 function Install-KitPython {
     $root = (Get-KitPaths).Root
     $dest = Join-Path $root "_runtime\python"
-    if (-not [Environment]::Is64BitOperatingSystem) { Write-Err2 "64비트 윈도우가 아니라 키트 전용 파이썬을 받을 수 없습니다"; return $false }
+    if (-not [Environment]::Is64BitOperatingSystem) { Write-Err2 (Tr "64비트 윈도우가 아니라 키트 전용 파이썬을 받을 수 없습니다" "Windows is not 64-bit, so the kit's own Python cannot be downloaded"); return $false }
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ("mhw_py_" + [guid]::NewGuid().ToString("N"))
     $stage = $dest + ".new"
     try {
@@ -324,13 +334,13 @@ function Install-KitPython {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $ProgressPreference = "SilentlyContinue"
         $pyZip = Join-Path $tmp "python.zip"; $pipZip = Join-Path $tmp "pip.zip"
-        Write-Info ("  파이썬 " + $KIT_PY_VERSION + " 받는 중 (python.org, 약 11MB) ...")
+        Write-Info ((Tr "  파이썬 " "  Downloading Python ") + $KIT_PY_VERSION + (Tr " 받는 중 (python.org, 약 11MB) ..." " (python.org, about 11MB) ..."))
         Invoke-WebRequest -UseBasicParsing -Uri $KIT_PY_URL -OutFile $pyZip -TimeoutSec 300
-        Write-Info "  pip 받는 중 (pypi.org, 약 2MB) ..."
+        Write-Info (Tr "  pip 받는 중 (pypi.org, 약 2MB) ..." "  Downloading pip (pypi.org, about 2MB) ...")
         Invoke-WebRequest -UseBasicParsing -Uri $KIT_PIP_URL -OutFile $pipZip -TimeoutSec 300
         if ((Get-FileHash -Algorithm SHA256 -LiteralPath $pyZip).Hash -ne $KIT_PY_SHA256.ToUpper() -or
             (Get-FileHash -Algorithm SHA256 -LiteralPath $pipZip).Hash -ne $KIT_PIP_SHA256.ToUpper()) {
-            Write-Err2 "받은 파일이 공식 파일과 다릅니다 (중간에 바뀌었거나 덜 받아짐). 설치하지 않았습니다"
+            Write-Err2 (Tr "받은 파일이 공식 파일과 다릅니다 (중간에 바뀌었거나 덜 받아짐). 설치하지 않았습니다" "The downloaded file does not match the official file (changed in transit or incomplete). Not installed")
             return $false
         }
         Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -347,7 +357,7 @@ function Install-KitPython {
         $script:KitPythonExe = $null
         return [bool](Test-PythonCandidate (Join-Path $dest "python.exe"))
     } catch {
-        Write-Err2 ("파이썬을 받지 못했습니다: " + $_.Exception.Message)
+        Write-Err2 ((Tr "파이썬을 받지 못했습니다: " "Could not download Python: ") + $_.Exception.Message)
         return $false
     } finally {
         Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -434,7 +444,7 @@ function Start-HostsSession {
     $f = Get-HostsSessionFiles
     $old = Get-HostsSessionPid
     if ($old -and (Test-HostsConfigured) -and (Test-HostsValid)) {
-        Write-Ok ("hosts 적용 중 (도우미 PID " + $old + ")")
+        Write-Ok ((Tr "hosts 적용 중 (도우미 PID " "hosts active (helper PID ") + $old + ")")
         return $true
     }
     if ($old) { [void](Stop-HostsSession -Quiet) }
@@ -442,24 +452,24 @@ function Start-HostsSession {
     Remove-Item -LiteralPath $f.Stop -Force -ErrorAction SilentlyContinue
 
     $hs = Join-Path (Get-KitPaths).Tools "hosts_session.ps1"
-    if (-not (Test-Path $hs)) { Write-Err2 ("파일이 없습니다: " + $hs); return $false }
-    Write-Info "hosts 적용: 관리자 권한 창이 뜨면 '예'를 누르세요 (게임을 끄면 자동으로 되돌립니다)"
+    if (-not (Test-Path $hs)) { Write-Err2 ((Tr "파일이 없습니다: " "File not found: ") + $hs); return $false }
+    Write-Info (Tr "hosts 적용: 관리자 권한 창이 뜨면 '예'를 누르세요 (게임을 끄면 자동으로 되돌립니다)" "Applying hosts: click 'Yes' when the administrator prompt appears (it is undone automatically when you close the game)")
     try {
         Start-Process powershell -Verb RunAs -WindowStyle Hidden -ErrorAction Stop `
             -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',"`"$hs`"" | Out-Null
     } catch {
-        Write-Err2 ("관리자 권한 창이 거부됐습니다. hosts 없이는 게임이 접속하지 못합니다 (R1152): " + $_.Exception.Message)
+        Write-Err2 ((Tr "관리자 권한 창이 거부됐습니다. hosts 없이는 게임이 접속하지 못합니다 (R1152): " "The administrator prompt was declined. Without hosts the game cannot connect (R1152): ") + $_.Exception.Message)
         return $false
     }
     for ($i = 0; $i -lt 30; $i++) {
         Start-Sleep -Milliseconds 500
         if ((Test-HostsConfigured) -and (Test-HostsValid)) {
-            Write-Ok "hosts 적용됨 (게임을 끄면 자동으로 되돌립니다)"
+            Write-Ok (Tr "hosts 적용됨 (게임을 끄면 자동으로 되돌립니다)" "hosts applied (undone automatically when you close the game)")
             return $true
         }
     }
-    Write-Err2 "hosts 가 적용되지 않았습니다. 백신(V3·알약 등)의 hosts 보호 기능을 끄고 다시 하세요"
-    Write-Info ("  기록: " + $f.Log)
+    Write-Err2 (Tr "hosts 가 적용되지 않았습니다. 백신(V3·알약 등)의 hosts 보호 기능을 끄고 다시 하세요" "hosts was not applied. Turn off your antivirus' hosts protection and try again")
+    Write-Info ((Tr "  기록: " "  Log: ") + $f.Log)
     return $false
 }
 
@@ -476,24 +486,24 @@ function Stop-HostsSession([switch]$Quiet) {
         }
     }
     if (-not (Test-HostsConfigured)) {
-        if (-not $Quiet) { Write-Ok "hosts 되돌림 (본편이 진짜 서버에 접속 가능)" }
+        if (-not $Quiet) { Write-Ok (Tr "hosts 되돌림 (본편이 진짜 서버에 접속 가능)" "hosts restored (the main game can reach the real servers)") }
         return $true
     }
     $hs = Join-Path (Get-KitPaths).Tools "uninstall_hosts.ps1"
-    if (-not $Quiet) { Write-Info "hosts 를 지웁니다: 관리자 권한 창이 뜨면 '예'를 누르세요" }
+    if (-not $Quiet) { Write-Info (Tr "hosts 를 지웁니다: 관리자 권한 창이 뜨면 '예'를 누르세요" "Removing hosts: click 'Yes' when the administrator prompt appears") }
     try {
         Start-Process powershell -Verb RunAs -WindowStyle Hidden -Wait -ErrorAction Stop `
             -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$hs`"" | Out-Null
     } catch {
-        if (-not $Quiet) { Write-Err2 ("관리자 권한 창이 거부됐습니다: " + $_.Exception.Message) }
+        if (-not $Quiet) { Write-Err2 ((Tr "관리자 권한 창이 거부됐습니다: " "The administrator prompt was declined: ") + $_.Exception.Message) }
         return $false
     }
     Start-Sleep -Milliseconds 500
     if (Test-HostsConfigured) {
-        if (-not $Quiet) { Write-Err2 "hosts 가 아직 남아 있습니다. 본편이 R1152 가 나면 [7] 제거를 하세요" }
+        if (-not $Quiet) { Write-Err2 (Tr "hosts 가 아직 남아 있습니다. 본편이 R1152 가 나면 [7] 제거를 하세요" "hosts entries are still there. If the main game shows R1152, run [7] Reset") }
         return $false
     }
-    if (-not $Quiet) { Write-Ok "hosts 되돌림 (본편이 진짜 서버에 접속 가능)" }
+    if (-not $Quiet) { Write-Ok (Tr "hosts 되돌림 (본편이 진짜 서버에 접속 가능)" "hosts restored (the main game can reach the real servers)") }
     return $true
 }
 
@@ -564,12 +574,12 @@ function Find-GameShortcut([string]$game) {
 }
 
 function Write-ShortcutHowTo([string]$game) {
-    Write-Info "  스팀에 게임을 「비 Steam 게임」으로 한 번만 추가해 주세요:"
-    Write-Info "    1) 스팀 왼쪽 아래 「+ 게임 추가」 → 「비 Steam 게임 추가...」"
-    Write-Info "    2) 「찾아보기」 → 아래 파일 선택 → 「선택한 프로그램 추가」"
+    Write-Info (Tr "  스팀에 게임을 「비 Steam 게임」으로 한 번만 추가해 주세요:" "  Add the game to Steam once as a 'Non-Steam Game':")
+    Write-Info (Tr "    1) 스팀 왼쪽 아래 「+ 게임 추가」 → 「비 Steam 게임 추가...」" "    1) Steam, bottom left: '+ Add a Game' -> 'Add a Non-Steam Game...'")
+    Write-Info (Tr "    2) 「찾아보기」 → 아래 파일 선택 → 「선택한 프로그램 추가」" "    2) 'Browse' -> pick the file below -> 'Add Selected Programs'")
     Write-Info ("       " + [IO.Path]::Combine($game, "MonsterHunterWilds.exe"))
-    Write-Info "    3) 추가한 뒤 스팀을 완전히 껐다 켜면 확실합니다 (스팀이 바로가기를 파일에 저장)"
-    Write-Info "  패드 설정은 라이브러리에서 그 바로가기 → 톱니 → 컨트롤러 설정에서 바꿀 수 있습니다."
+    Write-Info (Tr "    3) 추가한 뒤 스팀을 완전히 껐다 켜면 확실합니다 (스팀이 바로가기를 파일에 저장)" "    3) After adding it, fully quit and restart Steam to be sure (Steam then saves the shortcut)")
+    Write-Info (Tr "  패드 설정은 라이브러리에서 그 바로가기 → 톱니 → 컨트롤러 설정에서 바꿀 수 있습니다." "  Gamepad settings: Library -> that shortcut -> gear icon -> Controller settings.")
 }
 
 # 실행 방식에 맞게 게임을 켠다.
@@ -581,7 +591,7 @@ function Start-GameByPref([string]$game) {
         Start-Process ("steam://rungameid/" + $sc.GameId) | Out-Null
     } else {
         if ($pref -eq "shortcut") {
-            Write-Warn2 "스팀에서 게임 바로가기를 찾지 못해 exe 로 바로 켭니다 (패드 변환은 안 됨)."
+            Write-Warn2 (Tr "스팀에서 게임 바로가기를 찾지 못해 exe 로 바로 켭니다 (패드 변환은 안 됨)." "Could not find the game shortcut in Steam, so the exe is started directly (no gamepad translation).")
             Write-ShortcutHowTo $game
         }
         $exe = Join-Path $game "MonsterHunterWilds.exe"
@@ -670,7 +680,7 @@ function Invoke-KitCleanup {
         $old = Join-Path $root $rel
         if (Test-Path -LiteralPath $old -PathType Leaf) {
             Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
-            if (-not (Test-Path -LiteralPath $old)) { Write-Info ("옛 버전 파일 정리: " + $rel) }
+            if (-not (Test-Path -LiteralPath $old)) { Write-Info ((Tr "옛 버전 파일 정리: " "Cleaned up old files: ") + $rel) }
             $dir = Split-Path -Parent $old
             if ($dir -and ($dir.TrimEnd('\') -ne $root.TrimEnd('\')) -and (Test-Path -LiteralPath $dir) -and -not (Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
                 Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue   # 비면 폴더도 정리
@@ -685,6 +695,6 @@ function Write-Head([string]$text) {
 }
 
 function Write-Ok([string]$text)   { Write-Host ("  [OK]   " + $text) -ForegroundColor Green }
-function Write-Warn2([string]$text){ Write-Host ("  [주의] " + $text) -ForegroundColor Yellow }
-function Write-Err2([string]$text) { Write-Host ("  [실패] " + $text) -ForegroundColor Red }
+function Write-Warn2([string]$text){ Write-Host ((Tr "  [주의] " "  [WARN] ") + $text) -ForegroundColor Yellow }
+function Write-Err2([string]$text) { Write-Host ((Tr "  [실패] " "  [FAIL] ") + $text) -ForegroundColor Red }
 function Write-Info([string]$text) { Write-Host ("  " + $text) }

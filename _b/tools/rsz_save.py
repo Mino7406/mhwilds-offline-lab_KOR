@@ -9,6 +9,7 @@ MH Wilds 세이브(복호화본)의 필드 구조를 읽고 다시 쓰는 모듈
 parse_file -> write_file 은 원본과 바이트 단위로 같게 돌아온다.
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import struct
 
 ARRAY, STRING, CLASS = -1, 0x0F, 0x11
@@ -108,13 +109,13 @@ class Class:
     def cls(self, name):
         v = self.field(name)[2]
         if v[0] != "cls":
-            raise KeyError(name + " 는 클래스가 아님")
+            raise KeyError(name + T(" 는 클래스가 아님", " is not a class"))
         return v[1]
 
     def arr(self, name):
         v = self.field(name)[2]
         if v[0] != "arr":
-            raise KeyError(name + " 는 배열이 아님")
+            raise KeyError(name + T(" 는 배열이 아님", " is not an array"))
         return v[1]
 
     def int(self, name):

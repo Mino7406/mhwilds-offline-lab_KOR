@@ -12,7 +12,7 @@ $isGit = Test-Path -LiteralPath (Join-Path $root ".git")
 
 function Stop-Here([string]$msg) {
     Write-Err2 $msg
-    if ($Apply) { Read-Host "  엔터를 누르면 닫힙니다" | Out-Null }
+    if ($Apply) { Read-Host (Tr "  엔터를 누르면 닫힙니다" "  Press Enter to close") | Out-Null }
     exit 1
 }
 
@@ -20,61 +20,61 @@ if ($Gate) {
     # 메뉴에서 아무 번호나 눌렀는데 새 버전이 있을 때: 먼저 받으라고 안내. 넘기면 누른 메뉴를 그대로 실행
     $upd = Get-UpdateInfo
     if (-not $upd) { exit 0 }
-    Write-Head "새 버전이 나왔습니다. 먼저 최신 버전을 받아 주세요"
-    Write-Info ("지금 버전 : " + (Get-KitVersion) + "   ->   새 버전 : " + $upd.Version)
+    Write-Head (Tr "새 버전이 나왔습니다. 먼저 최신 버전을 받아 주세요" "A new version is out. Please get the latest version first")
+    Write-Info ((Tr "지금 버전 : " "Current version: ") + (Get-KitVersion) + (Tr "   ->   새 버전 : " "   ->   new version: ") + $upd.Version)
     if ($upd.Notes) {
         Write-Info ""
         ($upd.Notes -split "`r?`n") | Select-Object -First 10 | ForEach-Object { Write-Info ("  " + $_) }
     }
     Write-Info ""
-    if (Test-GameRunning) { Write-Warn2 "게임이 켜져 있어 지금은 받을 수 없습니다. 게임을 끈 뒤 [8] 로 받으세요."; Start-Sleep -Seconds 2; exit 0 }
-    $yn = Read-Host "  지금 받을까요? 끝나면 메뉴가 다시 열립니다 (Y/n, 엔터 = 받기)"
-    if ($yn -match '^[nN]') { Write-Info "이번만 넘어가고 누른 메뉴를 실행합니다."; exit 0 }
+    if (Test-GameRunning) { Write-Warn2 (Tr "게임이 켜져 있어 지금은 받을 수 없습니다. 게임을 끈 뒤 [8] 로 받으세요." "The game is running, so it cannot be downloaded now. Close the game and use [8]."); Start-Sleep -Seconds 2; exit 0 }
+    $yn = Read-Host (Tr "  지금 받을까요? 끝나면 메뉴가 다시 열립니다 (Y/n, 엔터 = 받기)" "  Download now? The menu reopens when done (Y/n, Enter = download)")
+    if ($yn -match '^[nN]') { Write-Info (Tr "이번만 넘어가고 누른 메뉴를 실행합니다." "Skipping this time and running the menu item you chose."); exit 0 }
     if (Test-StubRunning) { & (Join-Path $PSScriptRoot "stop.ps1") | Out-Null }
     exit 10
 }
 
 if (-not $Apply) {
-    Write-Head "업데이트 확인"
-    Write-Info ("지금 버전 : " + (Get-KitVersion))
+    Write-Head (Tr "업데이트 확인" "Check for updates")
+    Write-Info ((Tr "지금 버전 : " "Current version: ") + (Get-KitVersion))
     $upd = Get-UpdateInfo -Force
-    if (-not $upd) { Write-Ok "최신 버전입니다 (또는 인터넷에 연결되지 않음)"; exit 0 }
-    Write-Info ("새 버전   : " + $upd.Version)
-    Write-Info ("릴리즈    : " + $upd.Url)
+    if (-not $upd) { Write-Ok (Tr "최신 버전입니다 (또는 인터넷에 연결되지 않음)" "You have the latest version (or no internet connection)"); exit 0 }
+    Write-Info ((Tr "새 버전   : " "New version : ") + $upd.Version)
+    Write-Info ((Tr "릴리즈    : " "Release     : ") + $upd.Url)
     if ($upd.Notes) {
         Write-Info ""
         ($upd.Notes -split "`r?`n") | Select-Object -First 15 | ForEach-Object { Write-Info ("  " + $_) }
     }
     Write-Info ""
-    if (Test-GameRunning) { Write-Err2 "게임을 끈 뒤에 다시 하세요"; exit 0 }
-    $yn = Read-Host "  지금 업데이트할까요? (Y/n, 엔터 = 받기)"
-    if ($yn -match '^[nN]') { Write-Info "돌아갑니다"; exit 0 }
+    if (Test-GameRunning) { Write-Err2 (Tr "게임을 끈 뒤에 다시 하세요" "Close the game and try again"); exit 0 }
+    $yn = Read-Host (Tr "  지금 업데이트할까요? (Y/n, 엔터 = 받기)" "  Update now? (Y/n, Enter = download)")
+    if ($yn -match '^[nN]') { Write-Info (Tr "돌아갑니다" "Going back"); exit 0 }
     if (Test-StubRunning) { & (Join-Path $PSScriptRoot "stop.ps1") | Out-Null }
     exit 10
 }
 
 # ---- 실제 업데이트 (새 창) ----
-Write-Head "업데이트"
+Write-Head (Tr "업데이트" "Update")
 Start-Sleep -Seconds 2   # 메뉴 창이 완전히 닫히길 기다림
-if (Test-GameRunning) { Stop-Here "게임을 끈 뒤에 다시 하세요" }
+if (Test-GameRunning) { Stop-Here (Tr "게임을 끈 뒤에 다시 하세요" "Close the game and try again") }
 
 if ($isGit) {
     # 저장소를 git 으로 받은 경우: ZIP 을 덮어쓰지 않고 git 으로 받는다
-    Write-Info "git 저장소라서 git pull 로 받습니다"
+    Write-Info (Tr "git 저장소라서 git pull 로 받습니다" "This is a git repository, updating with git pull")
     $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
     & git -C $root pull --ff-only 2>&1 | ForEach-Object { Write-Host ("    " + $_) }
     $rc = $LASTEXITCODE
     $ErrorActionPreference = $prev
-    if ($rc -ne 0) { Stop-Here "git pull 에 실패했습니다. 위 메시지를 확인하세요" }
+    if ($rc -ne 0) { Stop-Here (Tr "git pull 에 실패했습니다. 위 메시지를 확인하세요" "git pull failed. Check the messages above") }
 } else {
     $upd = Get-UpdateInfo   # 방금 확인 단계가 받아 둔 정보
     if (-not $upd) { $upd = Get-UpdateInfo -Force }
-    if (-not $upd) { Stop-Here "새 버전 정보를 받지 못했습니다 (인터넷 연결 확인)" }
+    if (-not $upd) { Stop-Here (Tr "새 버전 정보를 받지 못했습니다 (인터넷 연결 확인)" "Could not get the new version info (check your internet connection)") }
     $tmp = Join-Path $env:TEMP ("mhw_update_" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
     try {
         $zip = Join-Path $tmp "update.zip"
-        Write-Info ("받는 중: " + $upd.Asset)
+        Write-Info ((Tr "받는 중: " "Downloading: ") + $upd.Asset)
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $ProgressPreference = "SilentlyContinue"
         Invoke-WebRequest -Uri $upd.Asset -OutFile $zip -UseBasicParsing -Headers @{ "User-Agent" = "mhwilds-offline-lab" }
@@ -84,7 +84,7 @@ if ($isGit) {
         $src = Get-ChildItem -LiteralPath $ex -Recurse -Filter "Start.cmd" -File |
                Where-Object { Test-Path -LiteralPath (Join-Path $_.DirectoryName "_kit\kit\common.ps1") } |
                Select-Object -First 1
-        if (-not $src) { Stop-Here "받은 파일의 구조가 예상과 다릅니다. 업데이트하지 않았습니다" }
+        if (-not $src) { Stop-Here (Tr "받은 파일의 구조가 예상과 다릅니다. 업데이트하지 않았습니다" "The downloaded file has an unexpected layout. Not updated") }
         $src = $src.DirectoryName
 
         $keep = @("_b\certs\ca", "_b\certs\leaf", "_b\logs", "_b\launch_mode.txt", "_b\stub\bind.conf",
@@ -100,7 +100,7 @@ if ($isGit) {
             Unblock-File -LiteralPath $dst -ErrorAction SilentlyContinue
             $n++
         }
-        Write-Ok ("파일 " + $n + "개를 새 버전으로 바꿨습니다")
+        Write-Ok ((Tr "파일 " "Replaced ") + $n + (Tr "개를 새 버전으로 바꿨습니다" " files with the new version"))
         # 새 버전에서 없어진 파일 지우기 (_b\removed_files.txt 에 적힌 것만)
         $rmList = Join-Path $src "_b\removed_files.txt"
         if (Test-Path -LiteralPath $rmList) {
@@ -110,7 +110,7 @@ if ($isGit) {
                 $old = Join-Path $root $rel
                 if (Test-Path -LiteralPath $old -PathType Leaf) {
                     Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
-                    Write-Info ("  지움: " + $rel)
+                    Write-Info ((Tr "  지움: " "  Removed: ") + $rel)
                     $dir = Split-Path -Parent $old
                     if ($dir -and ($dir.TrimEnd('\') -ne $root.TrimEnd('\')) -and (Test-Path -LiteralPath $dir) -and -not (Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
                         Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue   # 비면 폴더도 정리
@@ -119,7 +119,7 @@ if ($isGit) {
             }
         }
     } catch {
-        Stop-Here ("업데이트 중 오류: " + $_.Exception.Message)
+        Stop-Here ((Tr "업데이트 중 오류: " "Error during update: ") + $_.Exception.Message)
     } finally {
         Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
     }
@@ -127,8 +127,8 @@ if ($isGit) {
 
 # 다음 메뉴에서 다시 묻지 않도록 확인 기록을 지움
 Remove-Item -LiteralPath (Join-Path $P.Logs "update_check.json") -Force -ErrorAction SilentlyContinue
-Write-Ok ("업데이트 완료: 지금 버전 " + (Get-KitVersion))
-Write-Info "  게임 파일 수정 방식이 바뀌었을 수 있으니 [1] 설치를 한 번 다시 해 두면 안전합니다."
+Write-Ok ((Tr "업데이트 완료: 지금 버전 " "Update done: now version ") + (Get-KitVersion))
+Write-Info (Tr "  게임 파일 수정 방식이 바뀌었을 수 있으니 [1] 설치를 한 번 다시 해 두면 안전합니다." "  The game patch may have changed, so running [1] Install once more is the safe choice.")
 Start-Sleep -Seconds 2
 $menu = $Relaunch
 if (-not $menu -or -not (Test-Path -LiteralPath $menu)) { $menu = Join-Path $root "_kit\Start.cmd" }

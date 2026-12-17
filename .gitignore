@@ -34,7 +34,11 @@ korean_dc_post.txt
 
 # 진단 결과 (사용자 PC마다 다름)
 진단결과.txt
+diagnose_result.txt
 
 # 실행 방식 선택 (사용자 PC마다 다름)
 _b/launch_mode.txt
+
+# 화면 언어 선택 (메뉴 0)
+_b/lang.txt
 _runtime/

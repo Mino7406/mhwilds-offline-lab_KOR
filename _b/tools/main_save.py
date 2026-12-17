@@ -20,6 +20,7 @@
   python main_save.py --backup-root <폴더> [--game <게임 폴더>] [--check]
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import copy
 import glob
@@ -48,7 +49,7 @@ NO_ID16 = 0xFFFF
 NO_ID32 = 0xFFFFFFFF
 # Category_Gender: 0x00/0x01 방어구(성별), 0x0D 무기, 0x15 호석, 0x25 조충
 # (캡콤이 베타로 옮긴 캐릭터 상자에 이 다섯 종류가 본편과 같은 형식으로 들어 있음)
-CAT_NAME = {0x00: "방어구", 0x01: "방어구", 0x0D: "무기", 0x15: "호석", 0x25: "조충"}
+CAT_NAME = {0x00: T("방어구", "Armor"), 0x01: T("방어구", "Armor"), 0x0D: T("무기", "Weapon"), 0x15: T("호석", "Talisman"), 0x25: T("조충", "Kinsect")}
 # 장비 상자에서 "같은 장비"를 가르는 필드 (장식주·조충 연결·표시 플래그는 제외)
 EQUIP_KEY = ["Category_Gender", "FreeVal0", "FreeVal1", "FreeVal2",
              "BonusByCreating", "BonusByGrinding", "GrindingNum"]
@@ -58,7 +59,7 @@ EQUIP_KEY = ["Category_Gender", "FreeVal0", "FreeVal1", "FreeVal2",
 def write_kit_slot(kit_dir, fname, data):
     """키트 캐릭터 파일만 쓴다. 본편 파일 이름이면 절대 쓰지 않는다."""
     if fname not in SLOT_FILES or not fname.startswith("SS4_"):
-        raise Fail("안전장치: 키트 캐릭터 파일이 아닌 %s 에는 쓰지 않습니다" % fname)
+        raise Fail(T("안전장치: 키트 캐릭터 파일이 아닌 %s 에는 쓰지 않습니다", "Safety check: will not write to %s, which is not a kit character file") % fname)
     dst = os.path.join(kit_dir, fname)
     tmp = dst + ".tmp"
     with open(tmp, "wb") as fh:
@@ -72,7 +73,7 @@ def read_save(path, sid):
             raw = fh.read()
         plain, flavor = sc.decrypt_file(raw, sid)
     except sc.InvalidSave as e:
-        raise Fail("%s 를 풀지 못했습니다: %s" % (os.path.basename(path), e))
+        raise Fail(T("%s 를 풀지 못했습니다: %s", "Could not decrypt %s: %s") % (os.path.basename(path), e))
     return plain, flavor
 
 
@@ -81,12 +82,12 @@ def hunters(plain):
     try:
         tops, tail = rz.parse_file(plain)
     except Exception:
-        raise Fail("세이브 내용을 읽지 못했습니다 (파일이 손상됐거나 게임 버전이 다름)")
+        raise Fail(T("세이브 내용을 읽지 못했습니다 (파일이 손상됐거나 게임 버전이 다름)", "Could not read the save contents (file damaged or different game version)"))
     top = tops[0][1]
     if top.hash == rz.name_hash("app.savedata.cUserSaveParam"):
         return tops, tail, [(0, top)]
     if not top.has("_Data"):
-        raise Fail("세이브 구조가 예상과 다릅니다")
+        raise Fail(T("세이브 구조가 예상과 다릅니다", "Unexpected save layout"))
     arr = top.arr("_Data")
     return tops, tail, [(i, v[1]) for i, v in enumerate(arr["vals"])]
 
@@ -107,7 +108,7 @@ def choose(title, items):
     for i, (_, desc) in enumerate(items, 1):
         print("  [%d] %s" % (i, desc))
     while True:
-        s = input("  번호 선택: ").strip()
+        s = input(T("  번호 선택: ", "  Choose a number: ")).strip()
         if s.isdigit() and 1 <= int(s) <= len(items):
             return items[int(s) - 1][0]
 
@@ -121,7 +122,7 @@ def mandrake_get(c, name):
     raw = c.field(name)[2][2]
     a, k = struct.unpack_from("<QQ", raw, 0)
     if k == 0 or a % k:
-        raise Fail("%s 값을 해석하지 못했습니다" % name)
+        raise Fail(T("%s 값을 해석하지 못했습니다", "Could not parse the %s value") % name)
     return a // k, k
 
 
@@ -132,7 +133,7 @@ def mandrake_set(c, name, value, key):
 
 def merge_money(src, dst, rep):
     sb, db = src.cls("_BasicData"), dst.cls("_BasicData")
-    for name, ko in (("Money", "소지금"), ("Point", "포인트"), ("TotalMoney", None), ("TotalPoint", None)):
+    for name, ko in (("Money", T("소지금", "Money")), ("Point", T("포인트", "Points")), ("TotalMoney", None), ("TotalPoint", None)):
         sv, _ = mandrake_get(sb, name)
         dv, key = mandrake_get(db, name)
         if sv > dv:
@@ -191,7 +192,7 @@ def merge_equip(src_eq, dst_eq, rep):
             pool.setdefault(equip_key(c), []).append(idx)
     free = [idx for idx, e in enumerate(dbox["vals"]) if e[1].int("Category_Gender") == EMPTY_EQUIP]
     if not free:
-        raise Fail("키트 장비 상자에 빈칸이 없습니다")
+        raise Fail(T("키트 장비 상자에 빈칸이 없습니다", "No free space in the kit equipment box"))
     template = copy.deepcopy(dbox["vals"][free[0]][1])
     used_entry = {e[1].int("EntryNum") for e in dbox["vals"] if e[1].int("Category_Gender") != EMPTY_EQUIP}
     next_entry = [max(used_entry or {0}) + 1]
@@ -233,7 +234,7 @@ def merge_equip(src_eq, dst_eq, rep):
         dbox["vals"][didx] = ("cls", c)
         moved[sidx] = didx
         new_items.append((sidx, didx))
-        name = CAT_NAME.get(s.int("Category_Gender"), "기타")
+        name = CAT_NAME.get(s.int("Category_Gender"), T("기타", "Other"))
         counts[name] = counts.get(name, 0) + 1
 
     def match_or_add(sidx, s):
@@ -280,11 +281,11 @@ def merge_equip(src_eq, dst_eq, rep):
             dbox["vals"][didx][1].set_int("FreeVal3", moved.get(ref, NO_ID32))
 
     if counts:
-        rep.append("장비 추가: " + ", ".join("%s %d" % kv for kv in sorted(counts.items())))
+        rep.append(T("장비 추가: ", "Gear added: ") + ", ".join("%s %d" % kv for kv in sorted(counts.items())))
     else:
-        rep.append("장비 추가: 없음 (키트에 이미 다 있음)")
+        rep.append(T("장비 추가: 없음 (키트에 이미 다 있음)", "Gear added: none (the kit already has everything)"))
     if skipped[0]:
-        rep.append("장비 %d개는 빈칸이 없거나 베타에 없는 종류라 건너뜀" % skipped[0])
+        rep.append(T("장비 %d개는 빈칸이 없거나 베타에 없는 종류라 건너뜀", "Skipped %d pieces of gear (no free space or a type the beta does not have)") % skipped[0])
     return gems
 
 
@@ -339,15 +340,15 @@ def merge_hunter(src, dst):
     si, di = src.cls("_Item"), dst.cls("_Item")
     limit = dst.cls("_Item").cls("_ItemFoundFlag").int("_MaxElement")
     a, r, s = merge_counted(si.arr("_BoxItem"), di.arr("_BoxItem"), "ItemIdFixed", 0, limit)
-    rep.append("아이템 상자: 새 아이템 %d종, 개수 늘림 %d종%s" % (a, r, (", 빈칸 부족으로 %d종 못 넣음" % s) if s else ""))
+    rep.append(T("아이템 상자: 새 아이템 %d종, 개수 늘림 %d종%s", "Item box: %d new items, %d increased%s") % (a, r, (T(", 빈칸 부족으로 %d종 못 넣음", ", %d could not be added (no free space)") % s) if s else ""))
 
     se, de = src.cls("_Equip"), dst.cls("_Equip")
     gems = merge_equip(se, de, rep)
     acc_limit = len(de.arr("AccessoryFavoriteFlag")["vals"])
     a, r, s = merge_counted(se.arr("_AccessoryBox"), de.arr("_AccessoryBox"), "ID", NO_ID32, acc_limit, gems)
-    rep.append("장식주 상자: 새 장식주 %d종, 개수 늘림 %d종%s" % (a, r, (", 빈칸 부족 %d종" % s) if s else ""))
+    rep.append(T("장식주 상자: 새 장식주 %d종, 개수 늘림 %d종%s", "Decoration box: %d new decorations, %d increased%s") % (a, r, (T(", 빈칸 부족 %d종", ", %d not added (no space)") % s) if s else ""))
 
-    rep.append("아티아 파츠: %d종 추가·늘림" % merge_artian(se, de))
+    rep.append(T("아티아 파츠: %d종 추가·늘림", "Artian parts: %d added or increased") % merge_artian(se, de))
 
     n = or_bits(se.cls("_OuterArmorFlags"), de.cls("_OuterArmorFlags"))
     sw, dw = se.cls("_OuterWeaponFlagParam"), de.cls("_OuterWeaponFlagParam")
@@ -356,7 +357,7 @@ def merge_hunter(src, dst):
             for f2 in dw.fields:
                 if f2[0] == fh and f2[2][0] == "cls":
                     n += or_bits(v[1], f2[2][1])
-    rep.append("덧입기(방어구·무기 외형) 해금: %d개 새로 켬" % n)
+    rep.append(T("덧입기(방어구·무기 외형) 해금: %d개 새로 켬", "Layered (armor/weapon looks) unlocks: %d newly enabled") % n)
 
     merge_money(src, dst, rep)
     return rep
@@ -368,11 +369,11 @@ def pick_main_account(root):
              if os.path.exists(os.path.join(d, MAIN_FILE))]
     cands = [c for c in cands if c.isdigit()]
     if not cands:
-        raise Fail("본편 세이브(%s)를 찾지 못했습니다. 본편을 이 PC에서 한 번이라도 저장했는지 확인하세요" % MAIN_FILE)
+        raise Fail(T("본편 세이브(%s)를 찾지 못했습니다. 본편을 이 PC에서 한 번이라도 저장했는지 확인하세요", "Could not find the main-game save (%s). Make sure the main game has saved at least once on this PC") % MAIN_FILE)
     if len(cands) == 1:
         return cands[0]
     recent = most_recent_account(root)
-    return recent if recent in cands else choose("본편 세이브가 있는 스팀 계정이 여러 개입니다.", [(c, c) for c in cands])
+    return recent if recent in cands else choose(T("본편 세이브가 있는 스팀 계정이 여러 개입니다.", "There are several Steam accounts with a main-game save."), [(c, c) for c in cands])
 
 
 def main():
@@ -380,24 +381,24 @@ def main():
     ap.add_argument("--backup-root", required=True)
     ap.add_argument("--game")
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--steam-root", help="스팀 폴더 직접 지정 (시험용)")
+    ap.add_argument("--steam-root", help=T("스팀 폴더 직접 지정 (시험용)", "Steam folder override (for testing)"))
     ap.add_argument("--steam-mode", action="store_true",
-                    help="실행 방식이 '스팀으로 실행'일 때: 게임이 쓰는 정식 베타 세이브 폴더에 합친다")
+                    help=T("실행 방식이 '스팀으로 실행'일 때: 게임이 쓰는 정식 베타 세이브 폴더에 합친다", "When launch mode is 'Run via Steam': merge into the official beta save folder the game uses"))
     a = ap.parse_args()
 
     root = a.steam_root or steam_root()
     if not root:
-        raise Fail("스팀 설치 폴더를 찾지 못했습니다")
+        raise Fail(T("스팀 설치 폴더를 찾지 못했습니다", "Could not find the Steam install folder"))
     acc = pick_main_account(root)
     sid = STEAMID64_BASE + int(acc)
     main_dir = os.path.join(root, "userdata", acc, MAIN_APPID, SAVE_SUB)
     emu = None if a.steam_mode else emu_target(a.game)
     appid = BETA_APPID if a.steam_mode else KIT_APPID
     kit_dir, kit_sid = emu if emu else (os.path.join(root, "userdata", acc, appid, SAVE_SUB), sid)
-    print("본편 세이브    : %s  (읽기만 함)" % os.path.join(main_dir, MAIN_FILE))
-    print("키트 세이브    : %s%s" % (kit_dir, "  (스팀 에뮬)" if emu else "  (스팀으로 실행: 정식 베타 세이브)" if a.steam_mode else ""))
+    print(T("본편 세이브    : %s  (읽기만 함)", "Main save     : %s  (read only)") % os.path.join(main_dir, MAIN_FILE))
+    print(T("키트 세이브    : %s%s", "Kit save      : %s%s") % (kit_dir, T("  (스팀 에뮬)", "  (Steam emu)") if emu else T("  (스팀으로 실행: 정식 베타 세이브)", "  (Run via Steam: official beta save)") if a.steam_mode else ""))
     if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
-        raise Fail("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 캐릭터를 만든(또는 [4]로 가져온) 뒤 다시 하세요.")
+        raise Fail(T("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 캐릭터를 만든(또는 [4]로 가져온) 뒤 다시 하세요.", "No kit save yet. Start the game once with [2] Start and make a character (or import one with [4]), then try again."))
     check_system(kit_dir, kit_sid)
 
     # 키트 캐릭터
@@ -410,18 +411,18 @@ def main():
             if is_active(hs[0][1]):
                 kit_chars.append(((f, plain, flavor, tops, tail, hs[0][1]), "%s  [%s]" % (label(hs[0][1]), f)))
     if not kit_chars:
-        raise Fail("키트 세이브에 캐릭터가 없습니다. 게임에서 캐릭터를 만들거나 [4]로 베타 캐릭터를 가져온 뒤 다시 하세요.")
-    f, plain, flavor, tops, tail, dst = choose("합칠 키트 캐릭터를 고르세요.", kit_chars)
+        raise Fail(T("키트 세이브에 캐릭터가 없습니다. 게임에서 캐릭터를 만들거나 [4]로 베타 캐릭터를 가져온 뒤 다시 하세요.", "No character in the kit save. Make a character in the game or import the beta character with [4], then try again."))
+    f, plain, flavor, tops, tail, dst = choose(T("합칠 키트 캐릭터를 고르세요.", "Choose the kit character to merge into."), kit_chars)
 
     # 본편 캐릭터 (읽기 전용)
     mplain, _ = read_save(os.path.join(main_dir, MAIN_FILE), sid)
     _, _, mh = hunters(mplain)
-    act = [(h, "%d번 칸: %s" % (i + 1, label(h))) for i, h in mh if is_active(h)]
+    act = [(h, T("%d번 칸: %s", "Slot %d: %s") % (i + 1, label(h))) for i, h in mh if is_active(h)]
     if not act:
-        raise Fail("본편 세이브에 캐릭터가 없습니다")
-    src = choose("가져올 본편 캐릭터를 고르세요.", act)
-    print("본편 캐릭터    : %s" % label(src))
-    print("키트 캐릭터    : %s  [%s]" % (label(dst), f))
+        raise Fail(T("본편 세이브에 캐릭터가 없습니다", "No character in the main-game save"))
+    src = choose(T("가져올 본편 캐릭터를 고르세요.", "Choose the main-game character to import from."), act)
+    print(T("본편 캐릭터    : %s", "Main character: %s") % label(src))
+    print(T("키트 캐릭터    : %s  [%s]", "Kit character : %s  [%s]") % (label(dst), f))
 
     rep = merge_hunter(src, dst)
     out_plain = rz.write_file(tops, tail)
@@ -430,20 +431,20 @@ def main():
     if a.check:
         return 0
     if out_plain == plain:
-        print("바뀐 것이 없어 저장하지 않습니다 (이미 다 합쳐져 있음)")
+        print(T("바뀐 것이 없어 저장하지 않습니다 (이미 다 합쳐져 있음)", "Nothing changed, not saving (everything is already merged)"))
         return 0
 
     # 확인: 다시 읽히는지, 암호화가 맞는지
     rz.parse_file(out_plain)
     enc = sc.encrypt_file(out_plain, kit_sid, flavor)
     if sc.decrypt_file(enc, kit_sid)[0] != out_plain:
-        raise Fail("다시 암호화한 결과가 맞지 않아 중단합니다 (키트 세이브는 그대로)")
+        raise Fail(T("다시 암호화한 결과가 맞지 않아 중단합니다 (키트 세이브는 그대로)", "Re-encryption did not verify, stopping (kit save unchanged)"))
 
     ensure_game_closed()
     bdir = backup_kit(a.backup_root, kit_dir)
-    print("키트 세이브 백업: %s" % bdir)
+    print(T("키트 세이브 백업: %s", "Kit save backup: %s") % bdir)
     write_kit_slot(kit_dir, f, enc)
-    print("넣음           : %s" % f)
+    print(T("넣음           : %s", "Written to    : %s") % f)
     return 0
 
 
@@ -451,14 +452,14 @@ if __name__ == "__main__":
     try:
         rc = main()
     except Fail as e:
-        print("[실패] " + str(e))
+        print(T("[실패] ", "[FAIL] ") + str(e))
         rc = 1
     except (EOFError, KeyboardInterrupt):
-        print("[중단] 선택하지 않아 그만둡니다 (세이브는 바뀌지 않았습니다)")
+        print(T("[중단] 선택하지 않아 그만둡니다 (세이브는 바뀌지 않았습니다)", "[STOP] Nothing chosen, stopping (the save was not changed)"))
         rc = 1
     except Exception as e:
         import traceback
         traceback.print_exc()
-        print("[실패] 예상하지 못한 오류: %s: %s (세이브는 바뀌지 않았습니다)" % (type(e).__name__, e))
+        print(T("[실패] 예상하지 못한 오류: %s: %s (세이브는 바뀌지 않았습니다)", "[FAIL] Unexpected error: %s: %s (the save was not changed)") % (type(e).__name__, e))
         rc = 1
     raise SystemExit(rc)

@@ -18,6 +18,7 @@
   python _b/tools/normalize_time.py --dry-run  # 只看会改什么
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import json
 import msgpack
@@ -90,7 +91,7 @@ def main():
     args = ap.parse_args()
 
     if not os.path.exists(ROUTES):
-        print("routes.json 이 없습니다:", ROUTES)
+        print(T("routes.json 이 없습니다:", "routes.json not found:"), ROUTES)
         return 2
 
     routes = json.load(open(ROUTES, encoding="utf-8"))
@@ -121,20 +122,20 @@ def main():
                     print(f"    {p}")
                     print(f"       {old}  ->  {new}")
                 if len(changes) > 8:
-                    print(f"    ... 나머지 {len(changes)-8}곳")
+                    print(T(f"    ... 나머지 {len(changes)-8}곳", f"    ... {len(changes)-8} more"))
 
                 if not args.dry_run:
                     body["__raw_hex"] = msgpack.packb(obj, use_bin_type=True).hex()
 
     if args.dry_run:
-        print(f"\n[dry-run] 총 {total_changes}곳 (응답 {touched_files}개), 저장 안 함")
+        print(T(f"\n[dry-run] 총 {total_changes}곳 (응답 {touched_files}개), 저장 안 함", f"\n[dry-run] total {total_changes} spots ({touched_files} responses), not saved"))
         return 0
 
     if total_changes:
         json.dump(routes, open(ROUTES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        print(f"\n안전하게 바꿈: 총 {total_changes}곳 (응답 {touched_files}개), routes.json 에 저장")
+        print(T(f"\n안전하게 바꿈: 총 {total_changes}곳 (응답 {touched_files}개), routes.json 에 저장", f"\nSafely changed: total {total_changes} spots ({touched_files} responses), saved to routes.json"))
     else:
-        print("총 0곳: 고칠 기간 없음")
+        print(T("총 0곳: 고칠 기간 없음", "total 0: no periods to fix"))
     return 0
 
 

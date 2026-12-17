@@ -13,6 +13,17 @@ param(
     [int]$Grace = 20             # 게임이 꺼진 뒤 다시 뜨는지(재시작) 지켜보는 시간(초)
 )
 
+# 화면 문구 언어 (한국어 / English): KIT_LANG 환경 변수, 없으면 _b\lang.txt
+$script:KitLang = "ko"
+try {
+    if ($env:KIT_LANG) { $script:KitLang = $env:KIT_LANG.Trim().ToLower() }
+    else {
+        $kitLangFile = Join-Path (Split-Path $PSScriptRoot -Parent) "lang.txt"
+        if (Test-Path -LiteralPath $kitLangFile) { $script:KitLang = ([IO.File]::ReadAllText($kitLangFile)).Trim().ToLower() }
+    }
+} catch { }
+function Tr([string]$ko, [string]$en) { if ($script:KitLang -eq "en") { $en } else { $ko } }
+
 $ErrorActionPreference = "Continue"
 
 $logs     = Join-Path (Split-Path $PSScriptRoot -Parent) "logs"
@@ -30,7 +41,7 @@ function Invoke-Tool([string]$name) {
     try {
         & $path *>&1 | ForEach-Object { Write-Log ("    " + $_) }
     } catch {
-        Write-Log ("    " + $name + " 오류: " + $_.Exception.Message)
+        Write-Log ("    " + $name + (Tr " 오류: " " error: ") + $_.Exception.Message)
     }
 }
 function Test-Game { return [bool](Get-Process MonsterHunterWilds -ErrorAction SilentlyContinue) }
@@ -39,12 +50,12 @@ function Test-StopAsked { return (Test-Path -LiteralPath $stopFile) }
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $pr = New-Object Security.Principal.WindowsPrincipal($id)
 if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Log "관리자 권한이 아니라서 끝냅니다"
+    Write-Log (Tr "관리자 권한이 아니라서 끝냅니다" "Not running as administrator, exiting")
     exit 1
 }
 
 [System.IO.File]::WriteAllText($pidFile, [string]$PID)
-Write-Log ("시작 PID " + $PID + "  (게임 대기 " + $AppearTimeout + "초)")
+Write-Log ((Tr "시작 PID " "Start PID ") + $PID + (Tr "  (게임 대기 " "  (waiting for the game ") + $AppearTimeout + (Tr "초)" "s)"))
 
 try {
     Invoke-Tool "install_hosts.ps1"
@@ -52,23 +63,23 @@ try {
     # ---- 게임이 뜨기를 기다림 ----
     $t0 = Get-Date
     while (-not (Test-Game)) {
-        if (Test-StopAsked) { Write-Log "정지 요청"; return }
-        if (((Get-Date) - $t0).TotalSeconds -ge $AppearTimeout) { Write-Log "게임이 뜨지 않아서 끝냅니다"; return }
+        if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); return }
+        if (((Get-Date) - $t0).TotalSeconds -ge $AppearTimeout) { Write-Log (Tr "게임이 뜨지 않아서 끝냅니다" "The game did not start, exiting"); return }
         Start-Sleep -Seconds 2
     }
-    Write-Log "게임 실행 확인"
+    Write-Log (Tr "게임 실행 확인" "Game detected")
 
     # ---- 게임이 꺼지기를 기다림 (꺼진 뒤 잠깐 안에 다시 뜨면 계속 기다림) ----
     $goneSince = $null
     while ($true) {
-        if (Test-StopAsked) { Write-Log "정지 요청"; break }
+        if (Test-StopAsked) { Write-Log (Tr "정지 요청" "Stop requested"); break }
         if (Test-Game) {
-            if ($goneSince) { Write-Log "게임이 다시 켜짐" }
+            if ($goneSince) { Write-Log (Tr "게임이 다시 켜짐" "Game started again") }
             $goneSince = $null
         } elseif (-not $goneSince) {
             $goneSince = Get-Date
         } elseif (((Get-Date) - $goneSince).TotalSeconds -ge $Grace) {
-            Write-Log "게임 종료 확인"
+            Write-Log (Tr "게임 종료 확인" "Game closed")
             break
         }
         Start-Sleep -Seconds 2
@@ -77,5 +88,5 @@ try {
     Invoke-Tool "uninstall_hosts.ps1"
     Remove-Item -LiteralPath $stopFile -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
-    Write-Log "끝 (hosts 되돌림)"
+    Write-Log (Tr "끝 (hosts 되돌림)" "Done (hosts restored)")
 }

@@ -13,6 +13,7 @@
   python reset_save.py --backup-root <키트 폴더> --delete   # 백업 후 삭제
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import glob
 import os
@@ -49,11 +50,11 @@ def main():
 
     found = targets(a.steam_root or steam_root())
     if not found:
-        print("지울 키트 세이브가 없습니다")
-        return 0
+        print(T("지울 키트 세이브가 없습니다", "No kit save to delete"))
+        return 3  # 메뉴 [7] 이 "지울 것 없음" 으로 알아듣는 값
     for d, files in found:
-        print("키트 세이브 폴더: %s" % d)
-        print("  파일 %d개: %s" % (len(files), ", ".join(os.path.basename(f) for f in files)))
+        print(T("키트 세이브 폴더: %s", "Kit save folder: %s") % d)
+        print(T("  파일 %d개: %s", "  %d files: %s") % (len(files), ", ".join(os.path.basename(f) for f in files)))
     if a.list:
         return 0
 
@@ -64,11 +65,11 @@ def main():
         for f in files:
             b = os.path.join(bdir, os.path.basename(f))
             if not os.path.exists(b) or os.path.getsize(b) != os.path.getsize(f):
-                raise Fail("백업을 확인하지 못해 지우지 않았습니다: %s" % f)
+                raise Fail(T("백업을 확인하지 못해 지우지 않았습니다: %s", "Could not verify the backup, not deleted: %s") % f)
         for f in files:
             os.remove(f)
-        print("백업: %s" % bdir)
-        print("지움: %d개 (%s)" % (len(files), d))
+        print(T("백업: %s", "Backup: %s") % bdir)
+        print(T("지움: %d개 (%s)", "Deleted: %d (%s)") % (len(files), d))
     return 0
 
 
@@ -76,9 +77,9 @@ if __name__ == "__main__":
     try:
         rc = main()
     except Fail as e:
-        print("[실패] " + str(e))
+        print(T("[실패] ", "[FAIL] ") + str(e))
         rc = 1
     except Exception as e:
-        print("[실패] 예상하지 못한 오류: %s: %s (세이브는 지우지 않았습니다)" % (type(e).__name__, e))
+        print(T("[실패] 예상하지 못한 오류: %s: %s (세이브는 지우지 않았습니다)", "[FAIL] Unexpected error: %s: %s (the save was not deleted)") % (type(e).__name__, e))
         rc = 1
     raise SystemExit(rc)

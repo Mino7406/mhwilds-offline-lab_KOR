@@ -22,7 +22,7 @@ chcp 65001 >nul 2>&1
 rem 경로에 ! ( ) & 가 있어도 깨지지 않도록 지연 확장을 쓰지 않고,
 rem 경로가 들어가는 줄은 괄호 블록 밖에 둔다.
 setlocal DisableDelayedExpansion
-title MHWilds Ascendance - 오프라인 도구
+title MHWilds Ascendance - Offline Kit
 
 cd /d "%~dp0"
 
@@ -48,14 +48,15 @@ if defined CORE goto core_found
 
 cls
 echo ============================================================
-echo   핵심 폴더 _b 를 찾을 수 없습니다
+echo   핵심 폴더 _b 를 찾을 수 없습니다 / Core folder _b not found
 echo ============================================================
 echo.
-echo   현재 위치: "%~dp0"
-echo   찾아본 곳: "%~dp0_b"
+echo   현재 위치 / Current: "%~dp0"
+echo   찾아본 곳 / Looked in: "%~dp0_b"
 echo             "%~dp0..\_b"
 echo.
 echo   압축이 완전히 풀렸는지, _b 폴더가 Start.cmd 와 같은 곳에 있는지 확인하세요.
+echo   Make sure the ZIP is fully extracted and _b is next to Start.cmd.
 echo.
 pause
 exit /b 1
@@ -64,10 +65,10 @@ exit /b 1
 if exist "%KITPS%\status.ps1" goto kit_found
 cls
 echo ============================================================
-echo   kit 스크립트 폴더를 찾을 수 없습니다
+echo   kit 스크립트 폴더를 찾을 수 없습니다 / kit script folder not found
 echo ============================================================
 echo.
-echo   찾아본 곳: "%KITPS%"
+echo   찾아본 곳 / Looked in: "%KITPS%"
 echo.
 pause
 exit /b 1
@@ -76,9 +77,11 @@ exit /b 1
 
 :menu
 cls
+call :getlang
 call :banner
 call :quickstatus
 echo.
+if "%KLANG%"=="en" goto menu_en
 echo   [1]  설치            인증서 만들기, 인증서 신뢰, 게임 수정
 echo   [2]  시작            가짜 서버 + hosts 켜고 게임 실행 (게임 끄면 hosts 자동 해제)
 echo   [3]  정지            가짜 서버 끄기 + hosts 되돌리기
@@ -88,12 +91,29 @@ echo   [6]  실행 방식       지금: %ST_MODE%
 echo   [7]  초기화          게임·PC 설정을 전부 원래대로 (다음 베타·정식 출시 전에, 세이브는 그대로)
 echo   [8]  업데이트        새 버전 확인하고 받기
 echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 / 로그 폴더
-echo   [0]  끝내기
+echo   [0]  English    화면 언어를 영어로 바꾸기
 echo.
 set "SEL="
 set /p "SEL=  번호 선택: "
+goto menu_sel
 
-if "%SEL%"=="0" goto do_exit
+:menu_en
+echo   [1]  Install         make certificates, trust certificate, patch game
+echo   [2]  Start           fake server + hosts on, launch game (hosts cleared when game closes)
+echo   [3]  Stop            stop fake server + restore hosts
+echo   [4]  Beta save       continue with your official-beta character
+echo   [5]  Main save       merge main-game gear, items, money into the kit character (main save untouched)
+echo   [6]  Launch mode     now: %ST_MODE%
+echo   [7]  Reset           undo all game/PC changes (before the next beta or full release; saves kept)
+echo   [8]  Update          check for and download a new version
+echo   [9]  Advanced        detailed status / Steam emu / time and period / log folder
+echo   [0]  한국어          switch the screen language to Korean
+echo.
+set "SEL="
+set /p "SEL=  Choose a number: "
+
+:menu_sel
+if "%SEL%"=="0" goto do_lang
 if "%SEL%"=="8" goto do_update
 if not defined ST_UPD goto dispatch
 rem 새 버전이 나와 있으면 어떤 메뉴든 실행하기 전에 먼저 받으라고 안내한다
@@ -115,13 +135,13 @@ if "%SEL%"=="6" goto do_mode
 if "%SEL%"=="7" goto do_uninstall
 if "%SEL%"=="8" goto do_update
 if "%SEL%"=="9" goto advanced
-if "%SEL%"=="0" goto do_exit
 goto menu
 
 :advanced
 cls
 call :banner
 echo.
+if "%KLANG%"=="en" goto advanced_en
 echo   고급 메뉴
 echo.
 echo   [1]  상태 자세히     서버 / hosts / 인증서 / 게임
@@ -132,7 +152,21 @@ echo   [0]  돌아가기
 echo.
 set "SEL="
 set /p "SEL=  번호 선택: "
+goto advanced_sel
 
+:advanced_en
+echo   Advanced menu
+echo.
+echo   [1]  Status          server / hosts / certificate / game
+echo   [2]  Steam emu       install or remove the emulator (usually not needed)
+echo   [3]  Time / period   check beta period and token expiry
+echo   [4]  Open log folder
+echo   [0]  Back
+echo.
+set "SEL="
+set /p "SEL=  Choose a number: "
+
+:advanced_sel
 if "%SEL%"=="1" goto do_status
 if "%SEL%"=="2" goto do_steam
 if "%SEL%"=="3" goto do_time
@@ -140,11 +174,27 @@ if "%SEL%"=="4" goto do_logs
 goto menu
 
 rem ------------------------------------------------------------
+rem 화면 언어: _b\lang.txt 에 en 이 있으면 English (메뉴 [0] 으로 바꿈)
+:getlang
+set "KLANG=ko"
+if exist "%CORE%\lang.txt" set /p KLANG=<"%CORE%\lang.txt"
+if /i "%KLANG%"=="en" (set "KLANG=en") else (set "KLANG=ko")
+exit /b 0
+
+:do_lang
+rem 경로에 괄호가 있을 수 있으므로 괄호 블록 안에서 경로를 쓰지 않는다
+set "NEWLANG=en"
+if "%KLANG%"=="en" set "NEWLANG=ko"
+>"%CORE%\lang.txt" echo %NEWLANG%
+goto menu
+
 :banner
 set "KITVER="
 if exist "%CORE%\..\VERSION" set /p KITVER=<"%CORE%\..\VERSION"
 echo ============================================================
-if defined KITVER (echo   MHWilds Ascendance OBT  -  오프라인 도구  v%KITVER%) else (echo   MHWilds Ascendance OBT  -  오프라인 도구)
+set "KITNAME=오프라인 도구"
+if "%KLANG%"=="en" set "KITNAME=Offline Kit"
+if defined KITVER (echo   MHWilds Ascendance OBT  -  %KITNAME%  v%KITVER%) else (echo   MHWilds Ascendance OBT  -  %KITNAME%)
 echo ============================================================
 exit /b 0
 
@@ -154,6 +204,12 @@ set "ST_HOSTS=안 됨"
 set "ST_CA=안 됨"
 set "ST_UPD="
 set "ST_MODE=exe 직접 실행 (기본)"
+if not "%KLANG%"=="en" goto qs_run
+set "ST_STUB=off"
+set "ST_HOSTS=not set"
+set "ST_CA=not set"
+set "ST_MODE=Run exe directly (default)"
+:qs_run
 rem 缓存文件带本进程 PID，避免同时开两个窗口时互相占用同一个文件
 set "ST_FILE=%TEMP%\_kit_st_%RANDOM%%RANDOM%.txt"
 %PS% "%KITPS%\status.ps1" -Quick >"%ST_FILE%" 2>nul
@@ -168,8 +224,13 @@ if exist "%ST_FILE%" (
   del "%ST_FILE%" >nul 2>&1
 )
 echo.
+if "%KLANG%"=="en" goto qs_en
 echo   상태:  서버 %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   인증서 %ST_CA%
 if defined ST_UPD echo   [새 버전 %ST_UPD% 이 나왔습니다]  메뉴 [8] 로 업데이트하세요
+exit /b 0
+:qs_en
+echo   Status:  server %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   certificate %ST_CA%
+if defined ST_UPD echo   [New version %ST_UPD% is out]  Update with menu [8]
 exit /b 0
 
 rem ------------------------------------------------------------
@@ -245,7 +306,7 @@ goto menu
 
 :do_update_apply
 rem 이 창이 Start.cmd 를 읽고 있는 동안 덮어쓰면 안 되므로 새 창에서 업데이트하고 이 창은 닫는다
-start "MHWilds 업데이트" %PS% "%KITPS%\update.ps1" -Apply -Relaunch "%~f0"
+start "MHWilds update" %PS% "%KITPS%\update.ps1" -Apply -Relaunch "%~f0"
 endlocal
 exit
 
@@ -261,10 +322,7 @@ if not exist "%CORE%\logs\" goto no_logs
 start "" "%CORE%\logs"
 goto menu
 :no_logs
-echo   로그 폴더가 아직 없습니다. 먼저 [2] 시작을 해 보세요.
+if "%KLANG%"=="en" (echo   No log folder yet. Try [2] Start first.) else (echo   로그 폴더가 아직 없습니다. 먼저 [2] 시작을 해 보세요.)
 timeout /t 2 >nul
 goto menu
 
-:do_exit
-endlocal
-exit /b 0

@@ -9,6 +9,17 @@
 #   127.0.0.2:443 就能与占用 127.0.0.1:443 的程序共存。
 $ErrorActionPreference = "Stop"
 
+# 화면 문구 언어 (한국어 / English): KIT_LANG 환경 변수, 없으면 _b\lang.txt
+$script:KitLang = "ko"
+try {
+    if ($env:KIT_LANG) { $script:KitLang = $env:KIT_LANG.Trim().ToLower() }
+    else {
+        $kitLangFile = Join-Path (Split-Path $PSScriptRoot -Parent) "lang.txt"
+        if (Test-Path -LiteralPath $kitLangFile) { $script:KitLang = ([IO.File]::ReadAllText($kitLangFile)).Trim().ToLower() }
+    }
+} catch { }
+function Tr([string]$ko, [string]$en) { if ($script:KitLang -eq "en") { $en } else { $ko } }
+
 $hostsPath = Join-Path $env:SystemRoot "System32\drivers\etc\hosts"
 $marker    = "# === MHWilds offline stub begin ==="
 $markerEnd = "# === MHWilds offline stub end ==="
@@ -49,20 +60,20 @@ $domains = @(
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $pr = New-Object Security.Principal.WindowsPrincipal($id)
 if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host "관리자 권한이 필요합니다. 메뉴 [1] / [7] 로 실행하면 권한 창이 뜹니다." -ForegroundColor Red
+    Write-Host (Tr "관리자 권한이 필요합니다. 메뉴 [1] / [7] 로 실행하면 권한 창이 뜹니다." "Administrator rights needed. Running it from menu [1] / [7] shows the prompt.") -ForegroundColor Red
     exit 1
 }
 
 if (-not (Test-Path $backup)) {
     Copy-Item $hostsPath $backup -Force
-    Write-Host ("원래 hosts 백업 -> " + $backup)
+    Write-Host ((Tr "원래 hosts 백업 -> " "Original hosts backup -> ") + $backup)
 }
 
 $lines = Get-Content $hostsPath
 
 # ---- 先移除旧标记块 ----
 if ($lines -match [regex]::Escape($marker)) {
-    Write-Host "예전에 쓴 설정이 있어서 지우고 새로 씁니다." -ForegroundColor Yellow
+    Write-Host (Tr "예전에 쓴 설정이 있어서 지우고 새로 씁니다." "Found old entries, removing them and writing new ones.") -ForegroundColor Yellow
     $out = @()
     $skip = $false
     foreach ($l in $lines) {
@@ -97,7 +108,7 @@ foreach ($l in $lines) {
 $lines = $cleaned
 
 if ($conflicts.Count -gt 0) {
-    Write-Host ("다른 곳을 가리키던 줄 " + $conflicts.Count + "개를 주석 처리했습니다 (가속기 프로그램이 넣은 것일 수 있음):") -ForegroundColor Yellow
+    Write-Host ((Tr "다른 곳을 가리키던 줄 " "Commented out ") + $conflicts.Count + (Tr "개를 주석 처리했습니다 (가속기 프로그램이 넣은 것일 수 있음):" " lines that pointed elsewhere (possibly added by a game booster):")) -ForegroundColor Yellow
     foreach ($c in $conflicts) { Write-Host ("    " + $c.Trim()) -ForegroundColor DarkYellow }
 }
 
@@ -108,13 +119,13 @@ $block += $markerEnd
 $final = @($lines) + @("") + $block
 [System.IO.File]::WriteAllLines($hostsPath, $final, (New-Object System.Text.UTF8Encoding($false)))
 
-Write-Host ("hosts 설정 완료 (" + $stubIP + " 로 돌림):") -ForegroundColor Green
+Write-Host ((Tr "hosts 설정 완료 (" "hosts set up (") + $stubIP + (Tr " 로 돌림):" "):")) -ForegroundColor Green
 foreach ($d in $domains) { Write-Host ("  " + $stubIP + "  " + $d) }
 
 # hosts 改动后必须刷新 DNS，否则旧记录还在缓存里
 ipconfig /flushdns 2>&1 | Out-Null
 
-Write-Host "`n주소 확인:"
+Write-Host (Tr "`n주소 확인:" "`nAddress check:")
 $bad = 0
 foreach ($d in $domains) {
     $r = Resolve-DnsName $d -Type A -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress } | Select-Object -First 1
@@ -123,12 +134,12 @@ foreach ($d in $domains) {
         Write-Host ("  [OK] {0,-58} -> {1}" -f $d, $ip) -ForegroundColor Green
     } else {
         $bad++
-        Write-Host ("  [!!] {0,-58} -> {1}" -f $d, $(if ($ip) { $ip } else { '찾기 실패' })) -ForegroundColor Red
+        Write-Host ("  [!!] {0,-58} -> {1}" -f $d, $(if ($ip) { $ip } else { (Tr '찾기 실패' 'lookup failed') })) -ForegroundColor Red
     }
 }
 if ($bad -gt 0) {
-    Write-Host ("`n주소 " + $bad + "개가 " + $stubIP + " 로 가지 않습니다. 백신의 hosts 보호나 VPN·가속기를 끄고 다시 하세요.") -ForegroundColor Red
-    Write-Host "원인을 모르겠으면 진단.cmd 를 실행해 보세요." -ForegroundColor Yellow
+    Write-Host ((Tr "`n주소 " "`n") + $bad + (Tr "개가 " " addresses do not go to ") + $stubIP + (Tr " 로 가지 않습니다. 백신의 hosts 보호나 VPN·가속기를 끄고 다시 하세요." ". Turn off antivirus hosts protection, VPN and boosters and try again.")) -ForegroundColor Red
+    Write-Host (Tr "원인을 모르겠으면 진단.cmd 를 실행해 보세요." "If you cannot find the cause, run 진단.cmd.") -ForegroundColor Yellow
 } else {
-    Write-Host "`n모든 주소가 내 PC 로 연결됩니다." -ForegroundColor Green
+    Write-Host (Tr "`n모든 주소가 내 PC 로 연결됩니다." "`nAll addresses point to this PC.") -ForegroundColor Green
 }

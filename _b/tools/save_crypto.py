@@ -16,6 +16,7 @@ https://github.com/Mi5hmasH/MandarinJuice) 의 MandarinJuiceCore 를 파이썬�
   python save_crypto.py encrypt <in> <out> <steamid64>
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import base64
 import os
 import struct
@@ -253,7 +254,7 @@ def _data_decrypt(enc, plain_len, user_id, seed):
     for cap in q:
         dlen = cap << SLICE_SHIFT
         if pos + SLICE_HDR + dlen > len(enc):
-            raise InvalidSave("파일이 짧습니다")
+            raise InvalidSave(T("파일이 짧습니다", "File is too short"))
         _, state = _header_checksum(state)
         hdr, state = _xor_stream(state, enc[pos:pos + SLICE_HDR])
         key = bytearray()
@@ -263,13 +264,13 @@ def _data_decrypt(enc, plain_len, user_id, seed):
             part2 = int.from_bytes(hdr[p + 64:p + 128], "little")
             div = pow(part1, user_id, PK1)
             if div == 0:
-                raise InvalidSave("키 조각이 잘못됐습니다")
+                raise InvalidSave(T("키 조각이 잘못됐습니다", "Bad key fragment"))
             key += ((part2 // div) & M64).to_bytes(8, "little")
         data = _aes_ofb(bytes(key), enc[pos + SLICE_HDR:pos + SLICE_HDR + dlen])
         take = min(dlen, remaining)
         want = struct.unpack_from("<Q", hdr, SLICE_HDR - 16)[0]
         if slice_checksum(data[:take]) != want:
-            raise InvalidSave("체크섬 불일치 (스팀 계정이 다르거나 파일이 손상됨)")
+            raise InvalidSave(T("체크섬 불일치 (스팀 계정이 다르거나 파일이 손상됨)", "Checksum mismatch (different Steam account or damaged file)"))
         out += data[:take]
         pos += SLICE_HDR + dlen
         remaining -= take
@@ -304,15 +305,15 @@ def _data_encrypt(plain, user_id, seed):
 def decrypt_file(raw, steamid64, seed=MHWILDS_SEED):
     """암호화된 세이브 bytes -> 평문 bytes."""
     if len(raw) < HEADER_SIZE + FOOTER_SIZE:
-        raise InvalidSave("파일이 너무 작습니다")
+        raise InvalidSave(T("파일이 너무 작습니다", "File is too small"))
     magic, _, flavor, _ = struct.unpack_from("<4I", raw, 0)
     if magic != DSSS_MAGIC:
-        raise InvalidSave("세이브 파일 형식이 아닙니다")
+        raise InvalidSave(T("세이브 파일 형식이 아닙니다", "Not a save file"))
     if len(raw) % 4:
-        raise InvalidSave("파일 길이가 맞지 않습니다 (손상)")
+        raise InvalidSave(T("파일 길이가 맞지 않습니다 (손상)", "File length does not match (damaged)"))
     words = struct.unpack("<%dI" % (len(raw) // 4 - 1), raw[:-4])
     if murmur3_32(words, 0xFFFFFFFF) != struct.unpack_from("<I", raw, len(raw) - 4)[0]:
-        raise InvalidSave("파일 서명이 맞지 않습니다 (파일이 손상됨)")
+        raise InvalidSave(T("파일 서명이 맞지 않습니다 (파일이 손상됨)", "File signature does not match (file damaged)"))
     footer = raw[-FOOTER_SIZE:]
     plain_len = struct.unpack_from("<Q", footer, 0x80)[0]
     body = raw[HEADER_SIZE:-FOOTER_SIZE]
@@ -322,7 +323,7 @@ def decrypt_file(raw, steamid64, seed=MHWILDS_SEED):
         try:
             data = zlib.decompress(data[24:], -15)
         except zlib.error:
-            raise InvalidSave("압축을 풀지 못했습니다 (파일이 손상됨)")
+            raise InvalidSave(T("압축을 풀지 못했습니다 (파일이 손상됨)", "Could not decompress (file damaged)"))
     return data, flavor
 
 

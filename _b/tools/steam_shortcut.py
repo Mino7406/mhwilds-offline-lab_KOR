@@ -13,6 +13,7 @@ steam://rungameid/<게임 ID> 에 쓸 64비트 ID 를 출력한다. 파일은 �
   {"found": false, "files": [...]}
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import glob
 import json
@@ -53,7 +54,7 @@ def read_vdf(data):
                 out[key] = struct.unpack_from("<Q", data, pos)[0]
                 pos += 8
             else:
-                raise ValueError("알 수 없는 VDF 형식 0x%02x" % t)
+                raise ValueError(T("알 수 없는 VDF 형식 0x%02x", "Unknown VDF type 0x%02x") % t)
         return out
 
     return read_map()
@@ -85,8 +86,8 @@ def game_id(entry):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steam-root", required=True)
-    ap.add_argument("--exe", required=True, help="찾을 게임 exe 전체 경로")
-    ap.add_argument("--account", default="", help="먼저 볼 스팀 계정 번호 (지금 로그인한 계정)")
+    ap.add_argument("--exe", required=True, help=T("찾을 게임 exe 전체 경로", "Full path of the game exe to look for"))
+    ap.add_argument("--account", default="", help=T("먼저 볼 스팀 계정 번호 (지금 로그인한 계정)", "Steam account number to check first (currently logged in account)"))
     a = ap.parse_args()
 
     want = norm(a.exe)

@@ -15,6 +15,7 @@
   python beta_save.py --backup-root <폴더> --check  # 무엇을 옮길지 보기만
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import glob
 import os
@@ -83,7 +84,7 @@ def pick_account(root):
         if acc.isdigit() and any(os.path.exists(os.path.join(d, f)) for f in SLOT_FILES):
             cands.append(acc)
     if not cands:
-        raise Fail("정식 베타 세이브를 찾지 못했습니다 (userdata\\<계정>\\%s\\remote\\win64_save)" % BETA_APPID)
+        raise Fail(T("정식 베타 세이브를 찾지 못했습니다 (userdata\\<계정>\\%s\\remote\\win64_save)", "Could not find the official beta save (userdata\\<account>\\%s\\remote\\win64_save)") % BETA_APPID)
     if len(cands) == 1:
         return cands[0]
     recent = most_recent_account(root)
@@ -108,7 +109,7 @@ def emu_target(game):
         sid = int(open(sid_file, encoding="utf-8-sig").read().strip())
         appid = open(os.path.join(game, "steam_appid.txt"), encoding="utf-8-sig").read().strip()
     except (OSError, ValueError):
-        raise Fail("스팀 에뮬 설정(force_steamid.txt / steam_appid.txt)을 읽지 못했습니다")
+        raise Fail(T("스팀 에뮬 설정(force_steamid.txt / steam_appid.txt)을 읽지 못했습니다", "Could not read the Steam emulator settings (force_steamid.txt / steam_appid.txt)"))
     base = os.path.join(os.environ.get("APPDATA", ""), "GSE Saves", appid)
     return os.path.join(base, SAVE_SUB), sid
 
@@ -126,7 +127,7 @@ def ensure_game_closed():
         return
     # 안내문은 시스템 언어(cp949 등)라 바이트로 받아 영문 실행 파일 이름만 찾는다
     if b"monsterhunterwilds.exe" in out.lower():
-        raise Fail("게임이 켜져 있습니다. 게임을 완전히 끈 뒤 다시 하세요 (세이브는 바뀌지 않았습니다)")
+        raise Fail(T("게임이 켜져 있습니다. 게임을 완전히 끈 뒤 다시 하세요 (세이브는 바뀌지 않았습니다)", "The game is running. Close it completely and try again (the save was not changed)"))
 
 
 def backup_kit(backup_root, kit_dir):
@@ -149,8 +150,8 @@ def check_system(kit_dir, kit_sid):
     try:
         sc.decrypt_file(open(os.path.join(kit_dir, SYSTEM_FILE), "rb").read(), kit_sid)
     except sc.InvalidSave as e:
-        raise Fail("키트 시스템 파일(%s)이 손상됐거나 다른 계정 것입니다: %s\n"
-                   "  그 파일을 다른 곳으로 옮기고 [2] 시작으로 게임을 한 번 켜서 새로 만든 뒤 다시 하세요." % (SYSTEM_FILE, e))
+        raise Fail(T("키트 시스템 파일(%s)이 손상됐거나 다른 계정 것입니다: %s\n"
+                   "  그 파일을 다른 곳으로 옮기고 [2] 시작으로 게임을 한 번 켜서 새로 만든 뒤 다시 하세요.", "Kit system file (%s) is damaged or belongs to another account: %s\n  Move that file elsewhere, start the game once with [2] Start to recreate it, then try again.") % (SYSTEM_FILE, e))
 
 
 def read_ids(plain):
@@ -158,39 +159,39 @@ def read_ids(plain):
     try:
         h, t, n = struct.unpack_from("<III", plain, 0x1C)
         if h != FIELD_GUID or t != TYPE_STR:
-            raise Fail("슬롯 구조가 예상과 다릅니다 (게임 버전이 다를 수 있음)")
+            raise Fail(T("슬롯 구조가 예상과 다릅니다 (게임 버전이 다를 수 있음)", "Unexpected slot layout (the game version may differ)"))
         if n != 36:
             return None   # 빈 슬롯은 "----" 같은 짧은 값
         guid = plain[0x28:0x28 + 72].decode("utf-16le")
         o = 0x28 + 72
         h, t, n = struct.unpack_from("<III", plain, o)
         if h != FIELD_SHORT or t != TYPE_STR or n != 8:
-            raise Fail("슬롯 구조가 예상과 다릅니다 (헌터 ID 위치)")
+            raise Fail(T("슬롯 구조가 예상과 다릅니다 (헌터 ID 위치)", "Unexpected slot layout (hunter ID position)"))
         short = plain[o + 12:o + 12 + 16].decode("utf-16le")
         return guid, short
     except (struct.error, UnicodeDecodeError):
-        raise Fail("슬롯 구조가 예상과 다릅니다")
+        raise Fail(T("슬롯 구조가 예상과 다릅니다", "Unexpected slot layout"))
 
 
 def decrypt(path, sid):
     try:
         plain, flavor = sc.decrypt_file(open(path, "rb").read(), sid)
     except sc.InvalidSave as e:
-        raise Fail("%s 를 풀지 못했습니다: %s" % (os.path.basename(path), e))
+        raise Fail(T("%s 를 풀지 못했습니다: %s", "Could not decrypt %s: %s") % (os.path.basename(path), e))
     return plain, flavor
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backup-root", required=True, help="백업을 만들 폴더 (그 안에 _backup_save\\시각)")
-    ap.add_argument("--check", action="store_true", help="옮기지 않고 확인만")
-    ap.add_argument("--game", help="게임 폴더 (스팀 에뮬 사용 여부 확인용)")
-    ap.add_argument("--steam-root", help="스팀 폴더 직접 지정 (시험용)")
+    ap.add_argument("--backup-root", required=True, help=T("백업을 만들 폴더 (그 안에 _backup_save\\시각)", "Folder to make backups in (_backup_save\\<time> inside it)"))
+    ap.add_argument("--check", action="store_true", help=T("옮기지 않고 확인만", "Only check, do not move"))
+    ap.add_argument("--game", help=T("게임 폴더 (스팀 에뮬 사용 여부 확인용)", "Game folder (to check whether the Steam emulator is used)"))
+    ap.add_argument("--steam-root", help=T("스팀 폴더 직접 지정 (시험용)", "Steam folder override (for testing)"))
     a = ap.parse_args()
 
     root = a.steam_root or steam_root()
     if not root:
-        raise Fail("스팀 설치 폴더를 찾지 못했습니다")
+        raise Fail(T("스팀 설치 폴더를 찾지 못했습니다", "Could not find the Steam install folder"))
     acc = pick_account(root)
     sid = STEAMID64_BASE + int(acc)          # 베타 세이브를 푸는 키
     beta_dir = os.path.join(root, "userdata", acc, BETA_APPID, SAVE_SUB)
@@ -199,13 +200,13 @@ def main():
         kit_dir, kit_sid = emu
     else:
         kit_dir, kit_sid = os.path.join(root, "userdata", acc, KIT_APPID, SAVE_SUB), sid
-    print("스팀 계정      : %s" % acc)
-    print("베타 세이브    : %s" % beta_dir)
-    print("키트 세이브    : %s%s" % (kit_dir, "  (스팀 에뮬)" if emu else ""))
+    print(T("스팀 계정      : %s", "Steam account : %s") % acc)
+    print(T("베타 세이브    : %s", "Beta save     : %s") % beta_dir)
+    print(T("키트 세이브    : %s%s", "Kit save      : %s%s") % (kit_dir, T("  (스팀 에뮬)", "  (Steam emu)") if emu else ""))
 
     if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
-        raise Fail("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 "
-                   "타이틀 화면까지 들어갔다가 끈 뒤 다시 하세요.")
+        raise Fail(T("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 "
+                   "타이틀 화면까지 들어갔다가 끈 뒤 다시 하세요.", "No kit save yet. Start the game once with [2] Start, go to the title screen, quit, then try again."))
     check_system(kit_dir, kit_sid)
 
     # 키트 쪽 헌터 ID: 키트로 만든 캐릭터가 있으면 그 값, 없으면 서버 고정값
@@ -230,7 +231,7 @@ def main():
             continue
         guid, short = ids
         if len(guid) != len(kit_ids[0]) or len(short) != len(kit_ids[1]):
-            raise Fail("헌터 ID 길이가 달라 바꿀 수 없습니다")
+            raise Fail(T("헌터 ID 길이가 달라 바꿀 수 없습니다", "Hunter ID length differs, cannot replace"))
         new = plain
         for old_s, new_s in ((guid, kit_ids[0]), (short, kit_ids[1])):
             new = new.replace(old_s.encode("utf-16le"), new_s.encode("utf-16le"))
@@ -240,12 +241,12 @@ def main():
         except Exception:
             ok = False
         if not ok:
-            raise Fail("%s 내용을 읽지 못했습니다 (베타 세이브가 손상됐을 수 있음). 키트 세이브는 그대로입니다" % f)
+            raise Fail(T("%s 내용을 읽지 못했습니다 (베타 세이브가 손상됐을 수 있음). 키트 세이브는 그대로입니다", "Could not read %s (the beta save may be damaged). The kit save is unchanged") % f)
         jobs.append((f, new, flavor, short))
-        print("옮길 캐릭터    : %s (베타 헌터 ID %s -> %s)" % (f, short, kit_ids[1]))
+        print(T("옮길 캐릭터    : %s (베타 헌터 ID %s -> %s)", "Character     : %s (beta hunter ID %s -> %s)") % (f, short, kit_ids[1]))
 
     if not jobs:
-        raise Fail("베타 세이브에 캐릭터가 없습니다")
+        raise Fail(T("베타 세이브에 캐릭터가 없습니다", "No character in the beta save"))
     if a.check:
         return 0
 
@@ -254,13 +255,13 @@ def main():
     for f, plain, flavor, _ in jobs:
         enc = sc.encrypt_file(plain, kit_sid, flavor)
         if sc.decrypt_file(enc, kit_sid)[0] != plain:
-            raise Fail("%s 다시 암호화한 결과가 맞지 않아 중단합니다 (키트 세이브는 그대로)" % f)
+            raise Fail(T("%s 다시 암호화한 결과가 맞지 않아 중단합니다 (키트 세이브는 그대로)", "Re-encrypting %s did not verify, stopping (kit save unchanged)") % f)
         out.append((f, enc))
 
     # 2) 키트 세이브 백업
     ensure_game_closed()
     bdir = backup_kit(a.backup_root, kit_dir)
-    print("키트 세이브 백업: %s" % bdir)
+    print(T("키트 세이브 백업: %s", "Kit save backup: %s") % bdir)
 
     # 3) 교체
     for f, enc in out:
@@ -269,7 +270,7 @@ def main():
         with open(tmp, "wb") as fh:
             fh.write(enc)
         os.replace(tmp, dst)
-        print("넣음           : %s" % f)
+        print(T("넣음           : %s", "Written to    : %s") % f)
     return 0
 
 
@@ -277,14 +278,14 @@ if __name__ == "__main__":
     try:
         rc = main()
     except Fail as e:
-        print("[실패] " + str(e))
+        print(T("[실패] ", "[FAIL] ") + str(e))
         rc = 1
     except (EOFError, KeyboardInterrupt):
-        print("[중단] 중단했습니다 (세이브는 바뀌지 않았습니다)")
+        print(T("[중단] 중단했습니다 (세이브는 바뀌지 않았습니다)", "[STOP] Stopped (the save was not changed)"))
         rc = 1
     except Exception as e:
         import traceback
         traceback.print_exc()
-        print("[실패] 예상하지 못한 오류: %s: %s (세이브는 바뀌지 않았습니다)" % (type(e).__name__, e))
+        print(T("[실패] 예상하지 못한 오류: %s: %s (세이브는 바뀌지 않았습니다)", "[FAIL] Unexpected error: %s: %s (the save was not changed)") % (type(e).__name__, e))
         rc = 1
     raise SystemExit(rc)

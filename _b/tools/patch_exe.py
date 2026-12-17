@@ -31,6 +31,7 @@
   그런 계정은 --uninstall 로 원본 상태로 두고 steam://rungameid/3065170 으로 실행한다.
 """
 
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import os
 import sys
@@ -56,7 +57,7 @@ APPID = "2246340"
 def read_state(game):
     exe = os.path.join(game, EXE_NAME)
     if not os.path.exists(exe):
-        print("파일이 없습니다: %s" % exe)
+        print(T("파일이 없습니다: %s", "File not found: %s") % exe)
         return None
     out = []
     with open(exe, "rb") as f:
@@ -85,11 +86,11 @@ def cmd_status(game):
 def _apply(game, to_patched):
     exe = os.path.join(game, EXE_NAME)
     if not os.path.exists(exe):
-        print("파일이 없습니다: %s" % exe)
+        print(T("파일이 없습니다: %s", "File not found: %s") % exe)
         return 1
     st = read_state(game)
     if any(x[3].startswith("unknown") for x in st):
-        print("게임 버전이 달라서 수정하지 않습니다 (파일은 그대로):")
+        print(T("게임 버전이 달라서 수정하지 않습니다 (파일은 그대로):", "Different game version, not patching (files unchanged):"))
         cmd_status(game)
         return 2
     changed = 0
@@ -103,7 +104,7 @@ def _apply(game, to_patched):
                 f.seek(off)
                 f.write(bytes.fromhex(target))
                 changed += 1
-    print(("게임 수정 완료" if to_patched else "원래대로 되돌림") + ": %d곳 바뀜" % changed)
+    print((T("게임 수정 완료", "Game patched") if to_patched else T("원래대로 되돌림", "Restored the original")) + T(": %d곳 바뀜", ": %d spots changed") % changed)
     return 0
 
 
@@ -111,7 +112,7 @@ def write_appid(game):
     p = os.path.join(game, "steam_appid.txt")
     with open(p, "w", encoding="ascii", newline="") as f:
         f.write(APPID)
-    print("steam_appid.txt 만듦 = " + APPID)
+    print(T("steam_appid.txt 만듦 = ", "created steam_appid.txt = ") + APPID)
 
 
 def remove_appid(game):
@@ -123,9 +124,9 @@ def remove_appid(game):
         cur = f.read().strip()
     if cur == APPID:
         os.remove(p)
-        print("steam_appid.txt 지움")
+        print(T("steam_appid.txt 지움", "deleted steam_appid.txt"))
     else:
-        print("steam_appid.txt 는 이 도구가 만든 것이 아니라 그대로 둠 (값 %s)" % cur)
+        print(T("steam_appid.txt 는 이 도구가 만든 것이 아니라 그대로 둠 (값 %s)", "steam_appid.txt was not made by this tool, leaving it (value %s)") % cur)
 
 
 def cmd_mode(game):
@@ -163,13 +164,13 @@ def main():
     ap.add_argument("--game", required=True)
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--mode", action="store_true",
-                    help="patched / original / partial / unknown / missing 한 단어 출력")
+                    help=T("patched / original / partial / unknown / missing 한 단어 출력", "prints one word: patched / original / partial / unknown / missing"))
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--restore", action="store_true")
     ap.add_argument("--install", action="store_true",
-                    help="apply + steam_appid.txt=2246340 만들기")
+                    help=T("apply + steam_appid.txt=2246340 만들기", "apply + create steam_appid.txt=2246340"))
     ap.add_argument("--uninstall", action="store_true",
-                    help="restore + steam_appid.txt 지우기 (스팀으로 실행하는 상태)")
+                    help=T("restore + steam_appid.txt 지우기 (스팀으로 실행하는 상태)", "restore + delete steam_appid.txt (state for running via Steam)"))
     a = ap.parse_args()
 
     if a.status:

@@ -11,6 +11,9 @@
 用法：python _b/selftest.py [--host 127.0.0.2] [--port 443]
 """
 
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "tools"))
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
 import json
 import os
@@ -81,16 +84,16 @@ def one_request(domain, host, port, path, payload):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.2",
-                    help="서버 주소")
+                    help=T("서버 주소", "Server address"))
     ap.add_argument("--port", type=int, default=443)
     args = ap.parse_args()
 
     if not os.path.exists(CA):
-        print("인증서 파일이 없습니다: %s\n먼저 메뉴 [1] 설치를 하세요" % CA)
+        print(T("인증서 파일이 없습니다: %s\n먼저 메뉴 [1] 설치를 하세요", "Certificate file not found: %s\nRun menu [1] Install first") % CA)
         return 2
 
     print("=" * 74)
-    print("서버 자가 점검  (%s:%d)" % (args.host, args.port))
+    print(T("서버 자가 점검  (%s:%d)", "Server self check  (%s:%d)") % (args.host, args.port))
     print("=" * 74)
 
     ok = True
@@ -100,11 +103,11 @@ def main():
                 d, args.host, args.port, "/__selftest__", {"probe": d, "n": 1}
             )
         except ssl.SSLCertVerificationError as e:
-            print("  [FAIL] %-40s 인증서 확인 실패: %s" % (d, e))
+            print(T("  [FAIL] %-40s 인증서 확인 실패: %s", "  [FAIL] %-40s certificate check failed: %s") % (d, e))
             ok = False
             continue
         except Exception as e:
-            print("  [FAIL] %-40s 접속 실패: %s" % (d, e))
+            print(T("  [FAIL] %-40s 접속 실패: %s", "  [FAIL] %-40s connection failed: %s") % (d, e))
             ok = False
             continue
 
@@ -116,20 +119,20 @@ def main():
             ok = False
 
     print()
-    print("기록 폴더:")
+    print(T("기록 폴더:", "Capture folder:"))
     if os.path.isdir(CAPTURE):
         total = 0
         for root, dirs, files in os.walk(CAPTURE):
             n = len([f for f in files if f.endswith(".meta.json") and not f.endswith(".resp.meta.json")])
             if n:
-                print("  %-58s %d개" % (root.replace(CAPTURE, "capture"), n))
+                print(T("  %-58s %d개", "  %-58s %d") % (root.replace(CAPTURE, "capture"), n))
                 total += n
-        print("  합계 %d개" % total)
+        print(T("  합계 %d개", "  total %d") % total)
         if total == 0:
-            print("  !! 기록 파일이 없습니다 (서버 로그 확인)")
+            print(T("  !! 기록 파일이 없습니다 (서버 로그 확인)", "  !! no capture file (check the server log)"))
             ok = False
     else:
-        print("  !! capture 폴더가 없습니다")
+        print(T("  !! capture 폴더가 없습니다", "  !! capture folder missing"))
         ok = False
 
     print()
