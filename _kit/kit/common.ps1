@@ -485,7 +485,9 @@ function Get-UpdateInfo([switch]$Force) {
     if (-not $Force -and (Test-Path -LiteralPath $cache)) {
         try {
             $c = [System.IO.File]::ReadAllText($cache) | ConvertFrom-Json
-            if (((Get-Date) - [datetime]$c.checked).TotalHours -lt 6) { $rel = $c }
+            # 성공한 확인은 6시간, 실패(인터넷 끊김·GitHub 일시 오류)는 30분만 믿는다
+            $ttl = if ($c.tag) { 6 } else { 0.5 }
+            if (((Get-Date) - [datetime]$c.checked).TotalHours -lt $ttl) { $rel = $c }
         } catch { $rel = $null }
     }
     if (-not $rel) {

@@ -68,6 +68,7 @@ if ($isGit) {
     if ($rc -ne 0) { Stop-Here "git pull 에 실패했습니다. 위 메시지를 확인하세요" }
 } else {
     $upd = Get-UpdateInfo   # 방금 확인 단계가 받아 둔 정보
+    if (-not $upd) { $upd = Get-UpdateInfo -Force }
     if (-not $upd) { Stop-Here "새 버전 정보를 받지 못했습니다 (인터넷 연결 확인)" }
     $tmp = Join-Path $env:TEMP ("mhw_update_" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
