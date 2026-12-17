@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+키트 세이브 초기화 (메뉴 [7] 초기화 안에서 물어본 뒤 실행).
+
+지우는 것: 키트가 쓰는 캐릭터·설정 파일(SS4_*)만.
+  - <스팀>\\userdata\\<계정>\\2246340\\remote\\win64_save\\SS4_*
+  - %APPDATA%\\GSE Saves\\2246340\\remote\\win64_save\\SS4_*   (스팀 에뮬을 썼던 경우)
+절대 안 지우는 것: 본편 세이브(data00-1.bin, data001Slot.bin, SS1_* 등), 정식 베타 세이브(3065170 폴더).
+지우기 전에 <키트>\\_backup_save\\<시각> 에 먼저 백업한다.
+
+  python reset_save.py --backup-root <키트 폴더> --list     # 지울 파일만 보여 줌
+  python reset_save.py --backup-root <키트 폴더> --delete   # 백업 후 삭제
+"""
+
+import argparse
+import glob
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from beta_save import Fail, KIT_APPID, SAVE_SUB, steam_root, backup_kit, ensure_game_closed  # noqa: E402
+
+
+def targets(root):
+    dirs = []
+    if root:
+        dirs += glob.glob(os.path.join(root, "userdata", "*", KIT_APPID, SAVE_SUB))
+    appdata = os.environ.get("APPDATA", "")
+    if appdata:
+        dirs.append(os.path.join(appdata, "GSE Saves", KIT_APPID, SAVE_SUB))
+    out = []
+    for d in dirs:
+        files = sorted(p for p in glob.glob(os.path.join(d, "SS4_*"))
+                       if os.path.isfile(p) and os.path.basename(p).startswith("SS4_"))
+        if files:
+            out.append((d, files))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--backup-root", required=True)
+    ap.add_argument("--steam-root")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--list", action="store_true")
+    g.add_argument("--delete", action="store_true")
+    a = ap.parse_args()
+
+    found = targets(a.steam_root or steam_root())
+    if not found:
+        print("지울 키트 세이브가 없습니다")
+        return 0
+    for d, files in found:
+        print("키트 세이브 폴더: %s" % d)
+        print("  파일 %d개: %s" % (len(files), ", ".join(os.path.basename(f) for f in files)))
+    if a.list:
+        return 0
+
+    ensure_game_closed()
+    for d, files in found:
+        bdir = backup_kit(a.backup_root, d)
+        # 백업이 다 됐는지 확인한 뒤에만 지운다
+        for f in files:
+            b = os.path.join(bdir, os.path.basename(f))
+            if not os.path.exists(b) or os.path.getsize(b) != os.path.getsize(f):
+                raise Fail("백업을 확인하지 못해 지우지 않았습니다: %s" % f)
+        for f in files:
+            os.remove(f)
+        print("백업: %s" % bdir)
+        print("지움: %d개 (%s)" % (len(files), d))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        rc = main()
+    except Fail as e:
+        print("[실패] " + str(e))
+        rc = 1
+    except Exception as e:
+        print("[실패] 예상하지 못한 오류: %s: %s (세이브는 지우지 않았습니다)" % (type(e).__name__, e))
+        rc = 1
+    raise SystemExit(rc)

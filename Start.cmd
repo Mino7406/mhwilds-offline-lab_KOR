@@ -84,8 +84,8 @@ echo   [2]  시작            가짜 서버 + hosts 켜고 게임 실행 (게임
 echo   [3]  정지            가짜 서버 끄기 + hosts 되돌리기
 echo   [4]  베타 세이브     정식 베타 때 캐릭터를 이어서 가져오기
 echo   [5]  본편 세이브     본편의 장비·아이템·돈을 키트 캐릭터에 합치기 (본편 세이브는 안 바뀜)
-echo   [6]  실행 방식       exe 직접 실행 / 스팀으로 실행 (켜자마자 튕길 때)
-echo   [7]  제거            hosts / 인증서 되돌리기
+echo   [6]  실행 방식       지금: %ST_MODE%
+echo   [7]  초기화          게임·PC 설정을 전부 원래대로 (다음 베타·정식 출시 전에, 세이브는 그대로)
 echo   [8]  업데이트        새 버전 확인하고 받기
 echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 / 로그 폴더
 echo   [0]  끝내기
@@ -153,6 +153,7 @@ set "ST_STUB=꺼짐"
 set "ST_HOSTS=안 됨"
 set "ST_CA=안 됨"
 set "ST_UPD="
+set "ST_MODE=exe 직접 실행 (기본)"
 rem 缓存文件带本进程 PID，避免同时开两个窗口时互相占用同一个文件
 set "ST_FILE=%TEMP%\_kit_st_%RANDOM%%RANDOM%.txt"
 %PS% "%KITPS%\status.ps1" -Quick >"%ST_FILE%" 2>nul
@@ -162,6 +163,7 @@ if exist "%ST_FILE%" (
     if "%%a"=="HOSTS" set "ST_HOSTS=%%b"
     if "%%a"=="CA"    set "ST_CA=%%b"
     if "%%a"=="UPDATE" set "ST_UPD=%%b"
+    if "%%a"=="MODE" set "ST_MODE=%%b"
   )
   del "%ST_FILE%" >nul 2>&1
 )

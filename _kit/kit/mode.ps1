@@ -24,16 +24,16 @@ Write-Info ("게임 폴더    : " + $game)
 Write-Info ("지금 방식    : " + $(switch ($pref) { "steam" { "스팀으로 실행" } "shortcut" { "스팀 바로가기로 실행 (패드용)" } default { "exe 직접 실행 (기본)" } }))
 Write-Info ("게임 파일    : " + $pmText)
 Write-Info ""
-Write-Info "  [1] exe 직접 실행 (기본)"
+Write-Info ("  [1] exe 직접 실행 (기본)" + $(if ($pref -eq "direct") { "      ← 지금" } else { "" }))
 Write-Info "      스팀 플레이 버튼을 누르면 '게임이 출시되지 않음'이 뜨는 계정용."
 Write-Info "      게임 실행 파일을 3곳 고치고 steam_appid.txt 를 만듭니다."
 Write-Info ""
-Write-Info "  [2] 스팀으로 실행"
+Write-Info ("  [2] 스팀으로 실행" + $(if ($pref -eq "steam") { "               ← 지금" } else { "" }))
 Write-Info "      스팀 플레이 버튼으로 베타가 아직 켜지는 계정용."
 Write-Info "      [1] 방식에서 켜자마자(크래시 보고 창) 튕기면 이쪽을 쓰세요."
 Write-Info "      게임 파일을 원본으로 되돌리고, 게임은 스팀을 통해 켭니다."
 Write-Info ""
-Write-Info "  [3] 스팀 바로가기로 실행 (패드용)"
+Write-Info ("  [3] 스팀 바로가기로 실행 (패드용)" + $(if ($pref -eq "shortcut") { "  ← 지금" } else { "" }))
 Write-Info "      [1] 과 같지만, 스팀에 「비 Steam 게임」으로 추가한 바로가기로 켭니다."
 Write-Info "      스팀이 게임에 붙어서 PS·스위치·일반 패드도 스팀 입력으로 쓸 수 있습니다."
 Write-Info "      (Xbox 패드는 [1] 에서도 보통 그냥 됩니다)"
