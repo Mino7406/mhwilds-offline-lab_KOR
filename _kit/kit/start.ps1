@@ -113,7 +113,7 @@ if (Test-GameRunning) {
         if ($pm -and $pm -ne "patched") {
             Write-Warn2 ("게임 파일 수정 상태가 '" + $pm + "' 입니다. 게임이 바로 꺼지면 [1] 설치를 다시 하세요 (무결성 확인 후에는 꼭).")
         }
-        Write-Info ("게임 실행: " + $exe)
+        if ((Get-LaunchPref) -eq "shortcut") { Write-Info "게임 실행: 스팀 바로가기 (패드용)" } else { Write-Info ("게임 실행: " + $exe) }
         Start-GameByPref $game
         Write-Ok "게임을 켰습니다"
         Write-Info "  켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면 메뉴 [6] → 2 (스팀으로 실행)."

@@ -161,7 +161,13 @@ if (-not $game) {
         elseif ($pm -eq "unknown") { Fail "게임 실행 파일 버전 다름" "지원하지 않는 버전" "스팀에서 무결성 검사" }
         else { Fail "실행 방식과 게임 파일이 안 맞음" ("스팀으로 실행인데 게임 파일 상태가 " + $pm) "Start.cmd → 6 → 2 다시" }
     } else {
-    Pass "실행 방식" "exe 직접 실행 (기본) - 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지면 Start.cmd → 6 → 2"
+    if ($pref -eq "shortcut") {
+        $sc = Find-GameShortcut $game
+        if ($sc) { Pass "실행 방식" ("스팀 바로가기로 실행 (패드용) - 바로가기: " + $sc.Name) }
+        else { Warn "스팀 바로가기 없음" "실행 방식은 '스팀 바로가기'인데 바로가기를 못 찾아 exe 로 켭니다. 스팀 → 게임 추가 → 비 Steam 게임 추가 → MonsterHunterWilds.exe, 그 뒤 스팀 재시작" }
+    } else {
+    Pass "실행 방식" "exe 직접 실행 (기본) - 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지면 Start.cmd → 6 → 2 · 패드가 안 되면 6 → 3"
+    }
     if (Test-Path $appid) {
         $v = (Get-Content $appid -Raw).Trim()
         if ($v -eq "2246340") { Pass "steam_appid.txt" $v } else { Warn "steam_appid.txt 값이 다름" $v }

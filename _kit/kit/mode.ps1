@@ -21,7 +21,7 @@ $pmText = switch ($pm) {
     default    { "확인 못 함" }
 }
 Write-Info ("게임 폴더    : " + $game)
-Write-Info ("지금 방식    : " + $(if ($pref -eq "steam") { "스팀으로 실행" } else { "exe 직접 실행 (기본)" }))
+Write-Info ("지금 방식    : " + $(switch ($pref) { "steam" { "스팀으로 실행" } "shortcut" { "스팀 바로가기로 실행 (패드용)" } default { "exe 직접 실행 (기본)" } }))
 Write-Info ("게임 파일    : " + $pmText)
 Write-Info ""
 Write-Info "  [1] exe 직접 실행 (기본)"
@@ -33,9 +33,14 @@ Write-Info "      스팀 플레이 버튼으로 베타가 아직 켜지는 계�
 Write-Info "      [1] 방식에서 켜자마자(크래시 보고 창) 튕기면 이쪽을 쓰세요."
 Write-Info "      게임 파일을 원본으로 되돌리고, 게임은 스팀을 통해 켭니다."
 Write-Info ""
+Write-Info "  [3] 스팀 바로가기로 실행 (패드용)"
+Write-Info "      [1] 과 같지만, 스팀에 「비 Steam 게임」으로 추가한 바로가기로 켭니다."
+Write-Info "      스팀이 게임에 붙어서 PS·스위치·일반 패드도 스팀 입력으로 쓸 수 있습니다."
+Write-Info "      (Xbox 패드는 [1] 에서도 보통 그냥 됩니다)"
+Write-Info ""
 $sel = Read-Host "  번호 선택 (그냥 엔터 = 돌아가기)"
 
-if (($sel -eq "1" -or $sel -eq "2") -and (Test-GameRunning)) {
+if (($sel -in @("1", "2", "3")) -and (Test-GameRunning)) {
     Write-Err2 "먼저 게임을 완전히 끄세요"
     return
 }
@@ -67,6 +72,24 @@ switch ($sel) {
         } else {
             Write-Err2 "게임 파일을 원본으로 되돌리지 못했습니다."
             Write-Info "  스팀 → 게임 우클릭 → 속성 → 설치된 파일 → '게임 파일 무결성 확인' 을 한 뒤 다시 하세요."
+        }
+    }
+    "3" {
+        Invoke-Patch "--install"
+        if ((Get-GamePatchMode $game) -ne "patched") {
+            Write-Err2 "게임 파일을 고치지 못했습니다. 위 메시지를 확인하세요."
+            break
+        }
+        Set-LaunchPref "shortcut"
+        Write-Ok "스팀 바로가기 실행 방식으로 바꿨습니다."
+        $sc = Find-GameShortcut $game
+        if ($sc) {
+            Write-Ok ("스팀 바로가기 찾음: " + $sc.Name + "  (계정 " + $sc.Account + ")")
+            Write-Info "  이제 [2] 시작을 누르면 이 바로가기로 게임이 켜집니다."
+        } else {
+            Write-Warn2 "아직 스팀에서 게임 바로가기를 찾지 못했습니다."
+            Write-ShortcutHowTo $game
+            Write-Info "  바로가기가 없으면 [2] 시작은 지금처럼 exe 로 바로 켭니다."
         }
     }
     default { Write-Info "돌아갑니다" }

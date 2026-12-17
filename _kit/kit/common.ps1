@@ -503,6 +503,8 @@ function Stop-HostsSession([switch]$Quiet) {
 # steam  : exe 원본 그대로, 스팀(steam://rungameid/3065170)으로 실행
 #          스팀 플레이 버튼으로 베타가 아직 켜지는 계정용. 이런 계정은 direct 로 하면
 #          로그인 단계(system.json 다음)에서 튕길 수 있다.
+# shortcut: direct 와 같은 수정된 exe 를, 스팀에 추가한 「비 Steam 게임」 바로가기로 켠다.
+#          스팀이 게임에 붙어서 Steam Input(PS·스위치·일반 패드 변환)이 동작한다. 패드용.
 # 선택은 _b\launch_mode.txt 에 저장한다 (없으면 direct).
 $BETA_APPID = "3065170"
 
@@ -511,6 +513,7 @@ function Get-LaunchPref {
     if (Test-Path -LiteralPath $f) {
         $v = ([System.IO.File]::ReadAllText($f)).Trim().ToLower()
         if ($v -eq "steam") { return "steam" }
+        if ($v -eq "shortcut") { return "shortcut" }
     }
     return "direct"
 }
@@ -539,11 +542,48 @@ function Get-GamePatchMode([string]$game) {
     }
 }
 
+# 스팀에 비 Steam 게임으로 추가한 MonsterHunterWilds.exe 바로가기 찾기.
+# 찾으면 @{ GameId; Name; Account } 아니면 $null. shortcuts.vdf 는 읽기만 한다.
+function Find-GameShortcut([string]$game) {
+    $py = Get-PythonExe
+    $tool = Join-Path (Get-KitPaths).Tools "steam_shortcut.py"
+    if (-not $py -or -not $game -or -not (Test-Path -LiteralPath $tool)) { return $null }
+    $steam = $null; $acc = ""
+    try { $steam = (Get-ItemProperty "HKCU:\Software\Valve\Steam" -ErrorAction Stop).SteamPath } catch { }
+    if (-not $steam) { return $null }
+    try { $au = (Get-ItemProperty "HKCU:\Software\Valve\Steam\ActiveProcess" -ErrorAction Stop).ActiveUser; if ($au) { $acc = [string]$au } } catch { }
+    $exe = [IO.Path]::Combine($game, "MonsterHunterWilds.exe")
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = (& $py $tool --steam-root $steam --exe $exe --account $acc 2>$null | Out-String).Trim()
+        $j = $out | ConvertFrom-Json
+        if ($j.found) { return @{ GameId = [string]$j.gameid; Name = [string]$j.name; Account = [string]$j.account } }
+    } catch { } finally { $ErrorActionPreference = $prev }
+    return $null
+}
+
+function Write-ShortcutHowTo([string]$game) {
+    Write-Info "  스팀에 게임을 「비 Steam 게임」으로 한 번만 추가해 주세요:"
+    Write-Info "    1) 스팀 왼쪽 아래 「+ 게임 추가」 → 「비 Steam 게임 추가...」"
+    Write-Info "    2) 「찾아보기」 → 아래 파일 선택 → 「선택한 프로그램 추가」"
+    Write-Info ("       " + [IO.Path]::Combine($game, "MonsterHunterWilds.exe"))
+    Write-Info "    3) 추가한 뒤 스팀을 완전히 껐다 켜면 확실합니다 (스팀이 바로가기를 파일에 저장)"
+    Write-Info "  패드 설정은 라이브러리에서 그 바로가기 → 톱니 → 컨트롤러 설정에서 바꿀 수 있습니다."
+}
+
 # 실행 방식에 맞게 게임을 켠다.
 function Start-GameByPref([string]$game) {
-    if ((Get-LaunchPref) -eq "steam") {
+    $pref = Get-LaunchPref
+    if ($pref -eq "steam") {
         Start-Process ("steam://rungameid/" + $BETA_APPID) | Out-Null
+    } elseif ($pref -eq "shortcut" -and ($sc = Find-GameShortcut $game)) {
+        Start-Process ("steam://rungameid/" + $sc.GameId) | Out-Null
     } else {
+        if ($pref -eq "shortcut") {
+            Write-Warn2 "스팀에서 게임 바로가기를 찾지 못해 exe 로 바로 켭니다 (패드 변환은 안 됨)."
+            Write-ShortcutHowTo $game
+        }
         $exe = Join-Path $game "MonsterHunterWilds.exe"
         Start-Process -FilePath $exe -WorkingDirectory $game | Out-Null
     }
