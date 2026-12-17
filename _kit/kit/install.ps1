@@ -10,7 +10,7 @@ Write-Head "설치"
 Write-Info "[1/5] 파이썬 확인"
 $py = Get-PythonExe
 if (-not $py) {
-    Write-Err2 "파이썬을 찾을 수 없습니다. python.org 에서 Python 3.11 이상을 설치하면서 'Add python.exe to PATH' 를 체크하세요."
+    Write-Err2 "파이썬을 찾을 수 없습니다. python.org 에서 Python 3.11 이상을 설치한 뒤 이 창을 닫고 Start.cmd 를 다시 열어 [1] 을 하세요."
     return
 }
 $bundled = ($py -like "*\_runtime\python\*")
@@ -26,7 +26,7 @@ if (-not $depsOk) {
     $ErrorActionPreference = $prevEap
     $depsOk = Test-PythonImport "import msgpack, h2, cryptography"
 }
-if ($depsOk) { Write-Ok "파이썬 부품 준비됨 (msgpack, h2, cryptography)" } else { Write-Err2 "부품 설치 실패. PowerShell 에서 pip install msgpack h2 cryptography 를 직접 실행해 보세요" }
+if ($depsOk) { Write-Ok "파이썬 부품 준비됨 (msgpack, h2, cryptography)" } else { Write-Err2 "부품 설치 실패. 인터넷 연결을 확인하고 [1] 을 다시 하세요. 계속 안 되면 진단.cmd 를 실행하세요" }
 
 # ---- 2. 证书 ----
 Write-Info "[2/5] 인증서 만들기 (있으면 그대로 사용)"

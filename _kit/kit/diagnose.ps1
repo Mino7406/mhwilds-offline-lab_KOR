@@ -43,12 +43,12 @@ if (Test-Path $startCmd) {
 Section "2. 파이썬"
 $py = Get-PythonExe
 if (-not $py) {
-    Fail "파이썬 없음" "python을 찾을 수 없습니다" "python.org에서 설치하면서 'Add python.exe to PATH' 체크"
+    Fail "파이썬 없음" "설치된 파이썬(3.9 이상)을 찾지 못했습니다" "python.org에서 Python 3.11 이상 설치 후 Start.cmd 를 다시 열어 [1]"
 } else {
     $ver = (& $py -c "import sys;print('%d.%d.%d'%sys.version_info[:3])" 2>$null)
     Pass "파이썬" ($ver + "  " + $py)
     if (Test-PythonImport "import msgpack, h2, cryptography") { Pass "부품 (msgpack, h2, cryptography)" }
-    else { Fail "부품 없음" "msgpack/h2/cryptography 중 일부가 없습니다" "PowerShell에서 pip install msgpack h2 cryptography" }
+    else { Fail "부품 없음" "msgpack/h2/cryptography 중 일부가 없습니다" ("PowerShell에서: & '" + $py + "' -m pip install msgpack h2 cryptography") }
 }
 
 # ---- 3. 인증서 ----

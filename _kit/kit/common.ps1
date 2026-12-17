@@ -256,12 +256,51 @@ function Test-HostsValid {
 # ---- Python 解释器 ----
 # 发布包自带 _runtime\python（嵌入版 Python + 依赖），优先用它；
 # 没有时才退回 PATH 里的 python。
+# 파이썬 찾기. PATH 에 없어도(설치 때 'Add python.exe to PATH' 를 안 눌러도) 찾는다.
+# Windows 에 기본으로 있는 Microsoft Store 안내용 가짜 python.exe 는 실행해 보면 걸러진다.
+$script:KitPythonExe = $null
+function Test-PythonCandidate {
+    param([string]$Exe)
+    if (-not $Exe -or -not (Test-Path -LiteralPath $Exe)) { return $null }
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = (& $Exe -c "import sys;print('__PY__'+str(sys.version_info[0]*100+sys.version_info[1])+'|'+sys.executable)" 2>$null | Out-String)
+    } catch { $out = "" } finally { $ErrorActionPreference = $prev }
+    if ($out -match "__PY__(\d+)\|(.+)") {
+        if ([int]$Matches[1] -ge 309) { return $Matches[2].Trim() }
+    }
+    return $null
+}
 function Get-PythonExe {
+    if ($script:KitPythonExe) { return $script:KitPythonExe }
     $root = (Get-KitPaths).Root
     $cand = Join-Path $root "_runtime\python\python.exe"
-    if (Test-Path -LiteralPath $cand) { return $cand }
-    $cmd = Get-Command python -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
+    if (Test-Path -LiteralPath $cand) { $script:KitPythonExe = $cand; return $cand }
+    $list = New-Object System.Collections.Generic.List[string]
+    # 1) PATH 의 python (Store 안내용 가짜는 뒤로 미룬다)
+    $onPath = @(Get-Command python -All -CommandType Application -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+    $onPath | Where-Object { $_ -notlike "*\WindowsApps\*" } | ForEach-Object { $list.Add($_) }
+    # 2) py 실행기 (python.org 설치 시 기본으로 깔림, PATH 체크와 무관)
+    $pyl = Get-Command py -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pyl) {
+        $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+        try { $e = (& $pyl.Source -3 -c "import sys;print(sys.executable)" 2>$null | Select-Object -First 1) } catch { $e = $null } finally { $ErrorActionPreference = $prev }
+        if ($e) { $list.Add(([string]$e).Trim()) }
+    }
+    # 3) 기본 설치 폴더 (새 버전 먼저)
+    foreach ($base in @((Join-Path $env:LOCALAPPDATA "Programs\Python"), $env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+        if (-not $base -or -not (Test-Path -LiteralPath $base)) { continue }
+        Get-ChildItem -LiteralPath $base -Directory -Filter "Python3*" -ErrorAction SilentlyContinue |
+            Sort-Object { [int](($_.Name -replace '\D', '') + '0') } -Descending |
+            ForEach-Object { $list.Add((Join-Path $_.FullName "python.exe")) }
+    }
+    # 4) 마지막으로 WindowsApps (Store 에서 설치한 진짜 파이썬일 수도 있음)
+    $onPath | Where-Object { $_ -like "*\WindowsApps\*" } | ForEach-Object { $list.Add($_) }
+    foreach ($c in $list) {
+        $ok = Test-PythonCandidate $c
+        if ($ok) { $script:KitPythonExe = $ok; return $ok }
+    }
     return $null
 }
 
