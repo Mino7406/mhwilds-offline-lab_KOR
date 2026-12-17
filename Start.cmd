@@ -93,7 +93,7 @@ echo   [5]  본편 세이브     본편의 장비·아이템·돈을 키트 캐�
 echo.
 echo   ■ 설정
 echo   [6]  실행 방식       지금: %ST_MODE%
-echo   [7]  초기화          게임·PC 설정을 전부 원래대로 (다음 베타·정식 출시 전에, 세이브는 그대로)
+echo   [7]  초기화          이 도구가 바꾼 것을 모두 되돌리기 (다음 베타·정식 출시 전에 해 주세요)
 echo   [8]  업데이트        새 버전 확인하고 받기
 echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 / 로그 폴더
 echo.
@@ -115,7 +115,7 @@ echo   [5]  Main save       merge main-game gear, items, money into the kit char
 echo.
 echo   ■ Settings
 echo   [6]  Launch mode     now: %ST_MODE%
-echo   [7]  Reset           undo all game/PC changes (before the next beta or full release; saves kept)
+echo   [7]  Reset           undo everything this tool changed (do this before the next beta or full release)
 echo   [8]  Update          check for and download a new version
 echo   [9]  Advanced        detailed status / Steam emu / time and period / log folder
 echo.
