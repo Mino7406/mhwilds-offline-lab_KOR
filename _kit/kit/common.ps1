@@ -566,7 +566,11 @@ function Find-GameShortcut([string]$game) {
     $prev = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        $out = (& $py $tool --steam-root $steam --exe $exe --account $acc 2>$null | Out-String).Trim()
+        # 스팀을 막 켠 직후에는 로그인 전이라 계정 값이 0/빈 값이다. 빈 인자는 PowerShell 5.1 이 빼 버려서
+        # 파이썬이 인자 오류로 끝나므로, 계정이 있을 때만 넘긴다 (없으면 모든 계정을 찾음)
+        $pyArgs = @($tool, "--steam-root", $steam, "--exe", $exe)
+        if ($acc -and $acc -ne "0") { $pyArgs += @("--account", $acc) }
+        $out = (& $py @pyArgs 2>$null | Out-String).Trim()
         $j = $out | ConvertFrom-Json
         if ($j.found) { return @{ GameId = [string]$j.gameid; Name = [string]$j.name; Account = [string]$j.account } }
     } catch { } finally { $ErrorActionPreference = $prev }
