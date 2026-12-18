@@ -8,7 +8,7 @@ $py = Get-PythonExe
 if (-not $py) { Write-Err2 (Tr "파이썬을 찾을 수 없습니다. 먼저 [1] 설치를 하세요" "Python not found. Run [1] Install first"); return }
 if (-not (Test-PythonImport "import cryptography")) { Write-Err2 (Tr "파이썬 부품(cryptography)이 없습니다. 먼저 [1] 설치를 하세요" "Python package (cryptography) is missing. Run [1] Install first"); return }
 
-Write-Info (Tr "본편 캐릭터의 무기·방어구·호석·사냥벌레·장식주·아이템·아티아 파츠·덧입기 해금·소지금을" "Merges the main-game character's weapons, armor, talismans, kinsects, decorations, items, Artian parts, layered unlocks and money")
+Write-Info (Tr "본편 캐릭터의 무기·방어구·호석·사냥벌레·장식주·아이템·아티아 파츠·덧입기 장비 해금·소지금을" "Merges the main-game character's weapons, armor, talismans, kinsects, decorations, items, Artian parts, layered unlocks and money")
 Write-Info (Tr "키트 캐릭터에 합칩니다. 키트에 이미 있는 것은 그대로 두고 없는 것만 더합니다." "into the kit character. Things the kit already has stay; only missing ones are added.")
 Write-Info (Tr "본편 세이브는 읽기만 하고 절대 바꾸지 않습니다. 키트 세이브는 바꾸기 전에 백업합니다." "The main-game save is only read, never changed. The kit save is backed up before changing.")
 Write-Info ""

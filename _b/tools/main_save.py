@@ -13,7 +13,7 @@
                        (장식주는 빼서 장식주 상자로, 사냥벌레 연결은 새 위치로 맞춤)
   - 장식주 상자      : 장식주마다 두 쪽 중 많은 개수 + 위에서 뺀 장식주
   - 아티아 파츠      : 종류마다 두 쪽 중 많은 개수
-  - 덧입기 해금      : 방어구·무기 외형 해금 (본편과 베타가 같은 번호를 씀)
+  - 덧입기 장비 해금      : 방어구·무기 외형 해금 (본편과 베타가 같은 번호를 씀)
   - 소지금·포인트    : 두 쪽 중 큰 값
 건드리지 않는 것: 착용 중인 장비, 진행도, 외형, 오트모(아이루) 장비, 이름·헌터 ID
 
@@ -378,6 +378,40 @@ def pouch_arrays(item_cls):
     return []
 
 
+# 방어구 외형 해금 (부위별, 시리즈마다 1비트). 필드 이름을 몰라 해시로 찾는다.
+# 실제 본편 세이브에서 0xEAE35623 은 상자의 남 외형 방어구를, 0xFA3B14A8 은 여 외형 방어구를 전부 덮는 것을 확인.
+# 예전에는 이걸 합치지 않아서 본편 장비는 들어와도 덧입기 장비에서 여캐(또는 남캐) 외형이 안 풀려 있었다.
+ARMOR_LOOK_FLAGS = (0xEAE35623, 0xFA3B14A8)
+
+
+def is_flag(c):
+    return c.has("_Value") and c.has("_MaxElement")
+
+
+def or_flag_tree(src_cls, dst_cls):
+    """같은 해시의 하위 클래스를 따라 내려가며 비트 플래그를 모두 OR. 새로 켠 비트 수."""
+    if is_flag(src_cls) and is_flag(dst_cls):
+        return or_bits(src_cls, dst_cls)
+    n = 0
+    dst_by = {f[0]: f[2] for f in dst_cls.fields}
+    for fh, _t, v in src_cls.fields:
+        dv = dst_by.get(fh)
+        if v[0] == "cls" and dv is not None and dv[0] == "cls":
+            n += or_flag_tree(v[1], dv[1])
+    return n
+
+
+def merge_armor_looks(se, de):
+    sby = {f[0]: f[2] for f in se.fields}
+    dby = {f[0]: f[2] for f in de.fields}
+    n = 0
+    for h in ARMOR_LOOK_FLAGS:
+        sv, dv = sby.get(h), dby.get(h)
+        if sv is not None and dv is not None and sv[0] == "cls" and dv[0] == "cls":
+            n += or_flag_tree(sv[1], dv[1])
+    return n
+
+
 def merge_hunter(src, dst):
     rep = []
     si, di = src.cls("_Item"), dst.cls("_Item")
@@ -402,7 +436,8 @@ def merge_hunter(src, dst):
             for f2 in dw.fields:
                 if f2[0] == fh and f2[2][0] == "cls":
                     n += or_bits(v[1], f2[2][1])
-    rep.append(T("덧입기(방어구·무기 외형) 해금: %d개 새로 켬", "Layered (armor/weapon looks) unlocks: %d newly enabled") % n)
+    rep.append(T("덧입기 장비(방어구·무기 외형) 해금: %d개 새로 켬", "Layered equipment (armor/weapon looks) unlocks: %d newly enabled") % n)
+    rep.append(T("덧입기 장비(방어구 남·여 외형) 해금: %d개 새로 켬", "Layered equipment (armor male/female looks) unlocks: %d newly enabled") % merge_armor_looks(se, de))
 
     merge_money(src, dst, rep)
 
