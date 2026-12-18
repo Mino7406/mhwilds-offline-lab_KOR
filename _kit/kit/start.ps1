@@ -110,6 +110,8 @@ if (Test-GameRunning) {
         Write-Ok (Tr "스팀에 게임 실행을 요청했습니다" "Asked Steam to start the game")
         Write-Info (Tr "  스팀에서 '게임이 출시되지 않음'이 뜨면 메뉴 [6] → 1 (exe 직접 실행)로 바꾸세요." "  If Steam shows 'game not released', switch to menu [6] -> 1 (run exe directly).")
     } elseif (Test-Path $exe) {
+        $sif = Get-SteamInputFixState $game
+        if ($sif -in @("none", "outdated")) { [void](Install-SteamInputFix $game) }
         if ($pm -and $pm -ne "patched") {
             Write-Warn2 ((Tr "게임 파일 수정 상태가 '" "Game patch state is '") + $pm + (Tr "' 입니다. 게임이 바로 꺼지면 [1] 설치를 다시 하세요 (무결성 확인 후에는 꼭)." "'. If the game closes immediately, run [1] Install again (always after an integrity check)."))
         }

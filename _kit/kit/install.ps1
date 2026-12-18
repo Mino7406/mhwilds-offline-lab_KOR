@@ -95,8 +95,10 @@ if ($game -and (Test-Path $patch) -and ((Get-LaunchPref) -eq "steam")) {
     # [6] 에서 '스팀으로 실행'을 고른 사용자: 게임 파일을 고치지 않는다
     Write-Ok (Tr "실행 방식이 '스팀으로 실행'이라 게임 파일을 고치지 않습니다 (바꾸려면 메뉴 [6])" "Launch mode is 'Run via Steam', so game files are not patched (change it in menu [6])")
     & $py $patch --game $game --uninstall 2>&1 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
+    [void](Uninstall-SteamInputFix $game -Quiet)
 } elseif ($game -and (Test-Path $patch)) {
     & $py $patch --game $game --install 2>&1 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
+    [void](Install-SteamInputFix $game)
     Write-Info (Tr "  참고: 이 방식으로 켰을 때 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면, 메뉴 [6] 에서 '스팀으로 실행'을 고르세요." "  Note: if the game crashes right away with this mode but starts from Steam's Play button on your account, choose 'Run via Steam' in menu [6].")
 } elseif (-not $game) {
     Write-Warn2 (Tr "게임 폴더를 못 찾아서 게임 수정을 건너뜁니다. [1] 을 다시 하고 게임 폴더를 끌어다 놓으세요" "Game folder not found, skipping the game patch. Run [1] again and drag in the game folder")

@@ -8,7 +8,7 @@ Write-Info (Tr "  다음 베타나 정식 출시 때 게임이 정상으로 켜�
 Write-Info (Tr "    1) 가짜 서버 끄기" "    1) Stop the fake server")
 Write-Info (Tr "    2) hosts 설정 지우기 (관리자 권한 창이 뜸 → '예')" "    2) Remove hosts entries (an administrator prompt appears -> 'Yes')")
 Write-Info (Tr "    3) 인증서 신뢰 해제" "    3) Untrust the certificate")
-Write-Info (Tr "    4) 게임 실행 파일을 원본으로 되돌리기 + steam_appid.txt 지우기" "    4) Restore the original game exe + delete steam_appid.txt")
+Write-Info (Tr "    4) 게임 실행 파일을 원본으로 되돌리기 + steam_appid.txt·winmm.dll(패드 고정) 지우기" "    4) Restore the original game exe + delete steam_appid.txt and winmm.dll (gamepad fix)")
 Write-Info (Tr "    5) 스팀 에뮬레이터 제거 (설치했던 경우)" "    5) Remove the Steam emulator (if installed)")
 Write-Info (Tr "    6) 실행 방식을 기본값으로" "    6) Reset the launch mode to default")
 Write-Info (Tr "  키트 세이브(캐릭터)는 마지막에 따로 물어봅니다. 본편 세이브는 절대 건드리지 않습니다." "  The kit save (character) is asked about separately at the end. The main-game save is never touched.")
@@ -69,6 +69,7 @@ if (-not $game) {
     $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
     & $py $patch --game $game --uninstall 2>&1 | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
     $ErrorActionPreference = $prev
+    if (-not (Uninstall-SteamInputFix $game)) { $restoreFailed = $true }
     $pm = Get-GamePatchMode $game
     if ($pm -eq "original") { Write-Ok (Tr "원본으로 되돌렸습니다" "Restored the original") }
     else {

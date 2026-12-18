@@ -33,11 +33,10 @@ Write-Info (Tr "      스팀 플레이 버튼으로 베타가 아직 켜지는 �
 Write-Info (Tr "      [1] 방식에서 켜자마자(크래시 보고 창) 튕기면 이쪽을 쓰세요." "      Use this if mode [1] crashes right away (crash report window).")
 Write-Info (Tr "      게임 파일을 원본으로 되돌리고, 게임은 스팀을 통해 켭니다." "      Restores the original game files and starts the game through Steam.")
 Write-Info ""
-Write-Info ((Tr "  [3] 스팀 바로가기로 실행 (1번에서 패드가 안 될 때)" "  [3] Run via Steam shortcut (if your pad does not work in [1])") + $(if ($pref -eq "shortcut") { (Tr "  ← 지금" "  <- current") } else { "" }))
+Write-Info ((Tr "  [3] 스팀 바로가기로 실행 (권장하지 않음)" "  [3] Run via Steam shortcut (not recommended)") + $(if ($pref -eq "shortcut") { (Tr "  ← 지금" "  <- current") } else { "" }))
 Write-Info (Tr "      [1] 과 같지만, 스팀에 「비 Steam 게임」으로 추가한 바로가기로 켭니다." "      Same as [1], but starts through a shortcut added to Steam as a 'Non-Steam Game'.")
-Write-Info (Tr "      스팀이 게임에 붙어서 PS·스위치·일반 패드도 스팀 입력으로 쓸 수 있습니다." "      Steam attaches to the game, so PlayStation, Switch and generic pads work via Steam Input.")
-Write-Info (Tr "      [1] 에서 패드가 안 될 때만 쓰세요. Xbox·듀얼센스처럼 [1] 에서 되는 패드는" "      Use this only if your pad does not work in [1]. Pads that work in [1] (Xbox, DualSense)")
-Write-Info (Tr "      여기서 오히려 안 될 수 있습니다." "      may stop working here.")
+Write-Info (Tr "      이 방식에서는 게임이 다른 번호로 스팀에 붙어서 대부분의 패드가 안 됩니다." "      In this mode the game attaches to Steam under another ID, so most pads do not work.")
+Write-Info (Tr "      패드는 [1] 에서 됩니다 (키트의 패드 고정 winmm.dll 이 본편 없이도 되게 함)." "      Pads work in [1] (the kit's gamepad fix winmm.dll makes them work without the main game).")
 Write-Info ""
 $sel = Read-Host (Tr "  번호 선택 (그냥 엔터 = 돌아가기)" "  Choose a number (just Enter = back)")
 
@@ -58,6 +57,7 @@ switch ($sel) {
         Invoke-Patch "--install"
         if ((Get-GamePatchMode $game) -eq "patched") {
             Set-LaunchPref "direct"
+            [void](Install-SteamInputFix $game)
             Write-Ok (Tr "exe 직접 실행 방식으로 바꿨습니다. [2] 시작으로 켜세요." "Switched to running the exe directly. Start with [2] Start.")
         } else {
             Write-Err2 (Tr "게임 파일을 고치지 못했습니다. 위 메시지를 확인하세요." "Could not patch the game files. Check the messages above.")
@@ -67,6 +67,7 @@ switch ($sel) {
         Invoke-Patch "--uninstall"
         if ((Get-GamePatchMode $game) -eq "original") {
             Set-LaunchPref "steam"
+            [void](Uninstall-SteamInputFix $game)
             Write-Ok (Tr "스팀 실행 방식으로 바꿨습니다. [2] 시작으로 켜세요." "Switched to Steam launch mode. Start with [2] Start.")
             Write-Info (Tr "  (가짜 서버를 켠 뒤 스팀의 플레이 버튼으로 직접 켜도 됩니다)" "  (you can also start the fake server and then press Play in Steam yourself)")
             Write-Info (Tr "  스팀에서 '게임이 출시되지 않음'이 뜨면 이 계정은 [1] 방식을 써야 합니다." "  If Steam shows 'game not released', this account must use mode [1].")
@@ -82,6 +83,7 @@ switch ($sel) {
             break
         }
         Set-LaunchPref "shortcut"
+        [void](Install-SteamInputFix $game)
         Write-Ok (Tr "스팀 바로가기 실행 방식으로 바꿨습니다." "Switched to Steam shortcut launch mode.")
         $sc = Find-GameShortcut $game
         if ($sc) {

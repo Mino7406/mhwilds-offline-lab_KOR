@@ -693,6 +693,65 @@ function Write-ShortcutHowTo([string]$game) {
     Write-Info (Tr "  패드 설정은 라이브러리에서 그 바로가기 → 톱니 → 컨트롤러 설정에서 바꿀 수 있습니다." "  Gamepad settings: Library -> that shortcut -> gear icon -> Controller settings.")
 }
 
+# ---- 패드 고정 (대리 winmm.dll) ----
+# 게임은 패드를 Steam Input 으로만 받는데, 스팀은 버튼 정의(액션 매니페스트)를 본편 설치 폴더에서만 찾는다.
+# 본편이 없는 PC 는 패드가 아예 안 먹으므로, 게임 폴더에 둔 대리 winmm.dll 이 스팀 API 로
+# 게임 폴더(베타)의 actionManifest 를 직접 지정한다. steam_api64.dll 을 바꾸면 게임이 튕겨서 winmm 을 쓴다.
+# 소스: _b\steam_input_fix
+function Get-SteamInputFixPayload { Join-Path (Get-KitPaths).Core "steam_input_fix\winmm.dll" }
+
+# 키트가 만든 winmm.dll 인지 (안에 로그 파일 이름이 들어 있음)
+function Test-KitWinmm([string]$path) {
+    try { return ([System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($path))).Contains("steam_input_fix.log") } catch { return $false }
+}
+
+# 결과: installed / outdated / none / other (다른 모드의 winmm.dll)
+function Get-SteamInputFixState([string]$game) {
+    $dll = Join-Path $game "winmm.dll"
+    if (-not (Test-Path -LiteralPath $dll)) { return "none" }
+    if (-not (Test-KitWinmm $dll)) { return "other" }
+    $payload = Get-SteamInputFixPayload
+    if ((Test-Path -LiteralPath $payload) -and ((Get-FileHash -LiteralPath $dll).Hash -eq (Get-FileHash -LiteralPath $payload).Hash)) { return "installed" }
+    return "outdated"
+}
+
+# 대리 DLL 을 깔거나 최신으로 바꾼다. 게임이 켜져 있으면 건드리지 않는다. 성공(또는 이미 됨)이면 $true.
+function Install-SteamInputFix([string]$game, [switch]$Quiet) {
+    if (-not $game) { return $false }
+    $payload = Get-SteamInputFixPayload
+    if (-not (Test-Path -LiteralPath $payload)) { if (-not $Quiet) { Write-Warn2 ((Tr "파일이 없습니다: " "File not found: ") + $payload) }; return $false }
+    $state = Get-SteamInputFixState $game
+    if ($state -eq "installed") { if (-not $Quiet) { Write-Ok (Tr "패드 고정: 이미 적용됨" "Gamepad fix: already applied") }; return $true }
+    if ($state -eq "other") {
+        if (-not $Quiet) { Write-Warn2 (Tr "게임 폴더에 다른 모드의 winmm.dll 이 있어서 패드 고정을 건너뜁니다" "Another mod's winmm.dll is in the game folder, skipping the gamepad fix") }
+        return $false
+    }
+    if (Test-GameRunning) { if (-not $Quiet) { Write-Warn2 (Tr "게임이 켜져 있어서 패드 고정을 건너뜁니다" "The game is running, skipping the gamepad fix") }; return $false }
+    try { Copy-Item -LiteralPath $payload -Destination (Join-Path $game "winmm.dll") -Force -ErrorAction Stop } catch {
+        if (-not $Quiet) { Write-Err2 ((Tr "패드 고정 실패: " "Gamepad fix failed: ") + $_.Exception.Message) }
+        return $false
+    }
+    if (-not $Quiet) { Write-Ok (Tr "패드 고정 적용 (본편이 안 깔려 있어도 패드가 되게 함)" "Gamepad fix applied (pads work even without the main game installed)") }
+    return $true
+}
+
+# 키트의 winmm.dll 을 지운다. 성공(또는 원래 없음)이면 $true.
+function Uninstall-SteamInputFix([string]$game, [switch]$Quiet) {
+    if (-not $game) { return $false }
+    $state = Get-SteamInputFixState $game
+    if ($state -notin @("installed", "outdated")) { return $true }
+    if (Test-GameRunning) { if (-not $Quiet) { Write-Warn2 (Tr "게임이 켜져 있어서 패드 고정을 되돌리지 못했습니다" "The game is running, could not undo the gamepad fix") }; return $false }
+    try {
+        Remove-Item -LiteralPath (Join-Path $game "winmm.dll") -Force -ErrorAction Stop
+        Remove-Item -LiteralPath (Join-Path $game "steam_input_fix.log") -Force -ErrorAction SilentlyContinue
+    } catch {
+        if (-not $Quiet) { Write-Err2 ((Tr "패드 고정 되돌리기 실패: " "Undoing the gamepad fix failed: ") + $_.Exception.Message) }
+        return $false
+    }
+    if (-not $Quiet) { Write-Ok (Tr "패드 고정 되돌림 (winmm.dll 삭제)" "Gamepad fix undone (winmm.dll removed)") }
+    return $true
+}
+
 # 실행 방식에 맞게 게임을 켠다.
 function Start-GameByPref([string]$game) {
     $pref = Get-LaunchPref

@@ -3,3 +3,6 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+
+# 패드 고정용 대리 DLL (빌드 결과물을 그대로 배포)
+*.dll binary

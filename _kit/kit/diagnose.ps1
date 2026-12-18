@@ -166,7 +166,13 @@ if (-not $game) {
         if ($sc) { Pass (Tr "실행 방식" "Launch mode") ((Tr "스팀 바로가기로 실행 - 바로가기: " "Run via Steam shortcut - shortcut: ") + $sc.Name) }
         else { Warn (Tr "스팀 바로가기 없음" "No Steam shortcut") (Tr "실행 방식은 '스팀 바로가기'인데 바로가기를 못 찾아 exe 로 켭니다. 스팀 → 게임 추가 → 비 Steam 게임 추가 → MonsterHunterWilds.exe, 그 뒤 스팀 재시작" "Launch mode is 'Steam shortcut' but no shortcut was found, so the exe is started. Steam -> Add a Game -> Add a Non-Steam Game -> MonsterHunterWilds.exe, then restart Steam") }
     } else {
-    Pass (Tr "실행 방식" "Launch mode") (Tr "exe 직접 실행 (기본) - 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지면 Start.cmd → 6 → 2 · 패드가 안 되면 6 → 3" "Run exe directly (default) - if it crashes right away but works from Steam's Play button, Start.cmd -> 6 -> 2 / if your gamepad does not work, 6 -> 3")
+    Pass (Tr "실행 방식" "Launch mode") (Tr "exe 직접 실행 (기본) - 켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지면 Start.cmd → 6 → 2" "Run exe directly (default) - if it crashes right away but works from Steam's Play button, Start.cmd -> 6 -> 2")
+    }
+    $sif = Get-SteamInputFixState $game
+    switch ($sif) {
+        "installed" { Pass (Tr "패드 고정 (winmm.dll)" "Gamepad fix (winmm.dll)") (Tr "적용됨" "applied") }
+        "other"     { Warn (Tr "패드 고정 안 됨" "Gamepad fix not applied") (Tr "게임 폴더에 다른 모드의 winmm.dll 이 있음 - 본편이 안 깔린 PC 는 패드가 안 될 수 있음" "Another mod's winmm.dll is in the game folder - pads may not work without the main game installed") }
+        default     { Warn (Tr "패드 고정 안 됨" "Gamepad fix not applied") ((Tr "winmm.dll 상태: " "winmm.dll state: ") + $sif + (Tr " - 본편이 안 깔린 PC 는 패드가 안 될 수 있음 ([2] 시작 때 자동으로 다시 적용)" " - pads may not work without the main game installed (re-applied automatically on [2] Start)")) }
     }
     if (Test-Path $appid) {
         $v = (Get-Content $appid -Raw).Trim()
