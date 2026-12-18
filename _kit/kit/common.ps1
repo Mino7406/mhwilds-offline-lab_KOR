@@ -66,6 +66,9 @@ function Test-GameRoot([string]$dir) {
     }
 }
 
+# 스팀 콘솔 download_depot 으로 베타를 받으면 steamapps\common 이 아니라 여기에 풀린다
+$script:DEPOT_REL = "content\app_3065170\depot_3065171"
+
 function Resolve-GameCandidate([string]$pathInput) {
     # 把用户输入/拖入的路径解析成游戏根目录；失败返回 $null。
     if (-not $pathInput) { return $null }
@@ -81,7 +84,11 @@ function Resolve-GameCandidate([string]$pathInput) {
     $suffixes = @(
         "MonsterHunterWildsBetatest",
         "steamapps\common\MonsterHunterWildsBetatest",
-        "common\MonsterHunterWildsBetatest"
+        "common\MonsterHunterWildsBetatest",
+        # 스팀 콘솔 download_depot 3065170 3065171 ... 로 받은 경우
+        $script:DEPOT_REL,
+        ("steamapps\" + $script:DEPOT_REL),
+        "depot_3065171"
     )
     foreach ($s in $suffixes) {
         try { $cand = Join-Path $p $s } catch { continue }
@@ -94,6 +101,23 @@ function Resolve-GameCandidate([string]$pathInput) {
         if (Test-GameRoot $dir) { return $dir }
     }
     return $null
+}
+
+# 직접 넣은 게임 폴더를 기억하는 파일 (업데이트 때도 지킴, 초기화 [7] 때 지움)
+function Get-GameDirFile { return (Join-Path (Get-KitPaths).Core "game_dir.txt") }
+
+function Get-SavedGameDir {
+    try {
+        $f = Get-GameDirFile
+        if (-not (Test-Path -LiteralPath $f)) { return $null }
+        $d = ([IO.File]::ReadAllText($f)).Trim()
+        if (Test-GameRoot $d) { return $d }
+    } catch { }
+    return $null   # 기록이 없거나, 게임을 옮겨서 그 폴더에 exe 가 없으면 다시 찾는다
+}
+
+function Save-GameDir([string]$dir) {
+    try { [IO.File]::WriteAllText((Get-GameDirFile), $dir, (New-Object System.Text.UTF8Encoding($false))) } catch { }
 }
 
 function Get-GameDir {
@@ -109,7 +133,11 @@ function Get-GameDir {
         Write-Warn2 ((Tr "지정한 경로에 MonsterHunterWilds.exe 가 없습니다: " "MonsterHunterWilds.exe is not in that path: ") + $Override)
     }
 
-    # 2) 已知默认位置
+    # 2) 예전에 찾은(직접 넣은) 게임 폴더: _b\game_dir.txt
+    $saved = Get-SavedGameDir
+    if ($saved) { return $saved }
+
+    # 3) 已知默认位置
     $guess = "<GAME_DIR>"
     if (Test-GameRoot $guess) { return $guess }
 
@@ -118,13 +146,24 @@ function Get-GameDir {
         "C:\Program Files (x86)\Steam\steamapps\libraryfolders.vdf",
         "C:\Program Files\Steam\steamapps\libraryfolders.vdf"
     )
+    # 스팀을 C: 가 아닌 곳에 설치한 경우: 레지스트리의 실제 스팀 경로
+    foreach ($rk in @("HKCU:\Software\Valve\Steam", "HKLM:\SOFTWARE\WOW6432Node\Valve\Steam")) {
+        try {
+            $sp = (Get-ItemProperty -LiteralPath $rk -ErrorAction Stop)
+            foreach ($v in @($sp.SteamPath, $sp.InstallPath)) {
+                if ($v) { $vdfs += (Join-Path ($v -replace '/', '\') "steamapps\libraryfolders.vdf") }
+            }
+        } catch { }
+    }
     foreach ($vdf in $vdfs) {
         if (-not (Test-Path $vdf)) { continue }
         $txt = Get-Content $vdf -Raw
         foreach ($m in [regex]::Matches($txt, '"path"\s+"([^"]+)"')) {
             $lib = $m.Groups[1].Value -replace '\\\\', '\'
-            $cand = Join-Path $lib "steamapps\common\MonsterHunterWildsBetatest"
-            if (Test-GameRoot $cand) { return $cand }
+            foreach ($rel in @("steamapps\common\MonsterHunterWildsBetatest", ("steamapps\" + $script:DEPOT_REL))) {
+                $cand = Join-Path $lib $rel
+                if (Test-GameRoot $cand) { return $cand }
+            }
         }
     }
 
@@ -133,7 +172,10 @@ function Get-GameDir {
         foreach ($rel in @(
             "SteamLibrary\steamapps\common\MonsterHunterWildsBetatest",
             "Steam\steamapps\common\MonsterHunterWildsBetatest",
-            "Program Files (x86)\Steam\steamapps\common\MonsterHunterWildsBetatest"
+            "Program Files (x86)\Steam\steamapps\common\MonsterHunterWildsBetatest",
+            ("SteamLibrary\steamapps\" + $script:DEPOT_REL),
+            ("Steam\steamapps\" + $script:DEPOT_REL),
+            ("Program Files (x86)\Steam\steamapps\" + $script:DEPOT_REL)
         )) {
             $cand = Join-Path ($drive.Name + ":\") $rel
             if (Test-GameRoot $cand) { return $cand }
@@ -157,6 +199,8 @@ function Get-GameDir {
         $r = Resolve-GameCandidate $raw
         if ($r) {
             Write-Ok ((Tr "찾았습니다: " "Found: ") + $r)
+            Save-GameDir $r
+            Write-Info (Tr "  다음부터는 이 폴더를 기억해서 다시 묻지 않습니다." "  This folder is remembered, so you will not be asked again.")
             return $r
         }
         Write-Err2 (Tr "이 경로에서 MonsterHunterWilds.exe 를 찾을 수 없습니다. 다시 넣어 주세요." "Could not find MonsterHunterWilds.exe in that path. Please try again.")
@@ -715,6 +759,8 @@ function Get-UpdateInfo([switch]$Force) {
                 url     = [string]$r.html_url
                 notes   = [string]$r.body
                 asset   = $(if ($asset) { [string]$asset.browser_download_url } else { [string]$r.zipball_url })
+                # GitHub 가 계산해 둔 첨부 파일 SHA-256 ("sha256:..."). 받은 ZIP 이 이것과 같아야 덮어쓴다
+                digest  = $(if ($asset -and $asset.digest) { [string]$asset.digest } else { "" })
             }
             if (-not (Test-Path -LiteralPath $logs)) { New-Item -ItemType Directory -Force -Path $logs | Out-Null }
             [System.IO.File]::WriteAllText($cache, ($rel | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
@@ -730,7 +776,7 @@ function Get-UpdateInfo([switch]$Force) {
     $latest = ConvertTo-KitVersion $rel.tag
     $mine = ConvertTo-KitVersion (Get-KitVersion)
     if ($latest -and $mine -and $latest -gt $mine) {
-        return @{ Version = ($rel.tag -replace '^[vV]', ''); Url = $rel.url; Notes = $rel.notes; Asset = $rel.asset }
+        return @{ Version = ($rel.tag -replace '^[vV]', ''); Url = $rel.url; Notes = $rel.notes; Asset = $rel.asset; Digest = [string]$rel.digest }
     }
     return $null
 }

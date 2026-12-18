@@ -49,9 +49,15 @@ INSECT_GLAIVE = 10               # 무기 종류(FreeVal0) 조충곤
 ALIGN_BASE = 20000               # 캡콤 이전 캐릭터의 EntryNum = 20000 + 본편 상자 위치
 NO_ID16 = 0xFFFF
 NO_ID32 = 0xFFFFFFFF
-# Category_Gender: 0x00/0x01 방어구(성별), 0x0D 무기, 0x15 호석, 0x25 사냥벌레
-# (캡콤이 베타로 옮긴 캐릭터 상자에 이 다섯 종류가 본편과 같은 형식으로 들어 있음)
-CAT_NAME = {0x00: T("방어구", "Armor"), 0x01: T("방어구", "Armor"), 0x0D: T("무기", "Weapon"), 0x15: T("호석", "Talisman"), 0x25: T("사냥벌레", "Kinsect")}
+# Category_Gender: 0x00/0x01 방어구(남/여), 0x0D 무기, 0x15 호석, 0x25 사냥벌레
+# (캡콤이 베타로 옮긴 캐릭터 상자에 이 다섯 종류가 본편과 같은 형식으로 들어 있음.
+#  실제 본편 세이브에서도 방어구는 0x00·0x01 두 값만 쓰는 것을 확인했다)
+CAT_NAME = {0x00: T("방어구(남)", "Armor (male)"), 0x01: T("방어구(여)", "Armor (female)"), 0x0D: T("무기", "Weapon"), 0x15: T("호석", "Talisman"), 0x25: T("사냥벌레", "Kinsect")}
+
+
+def equip_cat(cg):
+    """종류 판단 값. 지금은 값 그대로 (모르는 값은 베타에 넣지 않는다)"""
+    return cg
 # 장비 상자에서 "같은 장비"를 가르는 필드 (장식주·사냥벌레 연결·표시 플래그는 제외)
 EQUIP_KEY = ["Category_Gender", "FreeVal0", "FreeVal1", "FreeVal2",
              "BonusByCreating", "BonusByGrinding", "GrindingNum"]
@@ -144,13 +150,15 @@ def merge_money(src, dst, rep):
                 rep.append("%s %s -> %s" % (ko, format(dv, ","), format(sv, ",")))
 
 
-def merge_counted(src_arr, dst_arr, id_name, empty, limit, extra=None):
-    """(아이디, 개수) 상자를 아이디마다 큰 개수로 합친다. extra: {아이디: 더할 개수}."""
+def merge_counted(src_arr, dst_arr, id_name, empty, limit, extra=None, src_more=()):
+    """(아이디, 개수) 상자를 아이디마다 큰 개수로 합친다. extra: {아이디: 더할 개수}.
+    src_more: 본편 쪽에서 같이 셀 다른 배열들 (예: 아이템 포치). 본편 쪽은 아이디마다 전부 더한다."""
     want = {}
-    for e in src_arr["vals"]:
-        i, n = ival(e, id_name), ival(e, "Num")
-        if i != empty and n > 0 and (limit is None or i < limit):
-            want[i] = max(want.get(i, 0), n)
+    for arr in (src_arr,) + tuple(src_more):
+        for e in arr["vals"]:
+            i, n = ival(e, id_name), ival(e, "Num")
+            if i != empty and n > 0 and (limit is None or i < limit):
+                want[i] = want.get(i, 0) + n
     have = {}
     for idx, e in enumerate(dst_arr["vals"]):
         i = ival(e, id_name)
@@ -185,7 +193,8 @@ def equip_key(c):
 
 def merge_equip(src_eq, dst_eq, rep):
     sbox, dbox = src_eq.arr("_EquipBox"), dst_eq.arr("_EquipBox")
-    known = set(CAT_NAME) | {e[1].int("Category_Gender") for e in dbox["vals"]}
+    known = set(CAT_NAME) | {equip_cat(e[1].int("Category_Gender")) for e in dbox["vals"]}
+    known.discard(EMPTY_EQUIP)
     # 키트 상자의 기존 장비를 (키 -> 위치들) 로
     pool = {}
     for idx, e in enumerate(dbox["vals"]):
@@ -210,6 +219,7 @@ def merge_equip(src_eq, dst_eq, rep):
     gems = {}           # 빼낸 장식주 {아이디: 개수}
     counts = {}
     skipped = [0]
+    unknown = {}        # {Category_Gender: 개수} 베타에 없는 종류로 건너뛴 Category_Gender (다음에 원인을 찾기 쉽게 보여 줌)
 
     def src_kinsect(s):
         """본편 조충곤이 연결한 사냥벌레의 본편 위치 (없으면 None)"""
@@ -236,7 +246,7 @@ def merge_equip(src_eq, dst_eq, rep):
         dbox["vals"][didx] = ("cls", c)
         moved[sidx] = didx
         new_items.append((sidx, didx))
-        name = CAT_NAME.get(s.int("Category_Gender"), T("기타", "Other"))
+        name = CAT_NAME.get(equip_cat(s.int("Category_Gender")), T("기타", "Other"))
         counts[name] = counts.get(name, 0) + 1
 
     def match_or_add(sidx, s):
@@ -244,7 +254,11 @@ def merge_equip(src_eq, dst_eq, rep):
         if pool.get(k):
             moved[sidx] = pool[k].pop(0)
             return
-        if s.int("Category_Gender") not in known or not free:
+        cg = s.int("Category_Gender")
+        if equip_cat(cg) not in known:
+            unknown[cg] = unknown.get(cg, 0) + 1
+            return
+        if not free:
             skipped[0] += 1
             return
         add_new(sidx, s, free.pop(0), take_entry())
@@ -286,8 +300,22 @@ def merge_equip(src_eq, dst_eq, rep):
         rep.append(T("장비 추가: ", "Gear added: ") + ", ".join("%s %d" % kv for kv in sorted(counts.items())))
     else:
         rep.append(T("장비 추가: 없음 (키트에 이미 다 있음)", "Gear added: none (the kit already has everything)"))
+    # 본편 장비가 종류별로 키트에 몇 개 있게 됐는지 (원래 있던 것 + 새로 넣은 것). 문의가 오면 이 줄로 원인을 가른다
+    total, have = {}, {}
+    for sidx, e in enumerate(sbox["vals"]):
+        cg = e[1].int("Category_Gender")
+        if cg == EMPTY_EQUIP:
+            continue
+        total[cg] = total.get(cg, 0) + 1
+        if sidx in moved:
+            have[cg] = have.get(cg, 0) + 1
+    rep.append(T("본편 장비 중 키트에 있는 것: ", "Main-game gear now in the kit: ") + ", ".join(
+        "%s %d/%d" % (CAT_NAME.get(cg, "0x%02X" % cg), have.get(cg, 0), n) for cg, n in sorted(total.items())))
     if skipped[0]:
-        rep.append(T("장비 %d개는 빈칸이 없거나 베타에 없는 종류라 건너뜀", "Skipped %d pieces of gear (no free space or a type the beta does not have)") % skipped[0])
+        rep.append(T("장비 %d개는 키트 장비 상자에 빈칸이 없어 건너뜀", "Skipped %d pieces of gear (no free space in the kit equipment box)") % skipped[0])
+    if unknown:
+        rep.append(T("장비 %d개는 베타에 없는 종류라 건너뜀 (종류 값: %s)", "Skipped %d pieces of gear (a type the beta does not have: %s)")
+                   % (sum(unknown.values()), ", ".join("0x%02X" % c for c in sorted(unknown))))
     return gems
 
 
@@ -337,11 +365,26 @@ def or_bits(src_flag, dst_flag):
     return new
 
 
+POUCH_ITEM = "_PouchItem"   # 아이템 포치. 탄환 포치(_PouchShell)는 무한 탄 등이 있어 상자로 옮기지 않는다
+
+
+def pouch_arrays(item_cls):
+    """본편 _Item 의 아이템 포치 배열 (없으면 빈 목록). 실제 본편 세이브에서 이름과 모양을 확인함"""
+    if not item_cls.has(POUCH_ITEM):
+        return []
+    a = item_cls.arr(POUCH_ITEM)
+    if all(e[0] == "cls" and e[1].has("ItemIdFixed") and e[1].has("Num") for e in a["vals"]):
+        return [a]
+    return []
+
+
 def merge_hunter(src, dst):
     rep = []
     si, di = src.cls("_Item"), dst.cls("_Item")
     limit = dst.cls("_Item").cls("_ItemFoundFlag").int("_MaxElement")
-    a, r, s = merge_counted(si.arr("_BoxItem"), di.arr("_BoxItem"), "ItemIdFixed", 0, limit)
+    # 본편 아이템 포치(회복약 같은 소모품이 주로 여기 있음)도 아이템 상자로 넣는다. 키트 포치는 건드리지 않음
+    pouch = pouch_arrays(si)
+    a, r, s = merge_counted(si.arr("_BoxItem"), di.arr("_BoxItem"), "ItemIdFixed", 0, limit, src_more=pouch)
     rep.append(T("아이템 상자: 새 아이템 %d종, 개수 늘림 %d종%s", "Item box: %d new items, %d increased%s") % (a, r, (T(", 빈칸 부족으로 %d종 못 넣음", ", %d could not be added (no free space)") % s) if s else ""))
 
     se, de = src.cls("_Equip"), dst.cls("_Equip")

@@ -70,6 +70,11 @@ if ($isGit) {
     $upd = Get-UpdateInfo   # 방금 확인 단계가 받아 둔 정보
     if (-not $upd) { $upd = Get-UpdateInfo -Force }
     if (-not $upd) { Stop-Here (Tr "새 버전 정보를 받지 못했습니다 (인터넷 연결 확인)" "Could not get the new version info (check your internet connection)") }
+    # 이 키트의 GitHub 저장소 릴리즈에서만 받는다 (다른 주소로 바뀌어 있으면 받지 않음)
+    $okPrefix = @("https://github.com/$UPDATE_REPO/releases/download/", "https://api.github.com/repos/$UPDATE_REPO/zipball/")
+    if (-not ($okPrefix | Where-Object { ([string]$upd.Asset).StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })) {
+        Stop-Here ((Tr "받을 주소가 이 키트의 GitHub 릴리즈가 아니라서 받지 않습니다: " "The download address is not this kit's GitHub release, not downloading: ") + $upd.Asset)
+    }
     $tmp = Join-Path $env:TEMP ("mhw_update_" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
     try {
@@ -78,6 +83,13 @@ if ($isGit) {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $ProgressPreference = "SilentlyContinue"
         Invoke-WebRequest -Uri $upd.Asset -OutFile $zip -UseBasicParsing -Headers @{ "User-Agent" = "mhwilds-offline-lab" }
+        # GitHub 가 알려 준 SHA-256 과 받은 파일이 같은지 확인 (중간에 바뀌거나 깨진 파일은 덮어쓰지 않음)
+        if ($upd.Digest -match '^sha256:([0-9a-fA-F]{64})$') {
+            $want = $Matches[1].ToLower()
+            $got = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+            if ($got -ne $want) { Stop-Here (Tr "받은 파일이 GitHub 릴리즈 파일과 다릅니다(SHA-256 불일치). 업데이트하지 않았습니다" "The downloaded file does not match the GitHub release file (SHA-256 mismatch). Not updated") }
+            Write-Ok ((Tr "파일 확인 완료 (SHA-256 " "File verified (SHA-256 ") + $got.Substring(0, 12) + "...)")
+        }
         Unblock-File -LiteralPath $zip
         $ex = Join-Path $tmp "x"
         Expand-Archive -LiteralPath $zip -DestinationPath $ex -Force
@@ -87,7 +99,7 @@ if ($isGit) {
         if (-not $src) { Stop-Here (Tr "받은 파일의 구조가 예상과 다릅니다. 업데이트하지 않았습니다" "The downloaded file has an unexpected layout. Not updated") }
         $src = $src.DirectoryName
 
-        $keep = @("_b\certs\ca", "_b\certs\leaf", "_b\logs", "_b\launch_mode.txt", "_b\stub\bind.conf",
+        $keep = @("_b\certs\ca", "_b\certs\leaf", "_b\logs", "_b\launch_mode.txt", "_b\game_dir.txt", "_b\stub\bind.conf",
                   "_backup_save", "_backup_game", "_runtime")
         $n = 0
         foreach ($f in (Get-ChildItem -LiteralPath $src -Recurse -File)) {

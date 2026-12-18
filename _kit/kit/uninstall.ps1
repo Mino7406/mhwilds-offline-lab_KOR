@@ -91,6 +91,8 @@ Write-Info (Tr "[6/6] 실행 방식을 기본값으로" "[6/6] Resetting the lau
 $lm = Join-Path $P.Core "launch_mode.txt"
 if (Test-Path -LiteralPath $lm) { Remove-Item -LiteralPath $lm -Force; Write-Ok (Tr "기본값(exe 직접 실행)으로 돌렸습니다" "Reset to default (run exe directly)") }
 else { Write-Info (Tr "원래 기본값" "already default") }
+# 기억해 둔 게임 폴더도 지운다 ($game 은 맨 위에서 이미 구했음)
+Remove-Item -LiteralPath (Get-GameDirFile) -Force -ErrorAction SilentlyContinue
 if ($game -and ($sc = Find-GameShortcut $game)) {
     if ($sc.Name -eq $KIT_SHORTCUT_NAME) {
         # 키트가 자동으로 넣은 바로가기는 키트가 지운다 (스팀이 잠깐 꺼졌다 켜짐)
