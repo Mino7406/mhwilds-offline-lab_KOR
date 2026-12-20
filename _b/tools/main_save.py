@@ -8,7 +8,9 @@
   이름을 받으면 그대로 멈춘다.
 
 합치는 것 (키트 캐릭터에 이미 있는 것은 그대로 두고, 없는 것만 더함)
-  - 아이템 상자      : 아이템마다 두 쪽 중 많은 개수
+  - 아이템 상자      : 아이템마다 두 쪽 중 많은 개수 (베타에 없는 아이템 번호는 뺌)
+  - 아이템 발견·조합 리스트 해금 : 발견/확인 플래그, 조합함/조합 리스트 플래그
+  - 미션 클리어 기록   : 미션·목표·퀘스트 클리어 플래그 (방어구 강화 상한이 여기로 열림)
   - 장비 상자        : 무기·방어구·호석·곤충 중 키트에 없는 것 추가
                        (장식주는 빼서 장식주 상자로, 사냥벌레 연결은 새 위치로 맞춤)
   - 장식주 상자      : 장식주마다 두 쪽 중 많은 개수 + 위에서 뺀 장식주
@@ -150,14 +152,37 @@ def merge_money(src, dst, rep):
                 rep.append("%s %s -> %s" % (ko, format(dv, ","), format(sv, ",")))
 
 
-def merge_counted(src_arr, dst_arr, id_name, empty, limit, extra=None, src_more=()):
+# 베타(키트) 게임 데이터에 있는 아이템 번호(ItemIdFixed). 베타 itemdata.user.3 + Itemdata_MR.user.3 에서 뽑았다 (2026-12-20).
+# 본편이 업데이트로 새 아이템을 추가해도 베타가 모르는 번호는 키트 상자에 넣지 않는다.
+BETA_ITEM_RANGES = (
+    (1, 21), (23, 62), (66, 67), (69, 77), (80, 106), (113, 131), (139, 148), (151, 184), (186, 186),
+    (188, 192), (195, 278), (280, 403), (405, 411), (413, 452), (454, 460), (462, 494), (496, 499),
+    (502, 596), (598, 616), (618, 690), (698, 708), (710, 715), (717, 717), (719, 724), (726, 741),
+    (743, 745), (747, 756), (758, 772), (774, 776), (778, 792), (794, 811), (813, 830), (832, 834),
+    (836, 838), (1503, 1513), (1519, 1519), (1524, 1524), (1529, 1529), (1535, 1536), (1538, 1538),
+    (1575, 1575), (1596, 1599), (1601, 1604), (1676, 1676), (1686, 1690), (1911, 1911), (1941, 1943),
+    (1946, 1946), (1949, 1949), (1952, 1952), (1956, 1957), (1960, 1961), (1964, 1964), (1991, 1991),
+    (2006, 2009), (2011, 2013), (2072, 2073), (2076, 2076), (2094, 2094), (2114, 2114), (2147, 2147))
+
+
+def beta_box_item(i):
+    """베타가 아는 아이템 번호인지. (_OutBox 속성은 거르지 않는다: 본편도 756 '변이한 병기'를 상자에 보관함)"""
+    return any(a <= i <= b for a, b in BETA_ITEM_RANGES)
+
+
+def merge_counted(src_arr, dst_arr, id_name, empty, limit, extra=None, src_more=(), allow=None, rejected=None):
     """(아이디, 개수) 상자를 아이디마다 큰 개수로 합친다. extra: {아이디: 더할 개수}.
-    src_more: 본편 쪽에서 같이 셀 다른 배열들 (예: 아이템 포치). 본편 쪽은 아이디마다 전부 더한다."""
+    src_more: 본편 쪽에서 같이 셀 다른 배열들 (예: 아이템 포치). 본편 쪽은 아이디마다 전부 더한다.
+    allow: 본편 아이디를 받을지 고르는 함수 (거른 것은 rejected 집합에 모음)."""
     want = {}
     for arr in (src_arr,) + tuple(src_more):
         for e in arr["vals"]:
             i, n = ival(e, id_name), ival(e, "Num")
             if i != empty and n > 0 and (limit is None or i < limit):
+                if allow is not None and not allow(i):
+                    if rejected is not None:
+                        rejected.add(i)
+                    continue
                 want[i] = want.get(i, 0) + n
     have = {}
     for idx, e in enumerate(dst_arr["vals"]):
@@ -412,14 +437,58 @@ def merge_armor_looks(se, de):
     return n
 
 
+# 아이템 발견 플래그(아이템 고정 번호마다 1비트)와 조합 리스트 플래그(조합법 번호마다 1비트).
+# 베타 조합 리스트는 "한 번 조합함(_CraftedFlag)" 또는 재료 발견 여부로 항목을 연다(app.ItemRecipeUtil.isOpenItem).
+# 예전에는 이 플래그를 합치지 않아, 키트에서 새로 만든 캐릭터에 본편을 합치면 조합 리스트가 잠긴 채로 남았다.
+# 번호 체계는 본편과 베타가 같다 (상자의 아이템이 모두 같은 번호의 발견 비트를 가짐, 조합법 번호 1~68 동일).
+ITEM_FLAGS = (("_Item", "_ItemFoundFlag"), ("_Item", "_ItemCheckedFlag"),
+              ("_ItemRecipe", "_CraftedFlag"), ("_ItemRecipe", "_SetupFlag"))
+
+
+def merge_item_flags(src, dst):
+    n = 0
+    for owner, name in ITEM_FLAGS:
+        if src.has(owner) and dst.has(owner) and src.cls(owner).has(name) and dst.cls(owner).has(name):
+            n += or_bits(src.cls(owner).cls(name), dst.cls(owner).cls(name))
+    return n
+
+
+# 미션·목표·퀘스트 클리어 플래그 (미션 번호마다 1비트, 본편과 베타 번호 같음: 캡콤 이전 캐릭터에 본편 비트가 그대로 있음).
+# 방어구 최대 레벨은 강화표 각 줄의 스토리 미션 클리어로 열린다(app.EquipDef.ArmorLevelInfo.getCurrentMaxLevel).
+# 예전에는 이걸 합치지 않아, 키트에서 새로 만든 캐릭터에 본편을 합치면 강화된 방어구도 "1/1"로 막혔다.
+# 진행 중·실패 상태(_QuestActiveFlag, _QuestFailedFlag)는 옮기지 않는다.
+MISSION_FLAGS = ("_MissionClearFlag", "_ObjectiveClearFlag", "_QuestClearFlag", "_QuestCheckFlag")
+
+
+def merge_mission_flags(src, dst):
+    if not (src.has("_Mission") and dst.has("_Mission")):
+        return 0
+    sm, dm = src.cls("_Mission"), dst.cls("_Mission")
+    n = 0
+    for name in MISSION_FLAGS:
+        if sm.has(name) and dm.has(name):
+            n += or_bits(sm.cls(name), dm.cls(name))
+    return n
+
+
 def merge_hunter(src, dst):
     rep = []
     si, di = src.cls("_Item"), dst.cls("_Item")
     limit = dst.cls("_Item").cls("_ItemFoundFlag").int("_MaxElement")
     # 본편 아이템 포치(회복약 같은 소모품이 주로 여기 있음)도 아이템 상자로 넣는다. 키트 포치는 건드리지 않음
     pouch = pouch_arrays(si)
-    a, r, s = merge_counted(si.arr("_BoxItem"), di.arr("_BoxItem"), "ItemIdFixed", 0, limit, src_more=pouch)
+    rejected = set()
+    a, r, s = merge_counted(si.arr("_BoxItem"), di.arr("_BoxItem"), "ItemIdFixed", 0, limit, src_more=pouch,
+                            allow=beta_box_item, rejected=rejected)
     rep.append(T("아이템 상자: 새 아이템 %d종, 개수 늘림 %d종%s", "Item box: %d new items, %d increased%s") % (a, r, (T(", 빈칸 부족으로 %d종 못 넣음", ", %d could not be added (no free space)") % s) if s else ""))
+    if rejected:
+        rep.append(T("아이템 %d종은 베타에 없는 번호라 넣지 않음 (번호: %s)",
+                     "Skipped %d items the beta does not have (IDs: %s)")
+                   % (len(rejected), ", ".join(str(i) for i in sorted(rejected))))
+    rep.append(T("아이템 발견·조합법 해금: %d개 새로 켬", "Item discovery / crafting recipe unlocks: %d newly enabled")
+               % merge_item_flags(src, dst))
+    rep.append(T("미션 클리어 기록(방어구 강화 상한 해금): %d개 새로 켬",
+                 "Mission clear records (unlock armor upgrade caps): %d newly enabled") % merge_mission_flags(src, dst))
 
     se, de = src.cls("_Equip"), dst.cls("_Equip")
     gems = merge_equip(se, de, rep)
