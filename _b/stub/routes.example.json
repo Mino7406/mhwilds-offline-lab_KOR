@@ -1,0 +1,58 @@
+{
+  "_comment": [
+    "routes.json 格式说明（本文件仅作示例，实际生效的是 routes.json）",
+    "匹配顺序：精确 path -> path 去查询串 -> '*' 通配；每个 path 下先找具体 method，再找 '*'。",
+    "body 支持三种写法：",
+    "  1) 直接写 msgpack 结构（会被 packb 编码）",
+    "  2) {\"__raw_hex\": \"82a4...\"}   原样返回十六进制字节",
+    "  3) {\"__raw_text\": \"...\"}      原样返回 UTF-8 文本",
+    "建议先用空 routes.json 跑一轮纯录制，拿到真实 path 和请求体后再补桩。"
+  ],
+  "40912.playfabapi.com": {
+    "/Client/LoginWithCustomID": {
+      "POST": {
+        "status": 200,
+        "body": {
+          "code": 200,
+          "status": "OK",
+          "data": {
+            "SessionTicket": "OFFLINE-STUB-TICKET",
+            "PlayFabId": "OFFLINE0001",
+            "NewlyCreated": false,
+            "EntityToken": {
+              "EntityToken": "OFFLINE-STUB-ENTITY",
+              "TokenExpiration": "2030-01-01T00:00:00.000Z",
+              "Entity": {
+                "Id": "OFFLINE0001",
+                "Type": "title_player_account",
+                "TypeString": "title_player_account"
+              }
+            },
+            "SettingsForUser": {
+              "NeedsAttribution": false,
+              "GatewaySQSTimeout": 0
+            }
+          }
+        }
+      }
+    },
+    "/Client/GetTitleData": {
+      "POST": { "status": 200, "body": { "code": 200, "status": "OK", "data": { "Data": {} } } }
+    },
+    "*": {
+      "*": {
+        "status": 200,
+        "body": { "code": 200, "status": "OK", "data": {} }
+      }
+    }
+  },
+  "hjm.rebe.capcom.com": {
+    "*": { "*": { "status": 200, "body": {} } }
+  },
+  "mtm.rebe.capcom.com": {
+    "*": { "*": { "status": 200, "body": {} } }
+  },
+  "obt-api.wilds.monsterhunter.com": {
+    "*": { "*": { "status": 200, "body": {} } }
+  }
+}

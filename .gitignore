@@ -1,0 +1,32 @@
+# 证书与私钥（每台机器自己生成）
+_b/certs/ca/*.crt
+_b/certs/ca/*.key
+_b/certs/leaf/*.crt
+_b/certs/leaf/*.key
+
+# 抓包与日志
+_b/capture/
+_b/logs/
+*.req.bin
+*.resp.bin
+*.meta.json
+
+# Steam 模拟层载荷（第三方，自行下载）
+_b/steam_emu/payload/
+_b/steam_emu/_download/
+_b/steam_emu/install_manifest.json
+
+# 本机状态
+_b/tools/hosts.bak_offline
+_b/stub/routes.local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
