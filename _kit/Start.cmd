@@ -282,7 +282,13 @@ goto menu
 :do_stop
 cls
 %PS% "%KITPS%\stop.ps1"
-timeout /t 4 >nul
+rem hosts 를 못 지웠으면(종료 코드 1) 안내를 읽을 수 있게 멈춘다
+if errorlevel 1 (
+    echo.
+    pause
+) else (
+    timeout /t 4 >nul
+)
 goto menu
 
 :do_status

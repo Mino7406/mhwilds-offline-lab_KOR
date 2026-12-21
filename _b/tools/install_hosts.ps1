@@ -20,9 +20,7 @@ try {
 } catch { }
 function Tr([string]$ko, [string]$en) { if ($script:KitLang -eq "en") { $en } else { $ko } }
 
-$hostsPath = Join-Path $env:SystemRoot "System32\drivers\etc\hosts"
-$marker    = "# === MHWilds offline stub begin ==="
-$markerEnd = "# === MHWilds offline stub end ==="
+. (Join-Path $PSScriptRoot "hosts_file.ps1")   # $hostsPath, $marker, Remove-HostsBlock, Write-HostsFile ...
 $backup    = Join-Path $PSScriptRoot "hosts.bak_offline"
 
 # 读 _b\stub\bind.conf 的第一行 "IP PORT"，取 IP
@@ -64,6 +62,7 @@ if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     exit 1
 }
 
+Clear-HostsWriteError
 if (-not (Test-Path $backup)) {
     Copy-Item $hostsPath $backup -Force
     Write-Host ((Tr "원래 hosts 백업 -> " "Original hosts backup -> ") + $backup)
@@ -74,15 +73,8 @@ $lines = Get-Content $hostsPath
 # ---- 先移除旧标记块 ----
 if ($lines -match [regex]::Escape($marker)) {
     Write-Host (Tr "예전에 쓴 설정이 있어서 지우고 새로 씁니다." "Found old entries, removing them and writing new ones.") -ForegroundColor Yellow
-    $out = @()
-    $skip = $false
-    foreach ($l in $lines) {
-        if ($l -eq $marker) { $skip = $true; continue }
-        if ($l -eq $markerEnd) { $skip = $false; continue }
-        if (-not $skip) { $out += $l }
-    }
-    $lines = $out
 }
+$lines = Remove-HostsBlock $lines
 
 # ---- 移除冲突条目 ----
 # Windows 解析 hosts 时【靠前的条目优先】。加速器（UUU/迅游）会用 "#UHE_" 之类
@@ -117,7 +109,8 @@ foreach ($d in $domains) { $block += ($stubIP + "`t" + $d) }
 $block += $markerEnd
 
 $final = @($lines) + @("") + $block
-[System.IO.File]::WriteAllLines($hostsPath, $final, (New-Object System.Text.UTF8Encoding($false)))
+try { Write-HostsFile $final }
+catch { Write-HostsWriteError $_; exit 1 }
 
 Write-Host ((Tr "hosts 설정 완료 (" "hosts set up (") + $stubIP + (Tr " 로 돌림):" "):")) -ForegroundColor Green
 foreach ($d in $domains) { Write-Host ("  " + $stubIP + "  " + $d) }

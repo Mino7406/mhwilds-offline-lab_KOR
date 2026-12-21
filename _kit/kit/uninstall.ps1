@@ -36,7 +36,7 @@ if (Test-HostsConfigured) {
     try {
         Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$hs`"" -Wait -ErrorAction Stop
         Start-Sleep -Seconds 1
-        if (Test-HostsConfigured) { Write-Err2 (Tr "hosts 설정이 아직 남아 있습니다. [7] 을 다시 하세요" "hosts entries are still there. Run [7] again") }
+        if (Test-HostsConfigured) { Write-HostsStuckHelp }
         else { Write-Ok (Tr "지웠습니다" "Removed") }
     } catch {
         Write-Err2 ((Tr "관리자 권한 창이 거부됐습니다: " "The administrator prompt was declined: ") + $_.Exception.Message)

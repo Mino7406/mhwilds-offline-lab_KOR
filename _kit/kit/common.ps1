@@ -535,6 +535,7 @@ function Stop-HostsSession([switch]$Quiet) {
     }
     $hs = Join-Path (Get-KitPaths).Tools "uninstall_hosts.ps1"
     if (-not $Quiet) { Write-Info (Tr "hosts 를 지웁니다: 관리자 권한 창이 뜨면 '예'를 누르세요" "Removing hosts: click 'Yes' when the administrator prompt appears") }
+    Remove-Item -LiteralPath (Get-HostsWriteErrorFile) -Force -ErrorAction SilentlyContinue
     try {
         Start-Process powershell -Verb RunAs -WindowStyle Hidden -Wait -ErrorAction Stop `
             -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$hs`"" | Out-Null
@@ -544,11 +545,29 @@ function Stop-HostsSession([switch]$Quiet) {
     }
     Start-Sleep -Milliseconds 500
     if (Test-HostsConfigured) {
-        if (-not $Quiet) { Write-Err2 (Tr "hosts 가 아직 남아 있습니다. 본편이 R1152 가 나면 [7] 제거를 하세요" "hosts entries are still there. If the main game shows R1152, run [7] Reset") }
+        if (-not $Quiet) { Write-HostsStuckHelp }
         return $false
     }
     if (-not $Quiet) { Write-Ok (Tr "hosts 되돌림 (본편이 진짜 서버에 접속 가능)" "hosts restored (the main game can reach the real servers)") }
     return $true
+}
+
+# uninstall_hosts.ps1 / install_hosts.ps1 이 hosts 쓰기에 실패한 이유를 남기는 파일 (_b\tools\hosts_file.ps1)
+function Get-HostsWriteErrorFile { return (Join-Path (Get-KitPaths).Logs "hosts_write_error.txt") }
+
+# hosts 가 안 지워질 때의 안내. [7] 도 같은 스크립트로 지우므로 다시 해도 같은 이유로 막힌다.
+# 그래서 이유(숨김 창이라 안 보이던 것)와 직접 지우는 법을 보여 준다.
+function Write-HostsStuckHelp {
+    $h = Join-Path $env:SystemRoot "System32\drivers\etc\hosts"
+    $ef = Get-HostsWriteErrorFile
+    Write-Err2 (Tr "hosts 를 지우지 못했습니다 (이대로 두면 본편이 R1152 가 납니다)" "Could not remove the hosts entries (the main game gets R1152 while they stay)")
+    if (Test-Path -LiteralPath $ef) {
+        Write-Info ((Tr "  이유: " "  Reason: ") + ([System.IO.File]::ReadAllText($ef)).Trim())
+    }
+    Write-Info (Tr "  1) 백신(V3·알약 등)의 hosts 보호 기능을 잠깐 끄고 [3] 을 다시 하세요" "  1) Turn off your antivirus' hosts protection for a moment and run [3] again")
+    Write-Info (Tr "  2) 그래도 남으면 메모장을 '관리자 권한으로 실행'해서 아래 파일을 열고" "  2) If it is still there, run Notepad 'as administrator', open the file below,")
+    Write-Info ("     " + $h)
+    Write-Info (Tr "     '# === MHWilds offline stub begin ===' 줄부터 '... end ===' 줄까지 지운 뒤 저장하세요" "     delete the lines from '# === MHWilds offline stub begin ===' to '... end ===' and save")
 }
 
 # ---- 실행 방식 ----
