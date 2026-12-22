@@ -12,6 +12,12 @@ Write-Info (Tr "본편 캐릭터의 무기·방어구·호석·사냥벌레·장
 Write-Info (Tr "키트 캐릭터에 합칩니다. 키트에 이미 있는 것은 그대로 두고 없는 것만 더합니다." "into the kit character. Things the kit already has stay; only missing ones are added.")
 Write-Info (Tr "본편 세이브는 읽기만 하고 절대 바꾸지 않습니다. 키트 세이브는 바꾸기 전에 백업합니다." "The main-game save is only read, never changed. The kit save is backed up before changing.")
 Write-Info ""
+Write-Info (Tr "덧입기 장비도 한꺼번에 열립니다." "Layered equipment is unlocked at the same time.")
+Write-Info (Tr "  - 본편에서 열어 둔 방어구(남·여)와 무기 외형" "  - Armor (male and female) and weapon looks you unlocked in the main game")
+Write-Info (Tr "  - EX시엘 세트(남·여): [+] 본편 몬스터 추가도 설치해야 게임 목록에 나옵니다" "  - EX Ciel set (male and female): listed in game only if [+] Main-game monsters is installed too")
+Write-Info (Tr "  - 가지고 있는 사냥벌레와 그 전 단계 벌레의 외형" "  - Looks of the kinsects you own and of their earlier stages")
+Write-Info (Tr "예전 판에서 [5]를 이미 했다면 한 번 더 하세요. 잠겨 있던 여성 방어구 외형이 고쳐집니다." "Already ran [5] in an older version? Run it once more: it fixes female armor looks that stayed locked.")
+Write-Info ""
 $yn = Read-Host (Tr "  본편 세이브를 가져오시겠습니까? (y/n)" "  Import the main-game save? (y/n)")
 if ($yn -notmatch '^[yY]') { Write-Info (Tr "돌아갑니다" "Going back"); return }
 Write-Info ""
@@ -33,6 +39,13 @@ $ErrorActionPreference = $prev
 Write-Info ""
 if ($rc -eq 0) {
     Write-Ok (Tr "가져오기 완료. [2] 시작으로 게임을 켜서 장비 상자와 아이템 상자를 확인하세요." "Import done. Start the game with [2] Start and check your equipment box and item box.")
+    Write-Info (Tr "  덧입기 확인: 텐트 → 아이템 BOX 메뉴 → 장비 관리 → 헌터 장비 외형 설정" "  Layered equipment: Tent > Item Box Menu > Manage Equipment > Layered Equipment")
+    Write-Info (Tr "  사냥벌레 칸은 메인이나 서브 무기가 조충곤일 때만 나옵니다." "  The kinsect slot appears only when your primary or secondary weapon is an insect glaive.")
+    # EX시엘을 목록에 넣는 표는 [+] 가 게임 폴더에 설치한다
+    $table = if ($game) { Join-Path $game "natives\stm\gamedesign\common\equip\outerarmordata_mr.user.3" }
+    if (-not $table -or -not (Test-Path -LiteralPath $table)) {
+        Write-Warn2 (Tr "EX시엘은 [+] 본편 몬스터 추가를 설치한 뒤에 나옵니다 (예전 판에서 설치했다면 한 번 더)." "EX Ciel is listed only after installing [+] Main-game monsters (again, if an older version installed it).")
+    }
     Write-Info (Tr "  되돌리려면 _backup_save 안의 가장 최근 폴더에 있는 SS4_ 파일들을 위 '키트 세이브' 폴더에 다시 넣으세요." "  To undo, copy the SS4_ files from the newest folder in _backup_save back into the 'kit save' folder shown above.")
 } else {
     Write-Err2 (Tr "가져오지 못했습니다. 위 메시지를 확인하세요 (키트 세이브는 바뀌지 않았습니다)." "Import failed. Check the messages above (the kit save was not changed).")

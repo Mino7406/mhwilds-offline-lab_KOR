@@ -30,6 +30,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import save_crypto as sc  # noqa: E402
 import rsz_save as rz     # noqa: E402
+from layered_looks import move_old_female_looks  # noqa: E402
 
 BETA_APPID = "3065170"
 KIT_APPID = "2246340"
@@ -201,6 +202,15 @@ def fix_glaives_in_plain(plain):
     return (rz.write_file(tops, tail) if n else plain), n
 
 
+def fix_looks_in_plain(plain):
+    """캡콤이 본편에서 옮긴 캐릭터의 여성 덧입기 해금을 베타 자리로 옮긴다. (새 평문, 알림 줄들)"""
+    tops, tail = rz.parse_file(plain)
+    top, rep = tops[0][1], []
+    if top.has("_Equip"):
+        move_old_female_looks(top.cls("_Equip"), rep)
+    return (rz.write_file(tops, tail) if rep else plain), rep
+
+
 def read_ids(plain):
     """슬롯 맨 앞의 (GUID, 짧은 ID). 빈 슬롯이면 None."""
     try:
@@ -293,6 +303,9 @@ def main():
         if nfix:
             rz.parse_file(new)
             print(T("조충곤 사냥벌레 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
+        new, looks = fix_looks_in_plain(new)
+        for line in looks:
+            print(line)
         jobs.append((f, new, flavor, short))
         print(T("옮길 캐릭터    : %s (베타 헌터 ID %s -> %s)", "Character     : %s (beta hunter ID %s -> %s)") % (f, short, kit_ids[1]))
 

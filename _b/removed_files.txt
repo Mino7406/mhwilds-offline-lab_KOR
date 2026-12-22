@@ -4,3 +4,11 @@ korean\한국어_적용_가이드.pdf
 korean\한국어_적용_가이드.md
 korean\add_ko_routes.py
 使用说明.txt
+# 15l (2026-12-22): 진단 lua는 테스터 키트에서 뺐다 (프레임 저하 체감)
+_b\content\OfflineLabVital.lua
+_b\content\OfflineLabScarDiag.lua
+# 3차 테스터 ZIP (2026-12-22): 2차 ZIP 위에 덮어쓰면 남는 옛 확인목록
+테스터_2차_확인목록.md
+# 1.2.0 (2026-12-23): 4차 테스터 ZIP을 쓰던 폴더에 남는 문서
+테스터_4차_확인목록.md
+테스터_4차_변경설명.md

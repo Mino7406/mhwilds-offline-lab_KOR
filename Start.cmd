@@ -74,6 +74,12 @@ pause
 exit /b 1
 
 :kit_found
+for /F %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
+rem 메뉴보다 먼저: 지난번에 게임이 튕겼으면 크래시 로그를 보낼지 한 번 묻는다 (새 크래시가 없으면 아무것도 하지 않음)
+%PS% "%KITPS%\crashlog.ps1" -Check
+rem 업데이트 뒤 처음 열 때: [+] 를 해 둔 게임이면 새 추가 몬스터를 받을지 한 번 묻는다 (설치했으면 결과를 읽게 멈춤)
+%PS% "%KITPS%\content.ps1" -AfterUpdate
+if errorlevel 1 pause
 
 :menu
 cls
@@ -87,9 +93,12 @@ echo   [1]  설치            인증서 만들기, 인증서 신뢰, 게임 수�
 echo   [2]  시작            가짜 서버 + hosts 켜고 게임 실행 (게임 끄면 hosts 자동 해제)
 echo   [3]  정지            가짜 서버 끄기 + hosts 되돌리기
 echo.
+echo   %ESC%[91m[+]  본편 몬스터 추가  본편에서 추출 · 설치 / 복구 (와일즈 본편이 있어야 합니다)%ESC%[0m
+echo.
 echo   ■ 세이브
 echo   [4]  베타 세이브     정식 베타 때 캐릭터를 이어서 가져오기
-echo   [5]  본편 세이브     본편의 장비·아이템·돈을 키트 캐릭터에 합치기 (본편 세이브는 안 바뀜)
+echo   [5]  본편 세이브     본편의 장비·아이템·돈을 합치고 덧입기도 열기 (본편 세이브는 안 바뀜)
+echo   [C]  임시 캠프       세 지역의 임시 캠프를 모두 설치하거나 모두 철거
 echo.
 echo   ■ 설정
 echo   [6]  실행 방식       지금: %ST_MODE%
@@ -101,7 +110,7 @@ echo   [0]  English Change  화면 언어를 영어로 바꾸기 / Switch to Eng
 echo.
 call :guardnote
 set "SEL="
-set /p "SEL=  번호 선택: "
+set /p "SEL=  번호 또는 +, C 입력: "
 goto menu_sel
 
 :menu_en
@@ -110,9 +119,12 @@ echo   [1]  Install         make certificates, trust certificate, patch game
 echo   [2]  Start           fake server + hosts on, launch game (hosts cleared when game closes)
 echo   [3]  Stop            stop fake server + restore hosts
 echo.
+echo   %ESC%[91m[+]  Main-game monsters  Extract from main game / install or repair (requires Monster Hunter Wilds)%ESC%[0m
+echo.
 echo   ■ Save
 echo   [4]  Beta save       continue with your official-beta character
-echo   [5]  Main save       merge main-game gear, items, money into the kit character (main save untouched)
+echo   [5]  Main save       merge main-game gear, items, money and unlock layered gear (main save untouched)
+echo   [C]  Temp camps      set up or remove every temporary camp in the three regions
 echo.
 echo   ■ Settings
 echo   [6]  Launch mode     now: %ST_MODE%
@@ -124,14 +136,14 @@ echo   [0]  한국어 변경     Switch to Korean / 화면 언어를 한국어�
 echo.
 call :guardnote
 set "SEL="
-set /p "SEL=  Choose a number: "
+set /p "SEL=  Choose a number, + or C: "
 
 :menu_sel
 if "%SEL%"=="0" goto do_lang
 if "%SEL%"=="8" goto do_update
 if not defined ST_UPD goto dispatch
 rem 새 버전이 나와 있으면 어떤 메뉴든 실행하기 전에 먼저 받으라고 안내한다
-for %%s in (1 2 3 4 5 6 7 9) do if "%SEL%"=="%%s" goto update_gate
+for %%s in (1 2 3 4 5 6 7 9 + C) do if /i "%SEL%"=="%%s" goto update_gate
 goto menu
 
 :update_gate
@@ -140,6 +152,8 @@ cls
 if errorlevel 10 goto do_update_apply
 
 :dispatch
+if "%SEL%"=="+" goto do_content
+if /i "%SEL%"=="C" goto do_camps
 if "%SEL%"=="1" goto do_install
 if "%SEL%"=="2" goto do_start
 if "%SEL%"=="3" goto do_stop
@@ -162,6 +176,7 @@ echo   [1]  상태 자세히     서버 / hosts / 인증서 / 게임
 echo   [2]  스팀 에뮬       에뮬레이터 설치·제거 (보통 필요 없음)
 echo   [3]  시간·기간       베타 기간·토큰 만료 점검
 echo   [4]  로그 폴더 열기
+echo   [5]  크래시 로그 보내기  튕긴 회차의 로그를 바탕화면 ZIP으로 모으고 보낼지 물어봄
 echo   [0]  돌아가기
 echo.
 set "SEL="
@@ -175,6 +190,7 @@ echo   [1]  Status          server / hosts / certificate / game
 echo   [2]  Steam emu       install or remove the emulator (usually not needed)
 echo   [3]  Time / period   check beta period and token expiry
 echo   [4]  Open log folder
+echo   [5]  Send crash logs collect the crashed run's logs into a Desktop ZIP, asks before sending
 echo   [0]  Back
 echo.
 set "SEL="
@@ -185,6 +201,7 @@ if "%SEL%"=="1" goto do_status
 if "%SEL%"=="2" goto do_steam
 if "%SEL%"=="3" goto do_time
 if "%SEL%"=="4" goto do_logs
+if "%SEL%"=="5" goto do_crashlog
 goto menu
 
 rem ------------------------------------------------------------
@@ -312,6 +329,13 @@ echo.
 pause
 goto menu
 
+:do_crashlog
+cls
+%PS% "%KITPS%\crashlog.ps1"
+echo.
+pause
+goto menu
+
 :do_mode
 cls
 %PS% "%KITPS%\mode.ps1"
@@ -322,6 +346,22 @@ goto menu
 :do_betasave
 cls
 %PS% "%KITPS%\betasave.ps1"
+echo.
+pause
+goto menu
+
+:do_content
+cls
+%PS% "%KITPS%\content.ps1"
+echo.
+pause
+goto menu
+
+:do_camps
+cls
+%PS% "%KITPS%\camps.ps1"
+rem 10 = [0] 뒤로: 멈추지 않고 메뉴로
+if errorlevel 10 goto menu
 echo.
 pause
 goto menu

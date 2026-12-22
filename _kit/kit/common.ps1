@@ -103,7 +103,7 @@ function Resolve-GameCandidate([string]$pathInput) {
     return $null
 }
 
-# 직접 넣은 게임 폴더를 기억하는 파일 (업데이트 때도 지킴, 초기화 [7] 때 지움)
+# 게임 폴더를 기억하는 파일: 직접 넣었거나 [1] 설치·[+] 추가 콘텐츠 때 찾은 폴더 (업데이트 때도 지킴, 초기화 [7] 때 지움)
 function Get-GameDirFile { return (Join-Path (Get-KitPaths).Core "game_dir.txt") }
 
 function Get-SavedGameDir {

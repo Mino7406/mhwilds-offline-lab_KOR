@@ -6,3 +6,8 @@
 
 # 패드 고정용 대리 DLL (빌드 결과물을 그대로 배포)
 *.dll binary
+
+# Content recipes and their Lua payloads are verified byte-for-byte.
+*.delta binary
+_b/content/*.lua text eol=lf
+_b/content/*.json -text

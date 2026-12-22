@@ -91,6 +91,7 @@ if ((Test-HostsConfigured) -and -not (Get-HostsSessionPid) -and -not (Test-GameR
 Write-Info (Tr "[5/5] 게임 실행 파일 수정 (스팀 확인 우회)" "[5/5] Patching the game exe (Steam check bypass)")
 $patch = Join-Path $P.Tools "patch_exe.py"
 $game = Get-GameDir -Override $GameDir -Interactive
+if ($game) { Save-GameDir $game }      # 다음부터 크래시 로그 보내기 등이 바로 찾는다 (F57)
 if ($game -and (Test-Path $patch) -and ((Get-LaunchPref) -eq "steam")) {
     # [6] 에서 '스팀으로 실행'을 고른 사용자: 게임 파일을 고치지 않는다
     Write-Ok (Tr "실행 방식이 '스팀으로 실행'이라 게임 파일을 고치지 않습니다 (바꾸려면 메뉴 [6])" "Launch mode is 'Run via Steam', so game files are not patched (change it in menu [6])")

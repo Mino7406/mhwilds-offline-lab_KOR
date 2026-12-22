@@ -15,7 +15,8 @@
                        (장식주는 빼서 장식주 상자로, 사냥벌레 연결은 새 위치로 맞춤)
   - 장식주 상자      : 장식주마다 두 쪽 중 많은 개수 + 위에서 뺀 장식주
   - 아티아 파츠      : 종류마다 두 쪽 중 많은 개수
-  - 덧입기 장비 해금      : 방어구·무기 외형 해금 (본편과 베타가 같은 번호를 씀)
+  - 덧입기 장비 해금      : 방어구·무기 외형 해금 (방어구는 여성 외형의 비트 자리가 본편과 베타가 달라 바꿔서 넣음)
+  - 베타에만 있는 덧입기   : EX시엘 세트(남·여)와 가진 사냥벌레의 외형
   - 소지금·포인트    : 두 쪽 중 큰 값
 건드리지 않는 것: 착용 중인 장비, 진행도, 외형, 오트모(아이루) 장비, 이름·헌터 ID
 
@@ -40,6 +41,7 @@ import rsz_save as rz      # noqa: E402
 from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
                        KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
                        check_system, fix_glaive_links)
+from layered_looks import move_old_female_looks, merge_outer_armor, unlock_ex_ciel, unlock_kinsect_looks  # noqa: E402
 
 MAIN_APPID = "2246340"
 MAIN_FILE = "data001Slot.bin"   # 본편 캐릭터 3칸이 모두 들어 있는 파일 (읽기 전용)
@@ -403,10 +405,10 @@ def pouch_arrays(item_cls):
     return []
 
 
-# 방어구 외형 해금 (부위별, 시리즈마다 1비트). 필드 이름을 몰라 해시로 찾는다.
-# 실제 본편 세이브에서 0xEAE35623 은 상자의 남 외형 방어구를, 0xFA3B14A8 은 여 외형 방어구를 전부 덮는 것을 확인.
-# 예전에는 이걸 합치지 않아서 본편 장비는 들어와도 덧입기 장비에서 여캐(또는 남캐) 외형이 안 풀려 있었다.
-ARMOR_LOOK_FLAGS = (0xEAE35623, 0xFA3B14A8)
+# 방어구 기록 _ArmorMaleFlagParam / _ArmorFemaleFlagParam (부위별, 시리즈마다 1비트. 성별이 칸으로 나뉘어 있어 자리는 두 게임이 같음).
+# 실제 본편 세이브에서 앞의 것은 상자의 남 외형 방어구를, 뒤의 것은 여 외형 방어구를 전부 덮는 것을 확인.
+# 덧입기 목록이 열리는지는 이 칸이 아니라 아래 _OuterArmorFlags 만 본다 (app.EquipUtil.isHaveOuterArmor).
+ARMOR_RECORD_FLAGS = (0xEAE35623, 0xFA3B14A8)
 
 
 def is_flag(c):
@@ -426,11 +428,11 @@ def or_flag_tree(src_cls, dst_cls):
     return n
 
 
-def merge_armor_looks(se, de):
+def merge_armor_records(se, de):
     sby = {f[0]: f[2] for f in se.fields}
     dby = {f[0]: f[2] for f in de.fields}
     n = 0
-    for h in ARMOR_LOOK_FLAGS:
+    for h in ARMOR_RECORD_FLAGS:
         sv, dv = sby.get(h), dby.get(h)
         if sv is not None and dv is not None and sv[0] == "cls" and dv[0] == "cls":
             n += or_flag_tree(sv[1], dv[1])
@@ -498,15 +500,19 @@ def merge_hunter(src, dst):
 
     rep.append(T("아티아 파츠: %d종 추가·늘림", "Artian parts: %d added or increased") % merge_artian(se, de))
 
-    n = or_bits(se.cls("_OuterArmorFlags"), de.cls("_OuterArmorFlags"))
+    move_old_female_looks(de, rep)          # 반드시 EX시엘을 켜기 전에
+    merge_outer_armor(se, de, rep)
+    n = 0
     sw, dw = se.cls("_OuterWeaponFlagParam"), de.cls("_OuterWeaponFlagParam")
     for fh, t, v in sw.fields:
         if v[0] == "cls":
             for f2 in dw.fields:
                 if f2[0] == fh and f2[2][0] == "cls":
                     n += or_bits(v[1], f2[2][1])
-    rep.append(T("덧입기 장비(방어구·무기 외형) 해금: %d개 새로 켬", "Layered equipment (armor/weapon looks) unlocks: %d newly enabled") % n)
-    rep.append(T("덧입기 장비(방어구 남·여 외형) 해금: %d개 새로 켬", "Layered equipment (armor male/female looks) unlocks: %d newly enabled") % merge_armor_looks(se, de))
+    rep.append(T("덧입기 장비(무기 외형) 해금: %d개 새로 켬", "Layered equipment (weapon looks) unlocks: %d newly enabled") % n)
+    rep.append(T("방어구 기록(남·여): %d개 새로 켬", "Armor records (male/female): %d newly enabled") % merge_armor_records(se, de))
+    unlock_ex_ciel(de, rep)
+    unlock_kinsect_looks(de, rep)           # 장비 상자를 합친 뒤에: 새로 들어온 사냥벌레까지 센다
 
     merge_money(src, dst, rep)
 

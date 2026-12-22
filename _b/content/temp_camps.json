@@ -1,0 +1,31 @@
+{
+ "version": 1,
+ "id": "temp_camps",
+ "name": {
+  "ko": "\uc784\uc2dc \ucea0\ud504 \uc0c1\ud55c \uc62c\ub9bc: \ubaa8\ub798\ud3c9\uc6d0 13 / \uae30\ub984\uc19f\ub294 \uacc4\uace1 8 / \uc6b4\uac70\uc758 \uc720\uc801\uad70 10",
+  "en": "Temporary camp limits raised: Windward Plains 13 / Oilwell Basin 8 / Skybound Eyrie 10"
+ },
+ "missions": [],
+ "optional": true,
+ "camp": true,
+ "files": [
+  {
+   "path": "natives/stm/gamedesign/facility/obt_show_mr/showcampuserdata_show_mr.user.3",
+   "sha": "d0918cdccd50d8c6165b3fe87dbab67f90fa3a35b12ef6455ad432653bf1666c",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/facility/obt_show_mr/showcampuserdata_show_mr.user.3",
+     "sha": "0aa54fd7025f6995b9244d7cb26cbfca01496b5d092b631f7cf293fdf55cc472"
+    }
+   ],
+   "delta": [
+    0,
+    31
+   ]
+  }
+ ],
+ "scripts": [],
+ "delta_sha": "ec40f3a89b0abb8eb6d5e3824993c467d8a727750910dc83c08c311e16a89444"
+}

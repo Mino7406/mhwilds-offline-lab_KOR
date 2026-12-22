@@ -11,14 +11,32 @@ Write-Info (Tr "    3) 인증서 신뢰 해제" "    3) Untrust the certificate"
 Write-Info (Tr "    4) 게임 실행 파일을 원본으로 되돌리기 + steam_appid.txt·winmm.dll(패드 고정) 지우기" "    4) Restore the original game exe + delete steam_appid.txt and winmm.dll (gamepad fix)")
 Write-Info (Tr "    5) 스팀 에뮬레이터 제거 (설치했던 경우)" "    5) Remove the Steam emulator (if installed)")
 Write-Info (Tr "    6) 실행 방식을 기본값으로" "    6) Reset the launch mode to default")
+Write-Info (Tr "    [+] 추가 콘텐츠가 설치한 파일 복구 (기존 모드 유지)" "    [+] Restore optional content files and keep pre-existing mods")
 Write-Info (Tr "  키트 세이브(캐릭터)는 마지막에 따로 물어봅니다. 본편 세이브는 절대 건드리지 않습니다." "  The kit save (character) is asked about separately at the end. The main-game save is never touched.")
+$game = Get-GameDir
+$py = Get-PythonExe
+# [C]로 놓은 캠프는 초기화해도 세이브에 남는다. 베타 상한보다 많을 때만 알리고, 읽지 못하면 그냥 넘어간다.
+$camps = Join-Path $P.Tools "temp_camps.py"
+if ($game -and $py -and (Test-Path -LiteralPath $camps)) {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = "SilentlyContinue"
+    & $py -B $camps --game $game --over-limit 2>$null | Out-Null
+    $campRc = $LASTEXITCODE
+    $ErrorActionPreference = $prev
+    if ($campRc -eq 5) {
+        Write-Warn2 (Tr "임시 캠프가 베타 기본 상한보다 많이 놓여 있고, 초기화해도 세이브에 남습니다. 캠프를 걷으려면 먼저 [C] → [2]를 하세요." "More temporary camps are set than the beta's default limit, and a reset leaves them in the save. To take them down, run [C] -> [2] first.")
+    }
+}
 Write-Info ""
 $yn = Read-Host (Tr "  계속하려면 YES 를 입력하세요 (대문자)" "  Type YES to continue (capital letters)")
 if ($yn -ne "YES") { Write-Info (Tr "취소했습니다" "Cancelled"); return }
 
 if (Test-GameRunning) { Write-Err2 (Tr "먼저 게임을 완전히 끄세요 (게임이 켜져 있으면 실행 파일을 되돌릴 수 없습니다)" "Close the game completely first (the exe cannot be restored while the game is running)"); return }
-$game = Get-GameDir
-$py = Get-PythonExe
+
+if ($game -and (Test-Path -LiteralPath (Join-Path $game "_offline_lab_content"))) {
+    if (-not $py) { Write-Err2 (Tr "추가 콘텐츠 복구에 Python이 필요합니다." "Python is required to restore optional content."); return }
+    & $py -B -u (Join-Path $P.Tools "content.py") --game $game --remove
+    if ($LASTEXITCODE -ne 0) { Write-Err2 (Tr "추가 콘텐츠 복구 실패. 위 메시지를 확인하세요." "Could not restore optional content. See above."); return }
+}
 
 # ---- 1. 가짜 서버 ----
 Write-Info ""
