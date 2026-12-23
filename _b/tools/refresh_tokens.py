@@ -19,6 +19,9 @@ import os
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 B_DIR = os.path.dirname(BASE)
 ROUTES = os.path.join(B_DIR, "stub", "routes.json")
@@ -82,7 +85,7 @@ def main():
     args = ap.parse_args()
 
     if not os.path.exists(ROUTES):
-        print("找不到 routes.json:", ROUTES)
+        print(T("找不到 routes.json:", "routes.json not found:"), ROUTES)
         return 2
 
     with open(ROUTES, encoding="utf-8") as f:
@@ -110,21 +113,21 @@ def main():
                     total += len(stats)
                     for key, old_exp, days in stats:
                         old_t = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(old_exp)) if old_exp else "?"
-                        print("  %-42s %-30s %-16s -> +%d 天" % (host, path, old_t, days))
+                        print(T("  %-42s %-30s %-16s -> +%d 天", "  %-42s %-30s %-16s -> +%d days") % (host, path, old_t, days))
                     if not args.dry_run:
                         body["__raw_hex"] = json.dumps(obj, ensure_ascii=False).encode("utf-8").hex()
                         spec["content_type"] = "application/json"
 
     if args.dry_run:
-        print("\n[dry-run] 共 %d 个 JWT，未写回" % total)
+        print(T("\n[dry-run] 共 %d 个 JWT，未写回", "\n[dry-run] %d JWTs, nothing written") % total)
         return 0
 
     if total:
         with open(ROUTES, "w", encoding="utf-8") as f:
             json.dump(routes, f, ensure_ascii=False, indent=1)
-        print("\n已刷新 %d 个 JWT，写回 routes.json" % total)
+        print(T("\n已刷新 %d 个 JWT，写回 routes.json", "\nRefreshed %d JWTs, saved to routes.json") % total)
     else:
-        print("routes.json 里没有需要刷新的 JWT")
+        print(T("routes.json 里没有需要刷新的 JWT", "No JWT in routes.json needs refreshing"))
     return 0
 
 

@@ -11,3 +11,6 @@
 *.delta binary
 _b/content/*.lua text eol=lf
 _b/content/*.json -text
+
+# 설명서 이미지 원본은 배포 ZIP(git archive)에 넣지 않는다
+docs/images/src/ export-ignore

@@ -32,10 +32,14 @@ import sys
 import time
 import traceback
 
+# 화면·로그 문구 언어 (kitlang.py 는 _b/tools 에 있음)
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from kitlang import T  # noqa: E402
+
 try:
     import msgpack
 except ImportError:
-    print("需要 msgpack: python -m pip install msgpack")
+    print(T("需要 msgpack: python -m pip install msgpack", "msgpack is required: python -m pip install msgpack"))
     sys.exit(2)
 
 # 嵌入版 Python（_runtime\python 的 ._pth）不会把脚本目录加入 sys.path
@@ -134,9 +138,9 @@ def load_routes():
             with open(ROUTES, "r", encoding="utf-8") as f:
                 ROUTES_CACHE["data"] = json.load(f)
             ROUTES_CACHE["mtime"] = m
-            log("routes.json 已加载（%d 个 host）" % len(ROUTES_CACHE["data"]))
+            log(T("routes.json 已加载（%d 个 host）", "routes.json loaded (%d hosts)") % len(ROUTES_CACHE["data"]))
         except Exception as e:
-            log("routes.json 解析失败：%s" % e)
+            log(T("routes.json 解析失败：%s", "routes.json could not be parsed: %s") % e)
     return ROUTES_CACHE["data"]
 
 
@@ -229,13 +233,13 @@ def _find_route(host, method, path):
 
     if len(cands) == 1:
         other, r = cands[0]
-        log("ROUTE-FALLBACK  host=%s 无匹配，按路径回退到 %s" % (host, other))
+        log(T("ROUTE-FALLBACK  host=%s 无匹配，按路径回退到 %s", "ROUTE-FALLBACK  host=%s has no match, using the same path of %s") % (host, other))
         return r, None
 
     if len(cands) > 1:
         # 多个 host 都有这条精确路径：选「有更多精确路由」的那个通常更具体，
         # 但为避免发错响应，这里仍然拒绝猜测，只记录。
-        log("ROUTE-AMBIGUOUS host=%s path=%s 精确命中 %d 个 host，不猜测：%s"
+        log(T("ROUTE-AMBIGUOUS host=%s path=%s 精确命中 %d 个 host，不猜测：%s", "ROUTE-AMBIGUOUS host=%s path=%s matches %d hosts exactly, not guessing: %s")
             % (host, path, len(cands), ", ".join(c[0] for c in cands)))
         return None, None
 
@@ -280,7 +284,7 @@ def record_request(host, method, path, headers, body, extra):
         with open(base + ".meta.json", "w", encoding="utf-8") as f:
             json.dump(meta, f, ensure_ascii=False, indent=2)
     except Exception as e:
-        log("录制失败：%s" % e)
+        log(T("录制失败：%s", "Could not record the request: %s") % e)
     return base
 
 
@@ -297,7 +301,7 @@ def record_response(base, status, headers, body, matched):
                 "resp_msgpack": peek_msgpack(body),
             }, f, ensure_ascii=False, indent=2)
     except Exception as e:
-        log("响应录制失败：%s" % e)
+        log(T("响应录制失败：%s", "Could not record the response: %s") % e)
 
 
 def peek_msgpack(b, limit=3000):
@@ -391,7 +395,7 @@ def build_http1(status, body, ctype="application/msgpack", close=False):
 async def proxy_websocket(reader, writer, host, raw_head, initial_body):
     ip = UPSTREAM_IP.get(host, "")
     if not ip:
-        log("WS    %-40s 无上游 IP，拒绝握手" % host)
+        log(T("WS    %-40s 无上游 IP，拒绝握手", "WS    %-40s no upstream IP, handshake refused") % host)
         writer.write(build_http1(502, b"no upstream", "text/plain", close=True))
         await writer.drain()
         return
@@ -407,19 +411,19 @@ async def proxy_websocket(reader, writer, host, raw_head, initial_body):
     try:
         ur, uw = await asyncio.open_connection(ip, 443, ssl=ctx, server_hostname=host)
     except Exception as e:
-        log("WS    %-40s 上游连接失败: %s" % (host, e))
+        log(T("WS    %-40s 上游连接失败: %s", "WS    %-40s upstream connection failed: %s") % (host, e))
         writer.write(build_http1(502, b"upstream fail", "text/plain", close=True))
         await writer.drain()
         return
 
-    log("WS    %-40s -> %s 双向透传开始" % (host, ip))
+    log(T("WS    %-40s -> %s 双向透传开始", "WS    %-40s -> %s relaying both ways") % (host, ip))
     try:
         uw.write(raw_head)
         if initial_body:
             uw.write(initial_body)
         await uw.drain()
     except Exception as e:
-        log("WS    %-40s 首包发送失败: %s" % (host, e))
+        log(T("WS    %-40s 首包发送失败: %s", "WS    %-40s could not send the first packet: %s") % (host, e))
         try:
             uw.close()
         except Exception:
@@ -498,7 +502,7 @@ async def proxy_websocket(reader, writer, host, raw_head, initial_body):
                 wslog.close()
             except Exception:
                 pass
-        log("WS    %-40s 透传结束（上行 %d 帧 / 下行 %d 帧）"
+        log(T("WS    %-40s 透传结束（上行 %d 帧 / 下行 %d 帧）", "WS    %-40s relay ended (up %d frames / down %d frames)")
             % (host, ws_count["c2s"], ws_count["s2c"]))
 
 
@@ -529,16 +533,16 @@ def ws_accept_key(key):
 async def local_websocket(reader, writer, host, head, rest, headers):
     key = headers.get("sec-websocket-key", "")
     if not key:
-        log("WSLOCAL %-34s 缺少 Sec-WebSocket-Key，拒绝" % host)
+        log(T("WSLOCAL %-34s 缺少 Sec-WebSocket-Key，拒绝", "WSLOCAL %-34s no Sec-WebSocket-Key, refused") % host)
         writer.write(build_http1(400, b"bad ws handshake", "text/plain", close=True))
         await writer.drain()
         return
 
     # 记录客户端握手头（排查"握手后立刻断开"用）
-    hs = ["--- 客户端握手头 ---"]
+    hs = [T("--- 客户端握手头 ---", "--- client handshake headers ---")]
     for k, v in headers.items():
         hs.append("    %s: %s" % (k, v))
-    log("WSLOCAL %-34s 握手请求:\n%s" % (host, "\n".join(hs)))
+    log(T("WSLOCAL %-34s 握手请求:\n%s", "WSLOCAL %-34s handshake request:\n%s") % (host, "\n".join(hs)))
 
     # 客户端要什么扩展就回什么（permessage-deflate 等），否则严格实现会立即断开
     ext = headers.get("sec-websocket-extensions", "")
@@ -553,17 +557,17 @@ async def local_websocket(reader, writer, host, head, rest, headers):
     if ext:
         first_ext = ext.split(",")[0].strip()
         lines.append("Sec-WebSocket-Extensions: %s" % first_ext)
-        log("WSLOCAL %-34s 回显扩展: %s" % (host, first_ext))
+        log(T("WSLOCAL %-34s 回显扩展: %s", "WSLOCAL %-34s extension echoed: %s") % (host, first_ext))
     if proto:
         first_proto = proto.split(",")[0].strip()
         lines.append("Sec-WebSocket-Protocol: %s" % first_proto)
-        log("WSLOCAL %-34s 回显子协议: %s" % (host, first_proto))
+        log(T("WSLOCAL %-34s 回显子协议: %s", "WSLOCAL %-34s subprotocol echoed: %s") % (host, first_proto))
 
     # deflate 协商后，客户端帧会带 RSV1，我们用 zlib 解压
     use_deflate = bool(ext) and ("deflate" in ext.lower())
     writer.write(("\r\n".join(lines) + "\r\n\r\n").encode("latin1"))
     await writer.drain()
-    log("WSLOCAL %-34s 本地握手完成（离线桩, deflate=%s）" % (host, use_deflate))
+    log(T("WSLOCAL %-34s 本地握手完成（离线桩, deflate=%s）", "WSLOCAL %-34s local handshake done (offline server, deflate=%s)") % (host, use_deflate))
 
     parser = WSParser()
     wslog_path = os.path.join(LOGS, "ws_%s.log" % time.strftime("%Y%m%d"))
@@ -625,7 +629,7 @@ async def local_websocket(reader, writer, host, head, rest, headers):
             writer.close()
         except Exception:
             pass
-        log("WSLOCAL %-34s 结束（收 %d 帧 / 发 %d 帧）"
+        log(T("WSLOCAL %-34s 结束（收 %d 帧 / 发 %d 帧）", "WSLOCAL %-34s closed (received %d frames / sent %d frames)")
             % (host, counts["in"], counts["out"]))
 
 
@@ -808,7 +812,7 @@ async def _h2_respond(conn, writer, peer, stream_id, st):
         writer.write(conn.data_to_send())
         await writer.drain()
     except Exception as e:
-        log("HTTP/2  响应发送失败（stream %d）：%s" % (stream_id, e))
+        log(T("HTTP/2  响应发送失败（stream %d）：%s", "HTTP/2  could not send the response (stream %d): %s") % (stream_id, e))
 
 
 async def handle_h2(reader, writer, peer, sni, first):
@@ -818,7 +822,7 @@ async def handle_h2(reader, writer, peer, sni, first):
         import h2.connection
         import h2.events
     except ImportError:
-        log("HTTP/2  缺少 h2 库，无法服务 h2 连接：python -m pip install h2")
+        log(T("HTTP/2  缺少 h2 库，无法服务 h2 连接：python -m pip install h2", "HTTP/2  the h2 package is missing, h2 connections cannot be served: python -m pip install h2"))
         return
 
     cfg = h2.config.H2Configuration(client_side=False, header_encoding="utf-8")
@@ -826,7 +830,7 @@ async def handle_h2(reader, writer, peer, sni, first):
     conn.initiate_connection()
     writer.write(conn.data_to_send())
     await writer.drain()
-    log("HTTP/2  %-40s 已建立（SNI=%s）" % (str(peer), sni or "-"))
+    log(T("HTTP/2  %-40s 已建立（SNI=%s）", "HTTP/2  %-40s established (SNI=%s)") % (str(peer), sni or "-"))
 
     streams = {}
     try:
@@ -836,7 +840,7 @@ async def handle_h2(reader, writer, peer, sni, first):
                 try:
                     events = conn.receive_data(buf)
                 except Exception as e:
-                    log("HTTP/2  %-40s 帧解析失败：%s" % (str(peer), e))
+                    log(T("HTTP/2  %-40s 帧解析失败：%s", "HTTP/2  %-40s could not parse a frame: %s") % (str(peer), e))
                     break
                 buf = b""
                 for ev in events:
@@ -878,9 +882,9 @@ async def handle_h2(reader, writer, peer, sni, first):
         pass
     except Exception:
         STATS["err"] += 1
-        log("HTTP/2  %-40s 异常：\n%s" % (str(peer), traceback.format_exc()))
+        log(T("HTTP/2  %-40s 异常：\n%s", "HTTP/2  %-40s error:\n%s") % (str(peer), traceback.format_exc()))
     finally:
-        log("HTTP/2  %-40s 连接结束" % str(peer))
+        log(T("HTTP/2  %-40s 连接结束", "HTTP/2  %-40s connection closed") % str(peer))
         try:
             writer.close()
             await writer.wait_closed()
@@ -922,10 +926,10 @@ async def handle(reader, writer):
             try:
                 first = await asyncio.wait_for(reader.read(64), timeout=60)
             except asyncio.TimeoutError:
-                log("CONN  %-40s 60 秒无数据，关闭" % str(peer))
+                log(T("CONN  %-40s 60 秒无数据，关闭", "CONN  %-40s no data for 60 seconds, closing") % str(peer))
                 break
             if not first:
-                log("CONN  %-40s 客户端关闭（未发任何数据）" % str(peer))
+                log(T("CONN  %-40s 客户端关闭（未发任何数据）", "CONN  %-40s closed by the client (no data sent)") % str(peer))
                 break
 
             # ---- 诊断：把客户端握手后发来的原始字节记下来 ----
@@ -940,7 +944,7 @@ async def handle(reader, writer):
 
             if first.startswith(b"PRI * HTTP/2.0"):
                 STATS["h2"] += 1
-                log("HTTP/2 preface (SNI=%s) —— 转入 h2 处理" % (sni or "-"))
+                log(T("HTTP/2 preface (SNI=%s) —— 转入 h2 处理", "HTTP/2 preface (SNI=%s) -> handled as h2") % (sni or "-"))
                 await handle_h2(reader, writer, peer, sni, first)
                 return
 
@@ -951,11 +955,11 @@ async def handle(reader, writer):
                     more = await asyncio.wait_for(reader.read(4096), timeout=10)
                 except asyncio.TimeoutError:
                     # 关键诊断：客户端发了数据但 10 秒内凑不出完整 HTTP 头
-                    log("RAW   %-40s 头部不完整，10 秒超时。已收 %d 字节: %r"
+                    log(T("RAW   %-40s 头部不完整，10 秒超时。已收 %d 字节: %r", "RAW   %-40s incomplete header, timed out after 10 seconds. Received %d bytes: %r")
                         % (str(peer), len(prefix), prefix[:96]))
                     break
                 if not more:
-                    log("RAW   %-40s 头部不完整，客户端断开。已收 %d 字节: %r"
+                    log(T("RAW   %-40s 头部不完整，客户端断开。已收 %d 字节: %r", "RAW   %-40s incomplete header, client disconnected. Received %d bytes: %r")
                         % (str(peer), len(prefix), prefix[:96]))
                     break
                 prefix += more
@@ -988,7 +992,7 @@ async def handle(reader, writer):
                     try:
                         more = await asyncio.wait_for(reader.read(min(cl - got, 262144)), timeout=30)
                     except asyncio.TimeoutError:
-                        log("BODY  %-40s 读取超时（已收 %d / %d 字节）" % (str(peer), got, cl))
+                        log(T("BODY  %-40s 读取超时（已收 %d / %d 字节）", "BODY  %-40s read timed out (received %d / %d bytes)") % (str(peer), got, cl))
                         break
                     if not more:
                         break
@@ -996,7 +1000,7 @@ async def handle(reader, writer):
                     got += len(more)
                 body = b"".join(chunks)[:cl]
                 if got >= cl:
-                    log("BODY  %-40s %s %s  已收 %d 字节" % (str(peer), method, path[:40], len(body)))
+                    log(T("BODY  %-40s %s %s  已收 %d 字节", "BODY  %-40s %s %s  received %d bytes") % (str(peer), method, path[:40], len(body)))
             elif rest:
                 body = rest
 
@@ -1060,7 +1064,7 @@ async def handle(reader, writer):
         pass
     except Exception:
         STATS["err"] += 1
-        log("连接处理异常：\n" + traceback.format_exc())
+        log(T("连接处理异常：\n", "Error while handling a connection:\n") + traceback.format_exc())
     finally:
         try:
             writer.close()
@@ -1078,7 +1082,7 @@ def make_context(outdir):
         crt = os.path.join(CERTS, "leaf", d + ".crt")
         key = os.path.join(CERTS, "leaf", d + ".key")
         if not (os.path.exists(crt) and os.path.exists(key)):
-            log("缺少证书：%s" % crt)
+            log(T("缺少证书：%s", "Certificate missing: %s") % crt)
             continue
         c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         c.load_cert_chain(crt, key)
@@ -1109,9 +1113,9 @@ def make_context(outdir):
         c.set_alpn_protocols(["h2", "http/1.1"])
         c.minimum_version = ssl.TLSVersion.TLSv1_2
         fallback = c
-        log("无 SNI 兜底证书：_default（含回环 IP SAN）")
+        log(T("无 SNI 兜底证书：_default（含回环 IP SAN）", "Certificate for connections without SNI: _default (with loopback IP SANs)"))
     else:
-        log("未找到 _default 证书，无 SNI 连接将回落 %s（可能被客户端拒绝）" % DOMAINS[0])
+        log(T("未找到 _default 证书，无 SNI 连接将回落 %s（可能被客户端拒绝）", "_default certificate not found, connections without SNI use %s (the client may refuse it)") % DOMAINS[0])
 
     default = fallback
     if default is None:
@@ -1130,7 +1134,7 @@ def make_context(outdir):
 async def stats_loop():
     while True:
         await asyncio.sleep(30)
-        log("STATS  请求 %d | 命中 %d | 未命中 %d | h2 %d | 错误 %d"
+        log(T("STATS  请求 %d | 命中 %d | 未命中 %d | h2 %d | 错误 %d", "STATS  requests %d | matched %d | unmatched %d | h2 %d | errors %d")
             % (STATS["req"], STATS["hit"], STATS["unmatched"], STATS["h2"], STATS["err"]))
 
 
@@ -1141,7 +1145,7 @@ async def amain(args):
     LOG_FH = open(os.path.join(LOGS, "stub_%s.log" % time.strftime("%Y%m%d")), "a", encoding="utf-8")
 
     log("=" * 70)
-    log("MHWilds Beta 离线服务桩启动")
+    log(T("MHWilds Beta 离线服务桩启动", "MHWilds Beta offline server starting"))
     log("  bind      : %s:%d" % (args.host, args.port))
     log("  capture   : %s" % CAPTURE)
     log("  routes    : %s" % ROUTES)
@@ -1152,9 +1156,9 @@ async def amain(args):
     if not args.no_tls:
         ctx, ctxs = make_context(CAPTURE)
         if ctx is None:
-            log("没有可用证书，退出。先跑 python _b/certs/make_certs.py")
+            log(T("没有可用证书，退出。先跑 python _b/certs/make_certs.py", "No usable certificate, exiting. Run python _b/certs/make_certs.py first"))
             return 2
-        log("已加载证书 %d 张：%s" % (len(ctxs), ", ".join(sorted(ctxs.keys()))))
+        log(T("已加载证书 %d 张：%s", "%d certificates loaded: %s") % (len(ctxs), ", ".join(sorted(ctxs.keys()))))
 
     server = await asyncio.start_server(handle, args.host, args.port, ssl=ctx)
     asyncio.create_task(stats_loop())
@@ -1173,13 +1177,13 @@ def main():
     ap.add_argument("--port", type=int, default=443)
     ap.add_argument("--no-tls", action="store_true")
     ap.add_argument("--upstream-live", action="store_true",
-                    help="转发到真实服务器并录制响应（趁 OBT 未关服时用）")
+                    help=T("转发到真实服务器并录制响应（趁 OBT 未关服时用）", "forward to the real servers and record the responses (only while the beta servers are up)"))
     args = ap.parse_args()
     CFG["upstream_live"] = args.upstream_live
     try:
         return asyncio.run(amain(args))
     except KeyboardInterrupt:
-        log("收到 Ctrl-C，退出")
+        log(T("收到 Ctrl-C，退出", "Ctrl-C received, exiting"))
         return 0
 
 

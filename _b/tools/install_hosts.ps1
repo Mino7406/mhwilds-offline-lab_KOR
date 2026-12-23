@@ -91,7 +91,7 @@ foreach ($l in $lines) {
         $hit = @($names | Where-Object { $domains -contains $_ })
         if ($hit.Count -gt 0 -and $ip -ne $stubIP) {
             $conflicts += $l
-            $cleaned += ("# [MHWilds offline kit 已注释] " + $l)
+            $cleaned += ((Tr "# [MHWilds offline kit 已注释] " "# [commented out by the MHWilds offline kit] ") + $l)
             continue
         }
     }
@@ -104,7 +104,7 @@ if ($conflicts.Count -gt 0) {
     foreach ($c in $conflicts) { Write-Host ("    " + $c.Trim()) -ForegroundColor DarkYellow }
 }
 
-$block = @($marker, "# 由 _b/tools/install_hosts.ps1 生成，卸载用 uninstall_hosts.ps1")
+$block = @($marker, (Tr "# 由 _b/tools/install_hosts.ps1 生成，卸载用 uninstall_hosts.ps1" "# Added by the MHWilds offline kit while the beta runs. Remove it with Start.cmd -> [3] Stop"))
 foreach ($d in $domains) { $block += ($stubIP + "`t" + $d) }
 $block += $markerEnd
 

@@ -235,7 +235,8 @@ def main():
         o = t / "s200"; o.mkdir(); st = t / "s200.txt"
         text = go(g, o, st, relay, "\nx\ny\n\n", check=True)
         assert count(text, *ASKED) == 1 and says(text, *SEND_Q), text
-        assert says(text, "보내는 것: 게임 로그·크래시 덤프 (PC 사용자 이름은 지움)", "What is sent: game logs and crash dumps"), text
+        assert says(text, "보내는 것: 게임 로그(PC 사용자 이름은 지움)와 크래시 덤프(그대로)",
+                    "What is sent: game logs (PC user names removed) and crash dumps (as they are)"), text
         assert count(text, *AGAIN) == 2, ("Enter and x must ask again", text)
         assert says(text, *THANKS) and len(rl.requests) == 1 and not zips(o) and st.is_file(), text[-800:]
         (req,) = rl.requests

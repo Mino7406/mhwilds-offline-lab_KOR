@@ -17,6 +17,8 @@
 import json
 import zlib
 
+from kitlang import T  # stub_server.py 가 _b/tools 를 경로에 넣어 둔다
+
 try:
     import msgpack
 except ImportError:
@@ -120,7 +122,7 @@ def describe(msg, limit=2000):
             data = zlib.decompress(data, -zlib.MAX_WBITS)
             op += "+deflate"
         except Exception:
-            body = "<deflate 解压失败>"
+            body = T("<deflate 解压失败>", "<deflate decompression failed>")
 
     if body is None:
         if msg["opcode"] == 1:
@@ -145,5 +147,5 @@ def describe(msg, limit=2000):
             body = data[:100].hex()
 
     if len(body) > limit:
-        body = body[:limit] + "...(截断)"
+        body = body[:limit] + T("...(截断)", "...(truncated)")
     return "%s %dB %s" % (op, len(msg["data"]), body)
