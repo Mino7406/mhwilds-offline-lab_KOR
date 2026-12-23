@@ -38,6 +38,9 @@ if (Test-Path $mk) {
 $game = Get-GameDir -Override $GameDir -Interactive
 if (-not $game) {
     Write-Err2 (Tr "게임 폴더를 찾을 수 없습니다. [1] 을 다시 하고 게임 폴더를 끌어다 놓으세요." "Game folder not found. Run [1] again and drag in the game folder.")
+} else {
+    # 예전 판으로 해 둔 설치·세이브를 이 판에 맞춘다. 무엇이 잘못돼도 게임은 켠다
+    try { & (Join-Path $PSScriptRoot "sync.ps1") -GameDir $game } catch { Write-Warn2 ("" + $_) }
 }
 
 # ---- 停掉旧桩 ----

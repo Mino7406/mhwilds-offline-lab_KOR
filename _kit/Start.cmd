@@ -77,9 +77,6 @@ exit /b 1
 for /F %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
 rem 메뉴보다 먼저: 지난번에 게임이 튕겼으면 크래시 로그를 보낼지 한 번 묻는다 (새 크래시가 없으면 아무것도 하지 않음)
 %PS% "%KITPS%\crashlog.ps1" -Check
-rem 업데이트 뒤 처음 열 때: [+] 를 해 둔 게임이면 새 추가 몬스터를 받을지 한 번 묻는다 (설치했으면 결과를 읽게 멈춤)
-%PS% "%KITPS%\content.ps1" -AfterUpdate
-if errorlevel 1 pause
 
 :menu
 cls
@@ -97,7 +94,9 @@ echo   %ESC%[91m[+]  본편 몬스터 추가  본편에서 추출 · 설치 / �
 echo.
 echo   ■ 세이브
 echo   [4]  베타 세이브     정식 베타 때 캐릭터를 이어서 가져오기
-echo   [5]  본편 세이브     본편의 장비·아이템·돈을 합치고 덧입기도 열기 (본편 세이브는 안 바뀜)
+echo   [5]  본편 세이브     본편의 장비·아이템·돈 합치기, 덧입기 해금, 마이 세트 가져오기 (본편 세이브는 안 바뀜)
+echo                        - 덧입기 해금: 본편에서 연 방어구·무기 외형, EX시엘 세트, 가진 사냥벌레의 외형
+echo                        - 마이 세트: 장비·아이템 세트를 같은 번호에 덮어쓰기, 있던 세트는 백업 (복장은 [+] 먼저)
 echo   [C]  임시 캠프       세 지역의 임시 캠프를 모두 설치하거나 모두 철거
 echo.
 echo   ■ 설정
@@ -123,7 +122,9 @@ echo   %ESC%[91m[+]  Main-game monsters  Extract from main game / install or rep
 echo.
 echo   ■ Save
 echo   [4]  Beta save       continue with your official-beta character
-echo   [5]  Main save       merge main-game gear, items, money and unlock layered gear (main save untouched)
+echo   [5]  Main save       merge main-game gear, items, money, layered gear and equipment loadouts (main save untouched)
+echo                        - Layered gear: armor and weapon looks you unlocked, EX Ciel set, looks of kinsects you own
+echo                        - Loadouts: gear and item sets overwrite the same slots, old ones backed up (mantles need [+])
 echo   [C]  Temp camps      set up or remove every temporary camp in the three regions
 echo.
 echo   ■ Settings

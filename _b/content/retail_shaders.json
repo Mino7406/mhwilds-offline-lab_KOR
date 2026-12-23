@@ -10,7 +10,7 @@
  "files": [
   {
    "path": "natives/stm/art/model/character/ch90/160/0000/ch90_160_0000.mdf2.45",
-   "sha": "b87df3197d19062f218ae6136bc92ef23c09020076e597bf24297678e09106f5",
+   "sha": "ad871a7db2247435073372617e33249941effd5464f0b29f73d543734dd6db4e",
    "sources": [
     {
      "game": "retail",
@@ -21,16 +21,17 @@
    ],
    "replaces": "b661ab082bae503c12e26ff03a85cd61dbc85f2008891d683cb0c0513d82100a",
    "upgrades": [
-    "b661ab082bae503c12e26ff03a85cd61dbc85f2008891d683cb0c0513d82100a"
+    "b661ab082bae503c12e26ff03a85cd61dbc85f2008891d683cb0c0513d82100a",
+    "b87df3197d19062f218ae6136bc92ef23c09020076e597bf24297678e09106f5"
    ],
    "delta": [
-    0,
-    2515
+    147404,
+    2518
    ]
   },
   {
    "path": "natives/stm/art/model/character/ch90/160/0000/ch90_160_0000_low.mdf2.45",
-   "sha": "52ef30ae5c6bc66ac376ac73df2bc6229c21842265d3ca6ebacca75eec7a3579",
+   "sha": "a496f5aca0645cfecefe2d54491ab09cc4b5ab713a8533e2d4dff347310bd8e5",
    "sources": [
     {
      "game": "retail",
@@ -41,11 +42,12 @@
    ],
    "replaces": "833caecd3dff00bcc25e4d7b719133765a135c146db6cdee32fc93f77ed93032",
    "upgrades": [
-    "833caecd3dff00bcc25e4d7b719133765a135c146db6cdee32fc93f77ed93032"
+    "833caecd3dff00bcc25e4d7b719133765a135c146db6cdee32fc93f77ed93032",
+    "52ef30ae5c6bc66ac376ac73df2bc6229c21842265d3ca6ebacca75eec7a3579"
    ],
    "delta": [
-    2515,
-    2649
+    149922,
+    2710
    ]
   },
   {
@@ -234,7 +236,7 @@
   },
   {
    "path": "natives/stm/art/model/character/ch90/156/0000/ch90_156_0000.mdf2.45",
-   "sha": "fc212a901a9df0cff4395b2881c6b297b0a3689d3c5570f2ddadd410f857d885",
+   "sha": "a71fe5a5712c1de40c7cecfb14cbacdededbeb99c514ed2f4d240bfa18ddaf7b",
    "sources": [
     {
      "game": "retail",
@@ -245,16 +247,17 @@
    ],
    "replaces": "36aca9114a1ee129228ec3fd895946449582bc7ef6932f19c13b948719908c56",
    "upgrades": [
-    "36aca9114a1ee129228ec3fd895946449582bc7ef6932f19c13b948719908c56"
+    "36aca9114a1ee129228ec3fd895946449582bc7ef6932f19c13b948719908c56",
+    "fc212a901a9df0cff4395b2881c6b297b0a3689d3c5570f2ddadd410f857d885"
    ],
    "delta": [
-    25535,
-    3062
+    134702,
+    3364
    ]
   },
   {
    "path": "natives/stm/art/model/character/ch90/156/0000/ch90_156_0000_low.mdf2.45",
-   "sha": "39e1497ca8bcee794a515f0910a2ed9caf631f51ffb36afddd033a4a28cfc8a8",
+   "sha": "be5d86e2609cd8027725868ec60f877a31431e257326501b0d5920ed04d85393",
    "sources": [
     {
      "game": "retail",
@@ -265,11 +268,12 @@
    ],
    "replaces": "4f71236836e0bcd31f5ff873c60ccc45ea7db2b23b4bd1bbc0a54566ce78525d",
    "upgrades": [
-    "4f71236836e0bcd31f5ff873c60ccc45ea7db2b23b4bd1bbc0a54566ce78525d"
+    "4f71236836e0bcd31f5ff873c60ccc45ea7db2b23b4bd1bbc0a54566ce78525d",
+    "39e1497ca8bcee794a515f0910a2ed9caf631f51ffb36afddd033a4a28cfc8a8"
    ],
    "delta": [
-    28597,
-    2973
+    138066,
+    3103
    ]
   },
   {
@@ -400,7 +404,7 @@
   },
   {
    "path": "natives/stm/art/model/character/ch90/157/0000/ch90_157_0000.mdf2.45",
-   "sha": "90016345cb69a2a36351af88205c97420e948104c68e85bc98d439264feba0b4",
+   "sha": "daa2c5b0a8ac61d049cc2bd195a76ade424d67fadaebab8c3a9ab7513c026101",
    "sources": [
     {
      "game": "retail",
@@ -411,11 +415,12 @@
    ],
    "replaces": "073491e7f06906564e53e01559c6725df4d47471e65dff0b7280a3f5f120c051",
    "upgrades": [
-    "073491e7f06906564e53e01559c6725df4d47471e65dff0b7280a3f5f120c051"
+    "073491e7f06906564e53e01559c6725df4d47471e65dff0b7280a3f5f120c051",
+    "90016345cb69a2a36351af88205c97420e948104c68e85bc98d439264feba0b4"
    ],
    "delta": [
-    34040,
-    2340
+    141169,
+    2648
    ]
   },
   {
@@ -502,7 +507,7 @@
   },
   {
    "path": "natives/stm/art/model/character/ch90/071/0000/ch90_071_0000.mdf2.45",
-   "sha": "a508b8ff95128fadf1f256e34b196f889f189261218ed4ed9201a25ee34f0458",
+   "sha": "c109561bd12fe9ea6bc3a6e832e74be38c94c778627993d0109682d69963f273",
    "sources": [
     {
      "game": "retail",
@@ -513,16 +518,17 @@
    ],
    "replaces": "f3151e96e39bfeb7318966b9639c1ead77c168d61c1553f29853ce53b8bde672",
    "upgrades": [
-    "f3151e96e39bfeb7318966b9639c1ead77c168d61c1553f29853ce53b8bde672"
+    "f3151e96e39bfeb7318966b9639c1ead77c168d61c1553f29853ce53b8bde672",
+    "a508b8ff95128fadf1f256e34b196f889f189261218ed4ed9201a25ee34f0458"
    ],
    "delta": [
-    63129,
-    155
+    124390,
+    1436
    ]
   },
   {
    "path": "natives/stm/art/model/character/ch90/071/0000/ch90_071_0001.mdf2.45",
-   "sha": "2d698d6c58cabcedede9b3762f44728b8ac42f0777352f9e69ca91f34a8590aa",
+   "sha": "a870d627b5997217ffb137fc355143a5bc9cc7b22399357e54fd9d9ba8ea8397",
    "sources": [
     {
      "game": "retail",
@@ -533,11 +539,12 @@
    ],
    "replaces": "ccd77ecf4ff8a07447b2a2e9befc28971cc8c401420f01fb8ce084ec56688801",
    "upgrades": [
-    "ccd77ecf4ff8a07447b2a2e9befc28971cc8c401420f01fb8ce084ec56688801"
+    "ccd77ecf4ff8a07447b2a2e9befc28971cc8c401420f01fb8ce084ec56688801",
+    "2d698d6c58cabcedede9b3762f44728b8ac42f0777352f9e69ca91f34a8590aa"
    ],
    "delta": [
-    63284,
-    179
+    125826,
+    1084
    ]
   },
   {
@@ -586,7 +593,7 @@
   },
   {
    "path": "natives/stm/art/model/character/ch90/082/0000/ch90_082_0000.mdf2.45",
-   "sha": "8a80d304312d8cf092c7cff69f6462a7089ab0bb52b4d25736ae1e3f7be282ec",
+   "sha": "42e78c0c8fbbeb18fbae9b6499fbff5741a3f0f4fccae62dde1b7f076c3d4876",
    "sources": [
     {
      "game": "retail",
@@ -597,16 +604,17 @@
    ],
    "replaces": "7f075604ba9da6af36310231569ff59a2aa7f33ab587af45f2b212d66ebd1e9c",
    "upgrades": [
-    "7f075604ba9da6af36310231569ff59a2aa7f33ab587af45f2b212d66ebd1e9c"
+    "7f075604ba9da6af36310231569ff59a2aa7f33ab587af45f2b212d66ebd1e9c",
+    "8a80d304312d8cf092c7cff69f6462a7089ab0bb52b4d25736ae1e3f7be282ec"
    ],
    "delta": [
-    73209,
-    2742
+    130246,
+    2806
    ]
   },
   {
    "path": "natives/stm/art/model/character/ch90/082/0000/ch90_082_0001.mdf2.45",
-   "sha": "3419710f3492d27ce719adc074e1050e67bb8fd3e34221e0f50c7849a3ec5013",
+   "sha": "00e11b5a09f66cbabbfaad8636660d72fcb89769bb7bb105af5085c78161db3d",
    "sources": [
     {
      "game": "retail",
@@ -617,11 +625,12 @@
    ],
    "replaces": "d002f73c082d70aff2b57079ca837830af1aee2164ae192faf3d3415116dd7e9",
    "upgrades": [
-    "d002f73c082d70aff2b57079ca837830af1aee2164ae192faf3d3415116dd7e9"
+    "d002f73c082d70aff2b57079ca837830af1aee2164ae192faf3d3415116dd7e9",
+    "3419710f3492d27ce719adc074e1050e67bb8fd3e34221e0f50c7849a3ec5013"
    ],
    "delta": [
-    75951,
-    325
+    133052,
+    1650
    ]
   },
   {
@@ -670,7 +679,7 @@
   },
   {
    "path": "natives/stm/art/model/character/ch90/046/0000/ch90_046_0000.mdf2.45",
-   "sha": "6d5e38171b82a76a97fd85c3a7fde21a3c6b62a8501872bd3d5568a6403a4dbb",
+   "sha": "01646af9d6cf9927e9978fd08150dc72b714635052f8d3024cae0d9b72e69ffd",
    "sources": [
     {
      "game": "retail",
@@ -681,11 +690,12 @@
    ],
    "replaces": "5a958a8d03652ff55c5650197fc833e4f956576ab1a2e5ae29d18befd822a1d7",
    "upgrades": [
-    "5a958a8d03652ff55c5650197fc833e4f956576ab1a2e5ae29d18befd822a1d7"
+    "5a958a8d03652ff55c5650197fc833e4f956576ab1a2e5ae29d18befd822a1d7",
+    "6d5e38171b82a76a97fd85c3a7fde21a3c6b62a8501872bd3d5568a6403a4dbb"
    ],
    "delta": [
-    118082,
-    2246
+    122168,
+    2222
    ]
   },
   {
@@ -725,8 +735,128 @@
     120328,
     685
    ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/002/0300/ch80_002_0300.mdf2.45",
+   "sha": "bd4ae86dbffb8abe74c52dbe57050d46a51bd4df1db7a347eff786d6d63dd8f3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch80/002/0300/ch80_002_0300.mdf2.45",
+     "sha": "f24090955294230bc7513959c1efcc379acfe42da0d5b559fc4881742ba8e559"
+    }
+   ],
+   "replaces": "5ac6cb0cf9fcdad874bb4c41d1a06c79550e501950c66f4971c723dfd2f0313d",
+   "upgrades": [
+    "5ac6cb0cf9fcdad874bb4c41d1a06c79550e501950c66f4971c723dfd2f0313d"
+   ],
+   "delta": [
+    121013,
+    576
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/004/0000/ch80_004_0000.mdf2.45",
+   "sha": "2f513ffe17571392348750750f0208fc65501192c641303d3327329cf90d8cd1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch80/004/0000/ch80_004_0000.mdf2.45",
+     "sha": "611a0b0ca47022c53ac5efcc6e9e242e7ade7ae80de8ac98d8606d1e32f8bfeb"
+    }
+   ],
+   "replaces": "f6b241b95ae6dbe4ac5e00e64e0294763b68b4c8c33af979f0ac6f3d0ed104be",
+   "upgrades": [
+    "f6b241b95ae6dbe4ac5e00e64e0294763b68b4c8c33af979f0ac6f3d0ed104be"
+   ],
+   "delta": [
+    121589,
+    579
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/077/0000/ch90_077_0000.mdf2.45",
+   "sha": "afb320d9fa1a00ae315f01412e1738246e609536cc14e176e817f656d9bd6f27",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/077/0000/ch90_077_0000.mdf2.45",
+     "sha": "71fce8e3a6c48b0120099627357919ed67d946d0479489efe6ae56ceb2e88a15"
+    }
+   ],
+   "replaces": "b83a9ca6cce040c8bcba70b7c3f35bceab46de196517d699d4d45b1c001b08fc",
+   "upgrades": [
+    "b83a9ca6cce040c8bcba70b7c3f35bceab46de196517d699d4d45b1c001b08fc"
+   ],
+   "delta": [
+    126910,
+    2103
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/077/0000/ch90_077_0001.mdf2.45",
+   "sha": "766d44ad0f3c130e0655d03a11d7d4d5422f53c9039bc1b63ae54bc09d3eb638",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/077/0000/ch90_077_0001.mdf2.45",
+     "sha": "f9ab64a9fd6c4c937fee1d2d06471c1bfe4edb83a002c2958f7f1adbaf8a4928"
+    }
+   ],
+   "replaces": "bd205ef2d05d6e8e0a10435af1a9842fbe69d8302383d5f513c6757844e3aba5",
+   "upgrades": [
+    "bd205ef2d05d6e8e0a10435af1a9842fbe69d8302383d5f513c6757844e3aba5"
+   ],
+   "delta": [
+    129013,
+    1233
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/159/0000/ch90_159_0000.mdf2.45",
+   "sha": "8ccfd32355e0e2bbab098bc0ec0787f0de8666b40d82a0c307280e2e811edcd3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/159/0000/ch90_159_0000.mdf2.45",
+     "sha": "f74dd53a0d34dd78ff9f62a8f7b513acf4dc9dec2622ae6eecc0f956572c2237"
+    }
+   ],
+   "replaces": "6f19d6fc19734bf260afc759ca36b3ef15a59ad8bc59c174635133f13b45c025",
+   "upgrades": [
+    "6f19d6fc19734bf260afc759ca36b3ef15a59ad8bc59c174635133f13b45c025"
+   ],
+   "delta": [
+    143817,
+    2310
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/159/0000/ch90_159_0001.mdf2.45",
+   "sha": "2a6468fffd6ccceeb4fd166e8aaf8bbe931c5a302dcff171f24ad08abc0ff335",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/159/0000/ch90_159_0001.mdf2.45",
+     "sha": "554e57b2f7943e759064cae93ca622f0b75fa801e9a64a875077e3c66298d475"
+    }
+   ],
+   "replaces": "015cb922e479b4d9552e3cd5847b40daf938962de7bb59a7557b129625c0e1af",
+   "upgrades": [
+    "015cb922e479b4d9552e3cd5847b40daf938962de7bb59a7557b129625c0e1af"
+   ],
+   "delta": [
+    146127,
+    1277
+   ]
   }
  ],
  "scripts": [],
- "delta_sha": "b455964af69e9ea8e4061acabd9b1a206fbda18d76d1f9ca6f80b452b0e522b8"
+ "delta_sha": "326cfdca7971286ca810cb2c97b935693ccf8b028e677c65580a29cdb4fbea11"
 }

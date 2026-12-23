@@ -13,6 +13,7 @@
   - 미션 클리어 기록   : 미션·목표·퀘스트 클리어 플래그 (방어구 강화 상한이 여기로 열림)
   - 장비 상자        : 무기·방어구·호석·곤충 중 키트에 없는 것 추가
                        (장식주는 빼서 장식주 상자로, 사냥벌레 연결은 새 위치로 맞춤)
+  - 장비 마이 세트     : 세트 이름, 장비, 장식주, 방어구 색, 복장 (키트의 세트는 그대로 두고 빈칸에 추가)
   - 장식주 상자      : 장식주마다 두 쪽 중 많은 개수 + 위에서 뺀 장식주
   - 아티아 파츠      : 종류마다 두 쪽 중 많은 개수
   - 덧입기 장비 해금      : 방어구·무기 외형 해금 (방어구는 여성 외형의 비트 자리가 본편과 베타가 달라 바꿔서 넣음)
@@ -27,8 +28,11 @@ import os as _os, sys as _sys  # noqa: E401
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
+import collections
 import copy
 import glob
+import hashlib
+import json
 import os
 import shutil
 import struct
@@ -38,10 +42,13 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import save_crypto as sc   # noqa: E402
 import rsz_save as rz      # noqa: E402
+import save_sync           # noqa: E402
 from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
                        KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
                        check_system, fix_glaive_links)
-from layered_looks import move_old_female_looks, merge_outer_armor, unlock_ex_ciel, unlock_kinsect_looks  # noqa: E402
+from layered_looks import (move_old_female_looks, merge_outer_armor, drop_gouki_looks, is_gouki_gear,  # noqa: E402
+                           unlock_ex_ciel, unlock_kinsect_looks, flag_bits, put_flag_bits, GOUKI,
+                           pack_installed, MANTLE_PACK, GOUKI_PACK)
 
 MAIN_APPID = "2246340"
 MAIN_FILE = "data001Slot.bin"   # 본편 캐릭터 3칸이 모두 들어 있는 파일 (읽기 전용)
@@ -218,7 +225,9 @@ def equip_key(c):
     return tuple(c.int(n) for n in EQUIP_KEY) + tuple(rz.arr_ints(c.arr("BowgunCustomizeId"))[:4])
 
 
-def merge_equip(src_eq, dst_eq, rep):
+def merge_equip(src_eq, dst_eq, rep, gouki_ok=False, wanted=None):
+    """장비 상자를 합친다. (빼낸 장식주 {아이디: 개수}, {본편 상자 위치: 키트 상자 위치})
+    wanted = 새로 넣어도 되는 본편 상자 위치들 (None 이면 전부)"""
     sbox, dbox = src_eq.arr("_EquipBox"), dst_eq.arr("_EquipBox")
     known = set(CAT_NAME) | {equip_cat(e[1].int("Category_Gender")) for e in dbox["vals"]}
     known.discard(EMPTY_EQUIP)
@@ -229,9 +238,9 @@ def merge_equip(src_eq, dst_eq, rep):
         if c.int("Category_Gender") != EMPTY_EQUIP:
             pool.setdefault(equip_key(c), []).append(idx)
     free = [idx for idx, e in enumerate(dbox["vals"]) if e[1].int("Category_Gender") == EMPTY_EQUIP]
-    if not free:
+    if not free and wanted is None:
         raise Fail(T("키트 장비 상자에 빈칸이 없습니다", "No free space in the kit equipment box"))
-    template = copy.deepcopy(dbox["vals"][free[0]][1])
+    template = copy.deepcopy(dbox["vals"][free[0]][1]) if free else None
     used_entry = {e[1].int("EntryNum") for e in dbox["vals"] if e[1].int("Category_Gender") != EMPTY_EQUIP}
     next_entry = [max(used_entry or {0}) + 1]
 
@@ -246,6 +255,7 @@ def merge_equip(src_eq, dst_eq, rep):
     gems = {}           # 빼낸 장식주 {아이디: 개수}
     counts = {}
     skipped = [0]
+    gouki = [0]         # 가져오지 않은 고우키 방어구 (입으면 튕긴다, layered_looks.GOUKI)
     unknown = {}        # {Category_Gender: 개수} 베타에 없는 종류로 건너뛴 Category_Gender (다음에 원인을 찾기 쉽게 보여 줌)
 
     def src_kinsect(s):
@@ -280,6 +290,11 @@ def merge_equip(src_eq, dst_eq, rep):
         k = equip_key(s)
         if pool.get(k):
             moved[sidx] = pool[k].pop(0)
+            return
+        if wanted is not None and sidx not in wanted:
+            return
+        if is_gouki_gear(s) and not gouki_ok:
+            gouki[0] += 1
             return
         cg = s.int("Category_Gender")
         if equip_cat(cg) not in known:
@@ -327,6 +342,13 @@ def merge_equip(src_eq, dst_eq, rep):
         rep.append(T("장비 추가: ", "Gear added: ") + ", ".join("%s %d" % kv for kv in sorted(counts.items())))
     else:
         rep.append(T("장비 추가: 없음 (키트에 이미 다 있음)", "Gear added: none (the kit already has everything)"))
+    if gouki[0]:
+        rep.append(T("고우키 방어구 %d개는 가져오지 않음. [+] 본편 몬스터 추가를 설치하면 다음 [2] 시작 때 들어옴",
+                     "Skipped %d Akuma armor pieces. Install [+] Main-game monsters and the next [2] Start imports them") % gouki[0])
+    have = sum(is_gouki_gear(e[1]) for e in dbox["vals"])
+    if have and not gouki_ok:
+        rep.append(T("예전에 가져온 고우키 방어구 %d개가 있음: 이 판의 [+] 를 설치한 뒤에만 입으세요 (그 전에는 튕김)",
+                     "%d Akuma armor pieces from an older import: wear them only after running this version's [+] (crash before that)") % have)
     # 본편 장비가 종류별로 키트에 몇 개 있게 됐는지 (원래 있던 것 + 새로 넣은 것). 문의가 오면 이 줄로 원인을 가른다
     total, have = {}, {}
     for sidx, e in enumerate(sbox["vals"]):
@@ -343,7 +365,368 @@ def merge_equip(src_eq, dst_eq, rep):
     if unknown:
         rep.append(T("장비 %d개는 베타에 없는 종류라 건너뜀 (종류 값: %s)", "Skipped %d pieces of gear (a type the beta does not have: %s)")
                    % (sum(unknown.values()), ", ".join("0x%02X" % c for c in sorted(unknown))))
-    return gems
+    return gems, moved
+
+
+# ---------------------------------------------------------------- 장비 마이 세트
+MYSET_ROWS = 8                   # 세트의 장비 줄: 0 무기, 1~5 방어구, 6 호석, 7 예비 무기
+MYSET_MANTLE = 8                 # 복장 줄: Category 3, FreeVal0 과 위치 값이 모두 복장 번호 (두 게임이 같음)
+MANTLE_CAT = 3
+MANTLES = range(2, 6)            # 복장 번호(ACTIVE_SKILL_Fixed): 부동 2, 재생 3, 회피 4, 식공 5
+MANTLE_LOCKS = frozenset(range(617, 621))   # 켜져 있으면 복장이 잠긴다 (EquipUtil.isOpenActiveSkill)
+MYSET_GAUNTLET = 10              # 베타에만 있는 줄. 본편 세트에는 없어 키트의 빈 세트에 적힌 장비를 그대로 쓴다
+
+
+def myset_cat(cg):
+    """장비 상자의 Category_Gender 한 칸 -> 세트 줄의 (Category, GenderType). 베타 cEquipWork 의 읽는 식과 같다"""
+    return cg >> 3, (-(cg & 3) if cg & 4 else cg & 3) & NO_ID32
+
+
+def is_empty_myset(s):
+    return s.cls("_MysetParam").int("IsEmpty") != 0
+
+
+def myset_index(s):
+    return s.cls("_MysetParam").cls("_EquipIndex").arr("Index")
+
+
+def myset_rows(s):
+    return [r[1] for r in s.arr("_MysetEquipWork")["vals"]]
+
+
+def fill_ids(a, ids):
+    """번호 배열을 칸 수는 그대로 두고 채운다 (모자라면 '없음')"""
+    n = len(a["vals"])
+    rz.set_arr_ints(a, (list(ids) + [NO_ID16] * n)[:n])
+
+
+def clear_myset_row(row, none):
+    """장비가 없는 줄. none = 1 이면 게임이 '없어진 장비'로 다룬다"""
+    for n, v in (("Category", NO_ID32), ("GenderType", NO_ID32), ("FreeVal0", 0), ("FreeVal1", 0),
+                 ("InsectId", NO_ID16), ("InsectEquipId", NO_ID16), ("IsNone", none)):
+        row.set_int(n, v)
+    fill_ids(row.arr("EquipmentAccessoryIdArray"), ())
+    fill_ids(row.arr("BowgunCustomizeId"), ())
+    if row.has("EquipmentGemIndex"):
+        rz.set_arr_ints(row.arr("EquipmentGemIndex"), [0] * len(row.arr("EquipmentGemIndex")["vals"]))
+
+
+def fill_myset_row(row, box, pos, gems, kinsect=None, parts=()):
+    """상자 장비 하나를 세트의 한 줄로 적는다. 베타가 세트를 저장할 때(cEquipMyset.setMyset) 넣는 값과 같다.
+    parts = 세트에 적힌 보우건 부품: 세트를 입히면 게임이 이 값을 무기에 되돌려 쓴다. 호석은 같은 칸이 스킬이라 상자 값만 쓴다"""
+    c = box[pos]
+    cat, gender = myset_cat(c.int("Category_Gender"))
+    row.set_int("Category", cat)
+    row.set_int("GenderType", gender)
+    row.set_int("IsNone", 0)
+    row.set_int("FreeVal0", c.int("FreeVal0"))
+    row.set_int("FreeVal1", c.int("FreeVal1"))
+    # 이름과 달리 InsectId 는 FreeVal3(조충곤이면 사냥벌레의 상자 위치), InsectEquipId 는 사냥벌레 번호(방어구는 FreeVal5)다
+    row.set_int("InsectId", c.int("FreeVal3"))
+    row.set_int("InsectEquipId", c.int("FreeVal5") if cat == 0 else NO_ID16)
+    if c.int("Category_Gender") == WEAPON and c.int("FreeVal0") == INSECT_GLAIVE:
+        k = c.int("FreeVal3") if kinsect is None else kinsect
+        if k < len(box) and box[k].int("Category_Gender") == KINSECT:
+            row.set_int("InsectId", k)
+            row.set_int("InsectEquipId", box[k].int("FreeVal0"))
+    fill_ids(row.arr("EquipmentAccessoryIdArray"), gems)
+    ids = rz.arr_ints(c.arr("BowgunCustomizeId"))
+    if c.int("Category_Gender") == WEAPON and any(x != NO_ID16 for x in parts):
+        ids = list(parts) + ids[len(parts):]
+    fill_ids(row.arr("BowgunCustomizeId"), ids)
+    if row.has("EquipmentGemIndex"):
+        fill = rz.arr_ints(c.arr("EquipmentGemIndex")) if c.has("EquipmentGemIndex") else []
+        n = len(row.arr("EquipmentGemIndex")["vals"])
+        rz.set_arr_ints(row.arr("EquipmentGemIndex"), (fill + [0] * n)[:n])
+
+
+def myset_mantle(s):
+    """세트에 적힌 복장 번호 (없으면 None)"""
+    r = myset_rows(s)[MYSET_MANTLE]
+    n = r.int("FreeVal0")
+    return n if r.int("Category") == MANTLE_CAT and n in MANTLES else None
+
+
+def put_myset_mantle(s, n):
+    """세트에 복장을 적는다. 본편과 베타가 세트를 저장할 때 넣는 값과 같다"""
+    r = myset_rows(s)[MYSET_MANTLE]
+    clear_myset_row(r, 0)
+    r.set_int("Category", MANTLE_CAT)
+    r.set_int("FreeVal0", n)
+    idx = rz.arr_ints(myset_index(s))
+    idx[MYSET_MANTLE] = n
+    rz.set_arr_ints(myset_index(s), idx)
+
+
+def fill_blank_rows(old, new, rows=None):
+    """old 의 빈 줄(장비와 복장)만 new 의 것으로 채운다. rows = 채워도 되는 줄 번호. 하나라도 채웠으면 True"""
+    a, b = old.arr("_MysetEquipWork")["vals"], new.arr("_MysetEquipWork")["vals"]
+    idx, src = rz.arr_ints(myset_index(old)), rz.arr_ints(myset_index(new))
+    done = False
+    for k in range(MYSET_MANTLE + 1) if rows is None else rows:
+        if a[k][1].int("Category") == NO_ID32 and b[k][1].int("Category") != NO_ID32:
+            a[k], idx[k], done = copy.deepcopy(b[k]), src[k], True
+    if done:
+        rz.set_arr_ints(myset_index(old), idx)
+    return done
+
+
+def open_mantles(dst):
+    """복장 잠금을 푼다. [+] 의 표로 게임이 계산하는 값과 같다. 게임이 다시 계산하기 전에 세트 메뉴를 열면
+    잠긴 복장이 세트에서 지워지므로 미리 맞춰 둔다"""
+    if dst.has("_Story") and dst.cls("_Story").has("_StoryPackageFlag"):
+        flag = dst.cls("_Story").cls("_StoryPackageFlag")
+        bits = flag_bits(flag)
+        if bits & MANTLE_LOCKS:
+            put_flag_bits(flag, bits - MANTLE_LOCKS)
+
+
+def myset_key(s, no_gouki=False):
+    """같은 세트인지 가르는 값: 이름과 장비 여덟 줄, 호석 스킬. no_gouki 면 고우키 방어구 줄을 빈 줄로 본다 (장식주·부품·강화·복장은 키트에서 바꿀 수 있어 뺀다)"""
+    rows = myset_rows(s)[:MYSET_ROWS]
+    gear = tuple(None if r.int("Category") == NO_ID32 or no_gouki and r.int("Category") == 0 and r.int("FreeVal0") == GOUKI else tuple(r.int(n) for n in ("Category", "GenderType", "FreeVal0", "FreeVal1"))
+                 for r in rows)
+    charm = rz.arr_ints(rows[6].arr("BowgunCustomizeId"))
+    while charm and charm[-1] == NO_ID16:       # 칸 수가 본편 4, 베타 6 이라 뒤쪽 빈칸은 떼고 견준다
+        charm.pop()
+    return s.cls("_MysetParam").field("MysetName")[2][1], gear, tuple(charm)
+
+
+def same_shape(a, b):
+    """두 값의 칸 이름·형식·크기가 모두 같은지"""
+    if a[0] != b[0]:
+        return False
+    if a[0] == "cls":
+        return [f[:2] for f in a[1].fields] == [f[:2] for f in b[1].fields] and all(
+            same_shape(x[2], y[2]) for x, y in zip(a[1].fields, b[1].fields))
+    if a[0] == "arr":
+        return a[1]["ms"] == b[1]["ms"] and len(a[1]["vals"]) == len(b[1]["vals"]) and all(
+            same_shape(x, y) for x, y in zip(a[1]["vals"], b[1]["vals"]))
+    return a[0] != "sized" or a[1] == b[1]
+
+
+def gear_finder(sbox):
+    """세트 한 줄이 가리키는 본편 상자 위치를 찾는 함수 (없으면 None). 적힌 위치가 어긋났으면 게임처럼 같은 장비를 찾는다"""
+    where = {}
+    for i, c in enumerate(sbox):
+        where.setdefault((c.int("Category_Gender"), c.int("FreeVal0"), c.int("FreeVal1")), i)
+
+    def find(row, pos):
+        def fits(c):
+            return (myset_cat(c.int("Category_Gender")) + (c.int("FreeVal0"), c.int("FreeVal1"))
+                    == tuple(row.int(n) for n in ("Category", "GenderType", "FreeVal0", "FreeVal1")))
+        if row.int("Category") == NO_ID32:
+            return None
+        if pos < len(sbox) and fits(sbox[pos]):
+            return pos
+        return next((i for i in where.values() if fits(sbox[i])), None)
+    return find
+
+
+def myset_gear(src_eq, dst_eq):
+    """본편 세트가 쓰는 장비의 본편 상자 위치들. 키트에 이미 있는 세트는 뺀다 (키트에서 판 장비를 되살리지 않게)"""
+    if not (src_eq.has("_EquipMySet") and dst_eq.has("_EquipMySet")):
+        return set()
+    find = gear_finder([e[1] for e in src_eq.arr("_EquipBox")["vals"]])
+    have = {myset_key(x[1]) for x in dst_eq.arr("_EquipMySet")["vals"] if not is_empty_myset(x[1])}
+    out = set()
+    for _t, s in src_eq.arr("_EquipMySet")["vals"]:
+        if not is_empty_myset(s) and myset_key(s) not in have:
+            pos = rz.arr_ints(myset_index(s))
+            out |= {find(r, pos[k]) for k, r in enumerate(myset_rows(s)[:MYSET_ROWS])}
+    return out - {None}
+
+
+def item_set_items(s):
+    return [(w.int("ItemIdFixed"), w.int("Num")) for w in (x[1] for x in s.arr("_PouchItem")["vals"])]
+
+
+def is_empty_item_set(s):
+    return not s.field("Name")[2][1] and not any(i and n for i, n in item_set_items(s))
+
+
+ITEM_ORDER = ("ItemOrder_ItemIdFixed", "ItemOrder_Index", "ItemOrder_VerticalIndex")
+
+
+def merge_item_sets(src, dst, rep):
+    """본편의 아이템 마이 세트를 키트의 같은 번호에 덮어쓴다. 그 자리에 있던 베타 세트는 뒤쪽 빈칸으로 옮겨 둔다.
+    모양은 본편과 베타가 같다 (80칸). 베타에 없는 아이템의 칸은 비운다."""
+    if not all(h.has("_ItemMySet") and h.cls("_ItemMySet").has("_Data") for h in (src, dst)):
+        rep.append(T("아이템 마이 세트: 세이브에 칸이 없어 건너뜀", "Item loadouts: skipped (not in this save)"))
+        return
+    sets, slots = [x[1] for x in src.cls("_ItemMySet").arr("_Data")["vals"]], dst.cls("_ItemMySet").arr("_Data")["vals"]
+    if not slots:
+        return
+    lost, target = set(), {}
+    for i, s in enumerate(sets[:len(slots)]):
+        if is_empty_item_set(s):
+            continue
+        t = copy.deepcopy(slots[i][1])
+        t.field("Name")[2] = (t.field("Name")[2][0],) + tuple(s.field("Name")[2][1:])
+        items = item_set_items(s)
+        for k, w in enumerate(x[1] for x in t.arr("_PouchItem")["vals"]):
+            no, num = items[k] if k < len(items) else (0, 0)
+            if no and not beta_box_item(no):
+                lost.add(no)
+                no = num = 0
+            w.set_int("ItemIdFixed", no)
+            w.set_int("Num", num)
+        order = {n: rz.arr_ints(s.arr(n)) for n in ITEM_ORDER}
+        # 포치 안의 놓는 차례. 베타에 없는 아이템이 섞였으면 키트의 차례를 둔다
+        if (all(len(v) == len(rz.arr_ints(t.arr(n))) for n, v in order.items())
+                and all(not v or v == NO_ID16 or beta_box_item(v) for v in order["ItemOrder_ItemIdFixed"])):
+            for n, v in order.items():
+                rz.set_arr_ints(t.arr(n), v)
+            if same_shape(s.field("_FixItemVisibleFlag")[2], t.field("_FixItemVisibleFlag")[2]):
+                t.field("_FixItemVisibleFlag")[2] = copy.deepcopy(s.field("_FixItemVisibleFlag")[2])
+        target[i] = t
+
+    def same(a, b):
+        return a.field("Name")[2][1] == b.field("Name")[2][1] and item_set_items(a) == item_set_items(b)
+    keep = [slots[i][1] for i in target if not is_empty_item_set(slots[i][1]) and not any(same(slots[i][1], t) for t in target.values())]
+    free = sorted((i for i, x in enumerate(slots) if i not in target and is_empty_item_set(x[1])),
+                  key=lambda i: (i < len(sets) and not is_empty_item_set(sets[i]), i))
+    for s, to in zip(keep, free):
+        slots[to] = ("cls", copy.deepcopy(s))
+    for i, t in target.items():
+        slots[i] = ("cls", t)
+    rep.append(T("아이템 마이 세트: 본편 세트 %d개를 같은 번호에 덮어씀", "Item loadouts: wrote %d main-game sets to the same slots") % len(target))
+    if keep and free:
+        rep.append(T("아이템 마이 세트: 그 자리에 있던 베타 세트 %d개는 빈칸으로 옮겨 보관", "Item loadouts: kept the %d beta sets that were there, moved to free slots") % min(len(keep), len(free)))
+    if len(keep) > len(free):
+        rep.append(T("아이템 마이 세트: 빈칸이 모자라 베타 세트 %d개는 세이브 백업에만 남음", "Item loadouts: %d beta sets are only in the save backup (no free slot)") % (len(keep) - len(free)))
+    if lost:
+        rep.append(T("아이템 마이 세트: 베타에 없는 아이템 %d종의 칸은 비워 둠", "Item loadouts: left %d kinds of items blank (not in the beta)") % len(lost))
+
+
+def blank_myset(s):
+    """s 를 본떠 만든 빈 세트 (빈칸이 하나도 없는 세이브에서 본으로 쓴다)"""
+    t = copy.deepcopy(s)
+    idx = rz.arr_ints(myset_index(t))
+    for k, row in enumerate(myset_rows(t)):
+        if k != MYSET_GAUNTLET:                 # 건틀릿 줄은 빈 세트에도 있다
+            clear_myset_row(row, 0)
+            idx[k] = NO_ID32
+    rz.set_arr_ints(myset_index(t), idx)
+    p = t.cls("_MysetParam")
+    p.field("MysetName")[2] = (p.field("MysetName")[2][0], "")
+    p.set_int("IsEmpty", 1)
+    return t
+
+
+def merge_mysets(src_eq, dst_eq, moved, rep, mantles=False, gouki_ok=False, fill_only=False):
+    """본편의 장비 마이 세트를 키트의 같은 번호에 덮어쓴다. moved 는 merge_equip 이 돌려준 {본편 상자 위치: 키트 상자 위치}.
+
+    그 자리에 있던 베타 세트는 본편이 쓰지 않는 뒤쪽 빈칸으로 옮겨 둔다. 본편이 비워 둔 번호의 세트는 그대로다.
+    키트에 없는 장비의 줄은 비운다. mantles, gouki_ok = 복장과 고우키 방어구의 자료를 [+] 가 깔았는지. 없으면 그 줄을 비워 두고,
+    [+] 를 설치한 뒤 채운다. fill_only = 덮어쓰지 않고 그 채우기만 한다.
+    장식주가 베타의 칸에 맞는지는 게임이 세트를 입힐 때 스스로 정리한다 (EquipUtil.runMysetSaveData)."""
+    if not (src_eq.has("_EquipMySet") and dst_eq.has("_EquipMySet")):
+        rep.append(T("장비 마이 세트: 세이브에 칸이 없어 건너뜀", "Equipment loadouts: skipped (not in this save)"))
+        return
+    sbox = [e[1] for e in src_eq.arr("_EquipBox")["vals"]]
+    dbox = [e[1] for e in dst_eq.arr("_EquipBox")["vals"]]
+    src = [x[1] for x in src_eq.arr("_EquipMySet")["vals"]]
+    dst = [x[1] for x in dst_eq.arr("_EquipMySet")["vals"]]
+    find = gear_finder(sbox)
+
+    def build(s, t):
+        """본편 세트 s 를 빈 세트 t 에 적는다. (들어간 장비 수, 비운 장비 수)"""
+        rows, new, pos = myset_rows(s), myset_rows(t), rz.arr_ints(myset_index(s))
+        idx = rz.arr_ints(myset_index(t))
+        put = lost = 0
+        for k in range(MYSET_ROWS):
+            at = find(rows[k], pos[k])
+            to = moved.get(at)
+            if to is None or is_gouki_gear(dbox[to]) and not gouki_ok:
+                gone = rows[k].int("Category") != NO_ID32
+                clear_myset_row(new[k], 1 if gone else rows[k].int("IsNone"))
+                idx[k] = NO_ID32
+                lost += gone
+                continue
+            fill_myset_row(new[k], dbox, to, rz.arr_ints(rows[k].arr("EquipmentAccessoryIdArray")),
+                           moved.get(rows[k].int("InsectId")), rz.arr_ints(rows[k].arr("BowgunCustomizeId")))
+            idx[k] = to
+            put += 1
+        for k in range(MYSET_ROWS, min(len(new), len(idx))):
+            if k == MYSET_GAUNTLET and idx[k] < len(dbox) and dbox[idx[k]].int("Category_Gender") != EMPTY_EQUIP:
+                fill_myset_row(new[k], dbox, idx[k], ())
+            else:
+                clear_myset_row(new[k], 0)
+        idx[MYSET_MANTLE] = NO_ID32
+        rz.set_arr_ints(myset_index(t), idx)
+        if mantles and myset_mantle(s) is not None:
+            put_myset_mantle(t, myset_mantle(s))
+        sp, tp = s.cls("_MysetParam"), t.cls("_MysetParam")
+        tp.field("MysetName")[2] = sp.field("MysetName")[2]
+        tp.set_int("IsEmpty", 0)
+        a, b = s.field("_ArmorPigment"), t.field("_ArmorPigment")
+        if same_shape(a[2], b[2]):
+            b[2] = copy.deepcopy(a[2])
+        return put, lost
+
+    slots = dst_eq.arr("_EquipMySet")["vals"]
+    olds = [(i, s) for i, s in enumerate(dst) if not is_empty_myset(s)]
+    blank = next((s for s in dst if is_empty_myset(s)), None) or blank_myset(dst[0])
+    ready = []                                  # [본편 칸 번호, 본편 세트, 만든 세트, 비운 장비 수, 키트의 같은 세트 (칸, 세트)]
+    for i, s in enumerate(src):
+        if not is_empty_myset(s):
+            t = copy.deepcopy(blank)
+            put, gone = build(s, t)
+            if put:
+                ready.append([i, s, t, gone, None])
+    # 키트에 이미 있는 같은 세트를 짝짓는다. 같은 번호부터, 그다음 고우키 줄만 다른 것 ([+] 를 깔기 전에 가져온 것)
+    for loose in (False, True):
+        for same_slot in (True, False):
+            for e in ready:
+                if e[4] is None:
+                    key = myset_key(e[2], loose)
+                    e[4] = next((o for o in olds if (o[0] == e[0] or not same_slot) and myset_key(o[1], loose) == key), None)
+                    if e[4]:
+                        olds = [o for o in olds if o[0] != e[4][0]]
+    pairs = [(e, e[4][1]) for e in ready if e[4]]
+    if fill_only:
+        filled = sum(fill_blank_rows(old, e[2]) for e, old in pairs)
+        if filled:
+            rep.append(T("장비 마이 세트: 비워 뒀던 칸(복장·고우키 방어구)을 세트 %d개에 채움",
+                         "Equipment loadouts: filled blank slots (mantle, Akuma armor) in %d sets") % filled)
+        return
+    for e, old in pairs:                        # 본편 것으로 다시 만든다. 자료가 없어 비운 줄만 키트에 있던 것을 둔다
+        t = copy.deepcopy(old)
+        build(e[1], t)
+        mine = [k for k in range(MYSET_ROWS) if myset_rows(e[1])[k].int("Category") != NO_ID32]
+        fill_blank_rows(t, old, mine + [MYSET_MANTLE] * (myset_mantle(e[1]) is not None))
+        e[2] = t
+    # 본편과 같은 번호에 덮어쓴다. 거기 있던 키트의 세트는 본편이 쓰지 않는 뒤쪽 빈칸으로 옮겨 둔다
+    full = sum(e[0] >= len(dst) for e in ready)
+    ready = [e for e in ready if e[0] < len(dst)]
+    target = {e[0]: e[2] for e in ready}
+    for e in ready:
+        if e[4] and e[4][0] not in target:
+            slots[e[4][0]] = ("cls", copy.deepcopy(blank))
+    keep = [(i, s) for i, s in olds if i in target]
+    free = sorted((i for i, x in enumerate(slots) if i not in target and is_empty_myset(x[1])), key=lambda i: (i < len(src), i))
+    for (_i, s), to in zip(keep, free):
+        slots[to] = ("cls", s)
+    for i, t in target.items():
+        slots[i] = ("cls", t)
+    rep.append(T("장비 마이 세트: 본편 세트 %d개를 같은 번호에 덮어씀", "Equipment loadouts: wrote %d main-game sets to the same slots") % len(ready))
+    if keep and free:
+        rep.append(T("장비 마이 세트: 그 자리에 있던 베타 세트 %d개는 뒤쪽 빈칸(%d번부터)으로 옮겨 보관",
+                     "Equipment loadouts: kept the %d beta sets that were there, moved to free slots at the back (from slot %d)")
+                   % (min(len(keep), len(free)), min(free[:len(keep)], default=len(dst)) + 1))
+    if len(keep) > len(free):
+        rep.append(T("장비 마이 세트: 빈칸이 모자라 베타 세트 %d개는 세이브 백업에만 남음", "Equipment loadouts: %d beta sets are only in the save backup (no free slot)")
+                   % (len(keep) - len(free)))
+    lost = sum(e[3] for e in ready if not e[4])
+    if lost:
+        rep.append(T("장비 마이 세트: 키트에 없는 장비 %d칸은 비워 둠", "Equipment loadouts: left %d pieces blank (gear the kit does not have)") % lost)
+    bare = sum(myset_mantle(e[1]) is not None and myset_mantle(e[2]) is None for e in ready)
+    if bare:
+        rep.append(T("장비 마이 세트: 복장 %d칸은 비워 둠. [+] 본편 몬스터 추가를 설치하면 다음 [2] 시작 때 채워짐",
+                     "Equipment loadouts: left %d mantle slots blank. Install [+] Main-game monsters and the next [2] Start fills them") % bare)
+    if full:
+        rep.append(T("장비 마이 세트: 칸이 모자라 %d개는 못 가져옴", "Equipment loadouts: %d not imported (no slot)") % full)
 
 
 def merge_artian(src_eq, dst_eq):
@@ -473,7 +856,8 @@ def merge_mission_flags(src, dst):
     return n
 
 
-def merge_hunter(src, dst):
+def merge_hunter(src, dst, mantles=False, gouki_ok=False):
+    """mantles, gouki_ok = 복장과 고우키 방어구의 자료를 [+] 가 깔았는지 (pack_installed)"""
     rep = []
     si, di = src.cls("_Item"), dst.cls("_Item")
     limit = dst.cls("_Item").cls("_ItemFoundFlag").int("_MaxElement")
@@ -493,15 +877,31 @@ def merge_hunter(src, dst):
                  "Mission clear records (unlock armor upgrade caps): %d newly enabled") % merge_mission_flags(src, dst))
 
     se, de = src.cls("_Equip"), dst.cls("_Equip")
-    gems = merge_equip(se, de, rep)
+    gems, moved = merge_equip(se, de, rep, gouki_ok)
     acc_limit = len(de.arr("AccessoryFavoriteFlag")["vals"])
     a, r, s = merge_counted(se.arr("_AccessoryBox"), de.arr("_AccessoryBox"), "ID", NO_ID32, acc_limit, gems)
     rep.append(T("장식주 상자: 새 장식주 %d종, 개수 늘림 %d종%s", "Decoration box: %d new decorations, %d increased%s") % (a, r, (T(", 빈칸 부족 %d종", ", %d not added (no space)") % s) if s else ""))
 
     rep.append(T("아티아 파츠: %d종 추가·늘림", "Artian parts: %d added or increased") % merge_artian(se, de))
 
+    merge_looks(se, de, rep, gouki_ok)
+
+    merge_money(src, dst, rep)
+
+    fix_glaives(de, rep)
+    if mantles:
+        open_mantles(dst)
+    merge_mysets(se, de, moved, rep, mantles, gouki_ok)     # 조충곤 연결까지 고친 뒤에
+    merge_item_sets(src, dst, rep)
+    return rep
+
+
+def merge_looks(se, de, rep, gouki_ok=False):
+    """덧입기 해금과 방어구 기록. 장비 상자를 합친 뒤에 부른다"""
     move_old_female_looks(de, rep)          # 반드시 EX시엘을 켜기 전에
     merge_outer_armor(se, de, rep)
+    if not gouki_ok:
+        drop_gouki_looks(de, rep)
     n = 0
     sw, dw = se.cls("_OuterWeaponFlagParam"), de.cls("_OuterWeaponFlagParam")
     for fh, t, v in sw.fields:
@@ -514,19 +914,57 @@ def merge_hunter(src, dst):
     unlock_ex_ciel(de, rep)
     unlock_kinsect_looks(de, rep)           # 장비 상자를 합친 뒤에: 새로 들어온 사냥벌레까지 센다
 
-    merge_money(src, dst, rep)
 
+def fix_glaives(de, rep):
     nfix = fix_glaive_links(de)
     if nfix:
         rep.append(T("조충곤 사냥벌레 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
+
+
+def sync_hunter(src, dst, mantles, gouki_ok, fill_only):
+    """예전 판에서 [5] 를 한 캐릭터에 새 판에서 달라진 것만 더한다 (save_sync.py). 키트에서 쓰거나 판 것을 되돌리지 않게
+    아이템·돈·아티아 파츠는 건드리지 않고, 장비는 새로 가져올 세트가 쓰는 것과 고우키 방어구만 넣는다.
+    fill_only = 이 판의 [5] 뒤에 [+] 를 깔았을 때: 비워 둔 복장·고우키 칸만 채운다."""
+    rep = []
+    se, de = src.cls("_Equip"), dst.cls("_Equip")
+    wanted = set() if fill_only else myset_gear(se, de)
+    if gouki_ok:
+        wanted |= {i for i, e in enumerate(se.arr("_EquipBox")["vals"]) if is_gouki_gear(e[1])}
+    gems, moved = merge_equip(se, de, [], gouki_ok, wanted)
+    merge_item_flags(src, dst)
+    merge_mission_flags(src, dst)
+    merge_looks(se, de, [], gouki_ok)
+    if gems or not fill_only:
+        merge_counted(se.arr("_AccessoryBox"), de.arr("_AccessoryBox"), "ID", NO_ID32,
+                      len(de.arr("AccessoryFavoriteFlag")["vals"]), gems)
+    fix_glaives(de, rep)
+    if mantles:
+        open_mantles(dst)
+    merge_mysets(se, de, moved, rep, mantles, gouki_ok, fill_only)
+    if not fill_only:
+        merge_item_sets(src, dst, rep)
     return rep
 
 
 # ---------------------------------------------------------------- 실행
-def pick_main_account(root):
+def main_accounts(root):
+    """본편 세이브가 있는 스팀 계정들"""
     cands = [d.split(os.sep)[-4] for d in glob.glob(os.path.join(root, "userdata", "*", MAIN_APPID, SAVE_SUB))
              if os.path.exists(os.path.join(d, MAIN_FILE))]
-    cands = [c for c in cands if c.isdigit()]
+    return [c for c in cands if c.isdigit()]
+
+
+def kit_place(root, acc, game, steam_mode):
+    """(키트 세이브 폴더, SteamID64, 스팀 에뮬인지)"""
+    emu = None if steam_mode else emu_target(game)
+    if emu:
+        return emu[0], emu[1], True
+    appid = BETA_APPID if steam_mode else KIT_APPID
+    return os.path.join(root, "userdata", acc, appid, SAVE_SUB), STEAMID64_BASE + int(acc), False
+
+
+def pick_main_account(root):
+    cands = main_accounts(root)
     if not cands:
         raise Fail(T("본편 세이브(%s)를 찾지 못했습니다. 본편을 이 PC에서 한 번이라도 저장했는지 확인하세요", "Could not find the main-game save (%s). Make sure the main game has saved at least once on this PC") % MAIN_FILE)
     if len(cands) == 1:
@@ -551,9 +989,7 @@ def main():
     acc = pick_main_account(root)
     sid = STEAMID64_BASE + int(acc)
     main_dir = os.path.join(root, "userdata", acc, MAIN_APPID, SAVE_SUB)
-    emu = None if a.steam_mode else emu_target(a.game)
-    appid = BETA_APPID if a.steam_mode else KIT_APPID
-    kit_dir, kit_sid = emu if emu else (os.path.join(root, "userdata", acc, appid, SAVE_SUB), sid)
+    kit_dir, kit_sid, emu = kit_place(root, acc, a.game, a.steam_mode)
     print(T("본편 세이브    : %s  (읽기만 함)", "Main save     : %s  (read only)") % os.path.join(main_dir, MAIN_FILE))
     print(T("키트 세이브    : %s%s", "Kit save      : %s%s") % (kit_dir, T("  (스팀 에뮬)", "  (Steam emu)") if emu else T("  (스팀으로 실행: 정식 베타 세이브)", "  (Run via Steam: official beta save)") if a.steam_mode else ""))
     if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
@@ -583,13 +1019,15 @@ def main():
     print(T("본편 캐릭터    : %s", "Main character: %s") % label(src))
     print(T("키트 캐릭터    : %s  [%s]", "Kit character : %s  [%s]") % (label(dst), f))
 
-    rep = merge_hunter(src, dst)
+    packs = pack_installed(a.game, *MANTLE_PACK), pack_installed(a.game, *GOUKI_PACK)
+    rep = merge_hunter(src, dst, *packs)
     out_plain = rz.write_file(tops, tail)
     for line in rep:
         print("  - " + line)
     if a.check:
         return 0
     if out_plain == plain:
+        save_sync.mark(a.backup_root, kit_dir, f, True, *packs)
         print(T("바뀐 것이 없어 저장하지 않습니다 (이미 다 합쳐져 있음)", "Nothing changed, not saving (everything is already merged)"))
         return 0
 
@@ -603,6 +1041,7 @@ def main():
     bdir = backup_kit(a.backup_root, kit_dir)
     print(T("키트 세이브 백업: %s", "Kit save backup: %s") % bdir)
     write_kit_slot(kit_dir, f, enc)
+    save_sync.mark(a.backup_root, kit_dir, f, True, *packs)     # [2] 가 같은 일을 다시 하지 않게
     print(T("넣음           : %s", "Written to    : %s") % f)
     return 0
 

@@ -30,7 +30,8 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import save_crypto as sc  # noqa: E402
 import rsz_save as rz     # noqa: E402
-from layered_looks import move_old_female_looks  # noqa: E402
+import save_sync          # noqa: E402
+from layered_looks import move_old_female_looks, drop_gouki_looks, pack_installed, GOUKI_PACK  # noqa: E402
 
 BETA_APPID = "3065170"
 KIT_APPID = "2246340"
@@ -202,12 +203,14 @@ def fix_glaives_in_plain(plain):
     return (rz.write_file(tops, tail) if n else plain), n
 
 
-def fix_looks_in_plain(plain):
-    """캡콤이 본편에서 옮긴 캐릭터의 여성 덧입기 해금을 베타 자리로 옮긴다. (새 평문, 알림 줄들)"""
+def fix_looks_in_plain(plain, gouki_ok=False):
+    """캡콤이 본편에서 옮긴 캐릭터의 여성 덧입기 해금을 베타 자리로 옮기고, 자료가 없으면 튕기는 고우키 외형을 잠근다. (새 평문, 알림 줄들)"""
     tops, tail = rz.parse_file(plain)
     top, rep = tops[0][1], []
     if top.has("_Equip"):
         move_old_female_looks(top.cls("_Equip"), rep)
+        if not gouki_ok:
+            drop_gouki_looks(top.cls("_Equip"), rep)
     return (rz.write_file(tops, tail) if rep else plain), rep
 
 
@@ -303,7 +306,7 @@ def main():
         if nfix:
             rz.parse_file(new)
             print(T("조충곤 사냥벌레 연결 고침: %d개 (착용하면 튕기던 문제)", "Fixed insect glaive kinsect links: %d (they crashed the game when equipped)") % nfix)
-        new, looks = fix_looks_in_plain(new)
+        new, looks = fix_looks_in_plain(new, pack_installed(a.game, *GOUKI_PACK))
         for line in looks:
             print(line)
         jobs.append((f, new, flavor, short))
@@ -334,6 +337,7 @@ def main():
         with open(tmp, "wb") as fh:
             fh.write(enc)
         os.replace(tmp, dst)
+        save_sync.mark(a.backup_root, kit_dir, f, False, False, False)      # 방금 이 판으로 고쳐 넣었고, [5] 는 아직 안 한 캐릭터
         print(T("넣음           : %s", "Written to    : %s") % f)
     return 0
 

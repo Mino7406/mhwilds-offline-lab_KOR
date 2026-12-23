@@ -55,13 +55,17 @@ def test(game, retail, root):
                         ("lagiacrus", [109013])]:
             quests = c.json.loads((target / f"reframework/data/offline_lab_quests/{pid}.json").read_text())
             assert quests == {"missions": ms}, (pid, quests)
+        # Mantles and lances: a shared pack without missions, always installed and not listed as a monster.
+        assert c.QUESTS["hunter_gear"] == [] and sum(spec["pack"] == "hunter_gear" for spec in plan.values()) == 124
         assert (target / "reframework/autorun/OfflineLabActionIds.lua").is_file()
         # 15c (2026-12-22): fresh size-roll seed on the kit's missions, shipped by monster_common
         seed_lua = (target / "reframework/autorun/OfflineLabSizeSeed.lua").read_bytes()
         assert b"setupModelRandomSize" in seed_lua and b"offline_lab_quests" in seed_lua
         assert (target / "reframework/data/offline_lab_actions/em0160.json").is_file()
+        # The two mission catalogs hold every kit mission; other tables in that folder do not (hunter_gear's unlock table).
+        assert sum(bool(spec["item"].get("catalog")) for spec in plan.values()) == 2
         for rel in plan:
-            if "/_userdata/" in rel:
+            if plan[rel]["item"].get("catalog"):
                 raw_catalog = (target / rel).read_bytes()
                 for mid, count in [("810001", 4), ("109015", 4), ("109011", 4), ("109004", 4), ("109008", 4), ("109005", 4),
                                    ("109007", 4), ("109000", 4), ("109010", 4), ("109012", 4), ("109014", 4),

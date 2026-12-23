@@ -1522,7 +1522,7 @@
   },
   {
    "path": "natives/stm/gamedesign/enemy/_prefab/character/em0071_00_0.pfb.18",
-   "sha": "01306e43b2160a6444cc74f95ea47d8fe435b6ff5632e8d1a82cdf1bd94e806c",
+   "sha": "55b39264b9fb8be5cf6b8028cefeed5bb09ba492c98846d9fff7b98012e7f5a8",
    "sources": [
     {
      "game": "retail",
@@ -1532,8 +1532,8 @@
     }
    ],
    "delta": [
-    8755,
-    397
+    63857,
+    401
    ]
   },
   {
@@ -6798,5 +6798,5 @@
    "sha": "7343894bb2c37cd6712dded74d88aebc577b77795d28938370bbc5bfdfe7bb25"
   }
  ],
- "delta_sha": "166d1e99c9470508ab0d2433061b4e9131705170e93491eb04ff6a2d429edf02"
+ "delta_sha": "a1e4adbda7cf9eb4f09482d4c0340dec4023fa0d6ebc9055a138f6aae5b663dc"
 }

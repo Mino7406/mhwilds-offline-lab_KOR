@@ -1,7 +1,7 @@
 ﻿. (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
 
-Write-Head (Tr "본편 세이브 가져오기 (장비·아이템·돈 합치기)" "Import main-game save (merge gear, items, money)")
+Write-Head (Tr "본편 세이브 가져오기 (장비·아이템·돈·덧입기·마이 세트)" "Import main-game save (gear, items, money, layered gear, loadouts)")
 
 if (Test-GameRunning) { Write-Err2 (Tr "먼저 게임을 완전히 끄세요" "Close the game completely first"); return }
 $py = Get-PythonExe
@@ -16,7 +16,13 @@ Write-Info (Tr "덧입기 장비도 한꺼번에 열립니다." "Layered equipme
 Write-Info (Tr "  - 본편에서 열어 둔 방어구(남·여)와 무기 외형" "  - Armor (male and female) and weapon looks you unlocked in the main game")
 Write-Info (Tr "  - EX시엘 세트(남·여): [+] 본편 몬스터 추가도 설치해야 게임 목록에 나옵니다" "  - EX Ciel set (male and female): listed in game only if [+] Main-game monsters is installed too")
 Write-Info (Tr "  - 가지고 있는 사냥벌레와 그 전 단계 벌레의 외형" "  - Looks of the kinsects you own and of their earlier stages")
-Write-Info (Tr "예전 판에서 [5]를 이미 했다면 한 번 더 하세요. 잠겨 있던 여성 방어구 외형이 고쳐집니다." "Already ran [5] in an older version? Run it once more: it fixes female armor looks that stayed locked.")
+Write-Info ""
+Write-Info (Tr "장비 마이 세트와 아이템 마이 세트도 함께 가져옵니다." "Your equipment and item loadouts are imported too.")
+Write-Info (Tr "  - 본편과 같은 번호의 칸에 덮어씁니다 (이름, 장비, 장식주, 방어구 색, 복장 / 아이템과 개수)" "  - They overwrite the same slot numbers (names, gear, decorations, armor colors, mantles / items and counts)")
+Write-Info (Tr "  - 그 칸에 있던 베타 세트는 뒤쪽 빈칸으로 옮기고, 덮어쓰기 전 세이브도 _backup_save 에 백업합니다" "  - Beta sets in those slots move to free slots at the back, and the save is backed up to _backup_save first")
+Write-Info (Tr "  - 복장(부동·재생·회피·식공)과 고우키 방어구는 [+] 본편 몬스터 추가를 먼저 설치해야 들어옵니다" "  - Mantles and Akuma armor come in only after installing [+] Main-game monsters")
+Write-Info ""
+Write-Info (Tr "예전 판에서 [5]를 이미 했다면 [2] 시작이 새로 생긴 것만 자동으로 맞춥니다. 다시 하지 않아도 됩니다." "Already ran [5] in an older version? [2] Start adds what is new by itself. No need to run this again.")
 Write-Info ""
 $yn = Read-Host (Tr "  본편 세이브를 가져오시겠습니까? (y/n)" "  Import the main-game save? (y/n)")
 if ($yn -notmatch '^[yY]') { Write-Info (Tr "돌아갑니다" "Going back"); return }
@@ -28,7 +34,8 @@ if ((Get-LaunchPref) -eq "steam") {
     # 스팀으로 실행하면 게임이 정식 베타 세이브 폴더를 쓰므로 그쪽에 합친다
     Write-Info (Tr "실행 방식이 '스팀으로 실행'이라 정식 베타 세이브에 합칩니다." "Launch mode is 'Run via Steam', so it is merged into the official beta save.")
     $pyArgs += "--steam-mode"
-} elseif ($game) { $pyArgs += @("--game", $game) }
+}
+if ($game) { $pyArgs += @("--game", $game) }   # 스팀 에뮬 세이브 찾기, [+] 가 깐 복장 모델 확인
 $prev = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 # 캐릭터가 여러 개면 번호를 물으므로 출력을 가로채지 않고 그대로 보여 준다

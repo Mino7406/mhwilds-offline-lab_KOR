@@ -1,0 +1,1702 @@
+{
+ "version": 1,
+ "id": "hunter_gear",
+ "name": {
+  "ko": "\ud2b9\uc218\uc7a5\ube44: \ubcf5\uc7a5 4\uc885, \ub79c\uc2a4 2\uc885\uc758 \ubaa8\uc2b5, \uace0\uc6b0\ud0a4 \uc804\uc2e0 \ubaa8\uc2b5",
+  "en": "Hunter gear: 4 mantles, 2 lance models, full-body Akuma"
+ },
+ "missions": [],
+ "files": [
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.chain2.14",
+   "sha": "1c8687485b0f127fc83b1359b198582d450f22bba1fd6657b3eea5a6a93fd421",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.chain2.14",
+     "sha": "1c8687485b0f127fc83b1359b198582d450f22bba1fd6657b3eea5a6a93fd421"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.jcns.105",
+   "sha": "da2c93d2427977018fd4d6c6ea9576a336682cd7c30450c2a954ad1656100fc5",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.jcns.102",
+     "sha": "33511fd61dc159a093a98f7e820b270d7c5f773e8a5fa2d735b4f8c98540f442"
+    }
+   ],
+   "delta": [
+    0,
+    72
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.mdf2.45",
+   "sha": "d3b02efbec3f576e88e455a27fa97551e3b028be3e1c36e269de95c08a3c0521",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.mdf2.45",
+     "sha": "ca9627456379910711d6cd58fe9d0e2a36c39a7af9ff81d02a5c9be85363bfcc"
+    }
+   ],
+   "delta": [
+    72,
+    928
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.mesh.241111606",
+   "sha": "0b15f3dfa416051df282af8fa08c5aafd73001ffe9ac97cbbee0c767f8b9c726",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_0.mesh.241111606",
+     "sha": "dd4202b991c6b27b85305dc6fd862e560daced29a72d7349e525980c496cdcff"
+    }
+   ],
+   "delta": [
+    1000,
+    65
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_1.chain2.14",
+   "sha": "15f96396a55bb910dce560ed337a85c6581eb74eeb09b91d7417dfab152ce64c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_1.chain2.14",
+     "sha": "15f96396a55bb910dce560ed337a85c6581eb74eeb09b91d7417dfab152ce64c"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_1.mdf2.45",
+   "sha": "8ccab972e9feb5436e2fdcd7233688d6feec4f53ef183ddc6760a3be60f4f4d1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_1.mdf2.45",
+     "sha": "69c7297e93b0adebb23022ab3d5774a045e6ccdc29b242eeb36d2a6a74d8a8ff"
+    }
+   ],
+   "delta": [
+    1065,
+    923
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_1.mesh.241111606",
+   "sha": "74b9dca7fd7d9e1360bd968a086aadc0cd8f22d0e5f0a58fd7d28da4c49c79af",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/it0600_0015_1.mesh.241111606",
+     "sha": "f8bbdcbce2d8761ea9bb6feaad48951a69759084cdc1ed460a50163100fa0924"
+    }
+   ],
+   "delta": [
+    1988,
+    65
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_albd.tex.241106027",
+   "sha": "f7b56b8d955b9cce492898f8310e921ff4191dbdc7b3e9a2925b005807c614d9",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_albd.tex.241106027",
+     "sha": "94945184063134b2eece185ee7e286e881ada0aa67c7919f3dc84391d82018f4"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_detail_msk4.tex.241106027",
+   "sha": "0fc454e0b7ebcb846682af7a5e33520e449adeca3ecea1420788e194ff7a02fb",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_detail_msk4.tex.241106027",
+     "sha": "3bb694d3db537e1a4ec265c6f27b09d8d5369c78b8e7bbdca29ff12ceee83299"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_fx_msk4.tex.241106027",
+   "sha": "98c470afcc70cc410a275bd46198ed9c533c5465dc17d368e68ad27823eecb9d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_fx_msk4.tex.241106027",
+     "sha": "01a50da254884b997cea9c6894de71afbdb45daa120af6dfe71587a8f671aa56"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_nrro.tex.241106027",
+   "sha": "2ea53ff14f740280c1b0a593973ed656870dbec290111485c0b08ba441df0d09",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_0_nrro.tex.241106027",
+     "sha": "22af287117d445dee75e2d426d84681399830804aea0b82b4ae84cda62774867"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_albd.tex.241106027",
+   "sha": "e9279a552e2e1f3483e7721825deb93092ae5de5fad55660aa6b58772f4e8e21",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_albd.tex.241106027",
+     "sha": "a4ba8b2c66e7e27a9ba30d0a8e8911647d5097b4d580ae0aac60a0ad3f04b810"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_detail_msk4.tex.241106027",
+   "sha": "a7b8f9661ee641e55cf9b8c620d5e0fefb3084d8cce9b84f28ad1094f6b9df07",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_detail_msk4.tex.241106027",
+     "sha": "4bb1b5096fb865297bae3f4f3aabbc9cffd6e2b31413b6ab8ccfb81905479711"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_fx_msk4.tex.241106027",
+   "sha": "3618510d83101f72bcf03f2147163de1b04ee12299147305a13b92630b266a21",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_fx_msk4.tex.241106027",
+     "sha": "ee46ac3897e74d9be4b238e8fd632ff68f501b9db8f094ef2e8b8b957451aee5"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_nrro.tex.241106027",
+   "sha": "2ef4c34fc5df712bb29a4db749564d116aefc8bd379a6621c5ca97fe0bf4e9a8",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0015/textures/it0600_0015_1_nrro.tex.241106027",
+     "sha": "07f2bec228968f12d85b12d19edb1ddb690f903b4c6cbfe2435a7fb2c2fe2210"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_0.mdf2.45",
+   "sha": "654eac5e8ea57ec5c04cafd0ecee92758b7e410cd654d2ca7125d281f7779227",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_0.mdf2.45",
+     "sha": "dca85077e56589dd31dcdb1057bff7bb6214fc4f0ccbe2be9a72c45281fef793"
+    }
+   ],
+   "delta": [
+    2053,
+    992
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_0.mesh.241111606",
+   "sha": "d2be7bdf4977fbccec5297de883534e518e27893da0182b3244df5522a8f78ad",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_0.mesh.241111606",
+     "sha": "07704f362e3d12e50ea02470d3ca04a1b72485c25951b96afb787962476e305e"
+    }
+   ],
+   "delta": [
+    3045,
+    69
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_1.mdf2.45",
+   "sha": "41f81427b514897c12ae784b699e154a262f98d0096b4724caa170cb77d26bed",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_1.mdf2.45",
+     "sha": "1724b08be9f0eaf9b96440c84968dd3ceb5604eb750b59a1e1f48f1152aa92d8"
+    }
+   ],
+   "delta": [
+    3114,
+    992
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_1.mesh.241111606",
+   "sha": "7020915aafbb331276e17a10c2368e473edb9259564a134ccba7a6abbb928e32",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/it0600_0022_1.mesh.241111606",
+     "sha": "38ed4a8251316b623604d58e56e789166bd71314a9304c0d6ab50c5cb84b17ee"
+    }
+   ],
+   "delta": [
+    4106,
+    64
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_albd.tex.241106027",
+   "sha": "c4a491c4d50a07838d21d930b9f762cfb2318833d3b292bb44cbab90ef8387f7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_albd.tex.241106027",
+     "sha": "d4f81ef2c0332760bf81cd8385d1a64e42cabfecc4e738ecfe001fcf597a14f4"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_atos.tex.241106027",
+   "sha": "674830f4d5224415a57b3044a6a0cee0143d2ed580256b49dd95bf0cb4ef5aa8",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_atos.tex.241106027",
+     "sha": "473f3d832a61dde72b6111e756014be9ddbda96876b82cd4ae16c541a5090d3e"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_detail_msk4.tex.241106027",
+   "sha": "937e42db23f5f004bfe276342a039592984ea782c58d179d86e7c760087acd38",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_detail_msk4.tex.241106027",
+     "sha": "755d34be1faf198a0a59eb7f1f0d57bcebb4724a60ab02c48d31697d5e520c23"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_emi.tex.241106027",
+   "sha": "76544e9cb3d6139b6da992e6b4844d088279f5b8896eb6c65a5f4a79641ffb8e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_emi.tex.241106027",
+     "sha": "bfd057f4a5fd105dcc84f27e8b1f51e638afc3e46da95e8e3d64213315cab6ed"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_fx_msk4.tex.241106027",
+   "sha": "b9456ad2f65d1d8a095705e9ee4c56832f26e04d12c80b45a2a134d2b9df24f2",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_fx_msk4.tex.241106027",
+     "sha": "d1e447b67f5c7d37a90e03156f39d66c79b558a4d655ddea2ae0e34f0aa14f73"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_nrro.tex.241106027",
+   "sha": "01fe62299f47ebf1939125f98b18f5d88b100ea4536ab20514a61b7599d3b343",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_nrro.tex.241106027",
+     "sha": "ab99cb1c1a7cebbacbd851a372a998c0b71a689b471d91543b69b163f1aa241c"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_ve_msk3.tex.241106027",
+   "sha": "88a9adb8914017c1f0f3e55abe8ba8484723a97c896f7ee000f48d32dbd2eb30",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_0_ve_msk3.tex.241106027",
+     "sha": "47c488befdf9b2453097ceeb092d2ff055d05bb208355fe5f4cf1687dbced68a"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_albd.tex.241106027",
+   "sha": "d78d684916f1b2d750d4e3b3f0ed6952fb37b6a2ec14335301400c759bf55cfd",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_albd.tex.241106027",
+     "sha": "a613abac773d95ad5bededf8c8ba2a55640591f77a7c43ff5ab78d1351de358c"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_atos.tex.241106027",
+   "sha": "b369dba20617f397ffb96ee0ea1064a5500458775e10911731bbf3a01c825771",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_atos.tex.241106027",
+     "sha": "f40fecc321294b9ad67e7b0b4990179445d983065f9c1670703fc93161634f40"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_detail_msk4.tex.241106027",
+   "sha": "82bdc9681147e037f086b934d4c45e07b293b587423047d38cd9bf57f8c36eb9",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_detail_msk4.tex.241106027",
+     "sha": "52fdb708588ab55d6730a84bf9155c811e3c80a772bd86eeedbc5ff572fe64dd"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_emi.tex.241106027",
+   "sha": "eb733ee2ac2d3362fdf8b13a0c0b818b503bb47a2870c863a55712b479cd8ef3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_emi.tex.241106027",
+     "sha": "948e94be6114ee113d9b6a5598240a1b8810fc86a74ec7269b68661282ce4f39"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_fx_msk4.tex.241106027",
+   "sha": "3cb9b124b003252faef998e3481e08e98efe72569237edb1f08cbc001c7d57d3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_fx_msk4.tex.241106027",
+     "sha": "d7ad19c8affee253952526d1642ed7d31d9fdc53f47af2e81e252fb0e86f074f"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_nrro.tex.241106027",
+   "sha": "fdaffd51e17d2ec4d711475639cd14b4b1f035be25bdd8ed33180b43dce5279f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_nrro.tex.241106027",
+     "sha": "26b584b0f8bf5c12cc3aaa46dd0100f1a267dc2994f96133b54a01b7cac4500f"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_ve_msk3.tex.241106027",
+   "sha": "aba8b3d7dba6ccc0b0568f20ebdce7388edf6bc9f0cbba55688a5c6f2b90c480",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/art/model/item/it06/00/0022/textures/it0600_0022_1_ve_msk3.tex.241106027",
+     "sha": "410a76e0ec7e56cde59e915463855c9403f43ec3bc451953af820a8fab355b03"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/it5201_0000_0.chain2.14",
+   "sha": "2c52ae27474e83471f4139e53c020f1cc81894a316d36b8c0a5dd34249127166",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/it5201_0000_0.chain2.14",
+     "sha": "2c52ae27474e83471f4139e53c020f1cc81894a316d36b8c0a5dd34249127166"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/it5201_0000_0.mdf2.45",
+   "sha": "95e38063ebeddeb74177d6e95007a86190b7aa21f2f856654e168815d050d2a4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/it5201_0000_0.mdf2.45",
+     "sha": "c663116ce01e0377d9ab26273d3cc53a8a3918c7e9d91b0b245b1c0aa580825b"
+    }
+   ],
+   "delta": [
+    4170,
+    1965
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/it5201_0000_0.mesh.241111606",
+   "sha": "bb17151ad61f2c7455125f85d37cf2b70a9c60dfa44a42de82f9f8c940c63296",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/it5201_0000_0.mesh.241111606",
+     "sha": "ec5b7b767393533842e79bde7d36bcf698a68189268ece05764d9311928b399b"
+    }
+   ],
+   "delta": [
+    6135,
+    66
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_2_albd.tex.241106027",
+   "sha": "9cadebcf4cf911ebbbf965c69182a81e8a98710e6e54cd9f4b56165ba0c0328a",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_2_albd.tex.241106027",
+     "sha": "9c3834e9524a9f2a8d5cb6daaf54a5de8854686c3978ecc7210ad9f2e0422355"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_2_atos.tex.241106027",
+   "sha": "8d7446c15e8faca596f47f85a6ebee92f9127d8939fe68c8028e46f1941b6f1d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_2_atos.tex.241106027",
+     "sha": "45600d358207f618fe407873b431fb299019a04f36b9696d70d729e9bcfe3b47"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_2_nrro.tex.241106027",
+   "sha": "6d8980b593e2db08f606a51376a52625e37568de60602ecedc6466e71f19bf95",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_2_nrro.tex.241106027",
+     "sha": "82f8abbff6e296e9435e8ebf30f9597ed47c0456e8c1c2665b1d605d62a15432"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_3_albd.tex.241106027",
+   "sha": "dd860c1fff3b24f15a244a305a98370ecc61052b42bffa409d25849a5c7b4e17",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_3_albd.tex.241106027",
+     "sha": "4cba033c880e79db13446708258f7af2f7e32773276b455644328dbef4cee5ac"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_3_atos.tex.241106027",
+   "sha": "6df8868dc43867c9d07570d0af467dbe665185a589eb2f7f8ec45e4ff800c5c8",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_3_atos.tex.241106027",
+     "sha": "b5120842e154fea369aec0331be05819961d207a52b1c6b3996d4ddcc1853059"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_3_nrro.tex.241106027",
+   "sha": "79454fc2161b94f77a69925f664c1d737b8e805acc95d70360eff6f303f8cb88",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/01/0000/textures/it5021_0000_3_nrro.tex.241106027",
+     "sha": "990cc1ee6f7521aba7c3af30064e49f992358a1918b6eb2a432268aaa694c79d"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.chain2.14",
+   "sha": "d834b318d9cc7b24ce27d5b3621e77558527f32f7f62d82041498bafe41b1d98",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.chain2.14",
+     "sha": "d834b318d9cc7b24ce27d5b3621e77558527f32f7f62d82041498bafe41b1d98"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.mdf2.45",
+   "sha": "fe6b8e121becbf54b294b4ac4633f87781c5d31ea4d251412396dabcf9df478f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.mdf2.45",
+     "sha": "7efdc9a18261392bcf0b6d8f34231f4714bf9cabacf179d8248fd1a73a65eb3c"
+    }
+   ],
+   "delta": [
+    6201,
+    2200
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.mesh.241111606",
+   "sha": "96c261580002353b3ecc0ed205dcd873358be51a51b23b25c3e1650ea9ef05c3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.mesh.241111606",
+     "sha": "88c5e5e35bf88050f61b74e825c92fbbb2dc68b2d84ebb60d5e47c7ce3749351"
+    }
+   ],
+   "delta": [
+    8401,
+    66
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.sfur.5",
+   "sha": "b16e0839e2aff4c740af49fa9bd45e5f5101183dfe43100fca011afd39102945",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/it5203_0000_0.sfur.5",
+     "sha": "b16e0839e2aff4c740af49fa9bd45e5f5101183dfe43100fca011afd39102945"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_albd.tex.241106027",
+   "sha": "a84f74859a82dd672dcf9858cfc6a6463e1248106b741beb918dba81f85d623d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_albd.tex.241106027",
+     "sha": "5e30f9a9803f622a2e7dd7673e97589c88e2eee3931bfb1d6d33f65ae23cecba"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_atos.tex.241106027",
+   "sha": "3dfef64325f9c381b1a852816753a4f01bd814b9a5b0de5578a26c9cb25df054",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_atos.tex.241106027",
+     "sha": "ecef88b57b6723a205757279b864e308c944e3cf9fca8437307537381ac34288"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_fur.tex.241106027",
+   "sha": "5fbf2cb15264f99d8a279d7e0170d020842baee91a858ec982a0014c18bc6844",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_fur.tex.241106027",
+     "sha": "901b452d62dc7a5886d186b81db14499f01f200c0a62e123d7a624df92496e4d"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_nrro.tex.241106027",
+   "sha": "d665ffd4ec8c6d7002b7182a14eca1ce3599a88dcc3a622b546bc29df309ba0e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_2_nrro.tex.241106027",
+     "sha": "4a56975d04d53372cd314aa80c71ff01a3624bca8db5eae9d171946514d1f475"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_albd.tex.241106027",
+   "sha": "dae19a53939a17e7fd31f6129654d42c83a5d5aecc5f983e623b0d922bb3e301",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_albd.tex.241106027",
+     "sha": "09150c26cae1fb62919ffb457783766042b3f56adf8e05a1cb25ce2fcd06aba2"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_atos.tex.241106027",
+   "sha": "42406fa3c1dbd7378c6a20a5bce9757b24e2304094e9b0ba52d89ffe99cb1a25",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_atos.tex.241106027",
+     "sha": "a255def5d20b6119a3f6c8c376aa3b4e81e331b3252b75a1c3e3af079911bb55"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_fur.tex.241106027",
+   "sha": "a54a1eb56c42088523780ad0467131ce3069b3e919203e7e0e10be132bbc003e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_fur.tex.241106027",
+     "sha": "559d30ce09f8272d21110e79d03dd5320ce5cbb8903ed0c07c64ac71d93d2d8b"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_nrro.tex.241106027",
+   "sha": "623421df32501b856a74fff6516f50ef8a3bd5a7b8b0aca458697dbf4c573f49",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/03/0000/textures/it5203_0000_3_nrro.tex.241106027",
+     "sha": "5e65e7ec1fb12987177aa7c001c7d165b1df1b2bfec22381fadafa4279b7a7b1"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.chain2.14",
+   "sha": "52b7360ef01a5a3b4f90c25b1204cdf8f2a2b15711d46e9a6f6afa28dc26e13f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.chain2.14",
+     "sha": "52b7360ef01a5a3b4f90c25b1204cdf8f2a2b15711d46e9a6f6afa28dc26e13f"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.jcns.105",
+   "sha": "77b1aedf8fe3bfba221e6aa768486b2d513164f6fc36a633c21dadfc53986ca7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.jcns.102",
+     "sha": "272aa7e451478b5e6532943f7573767a117d372552fe7bc6e7c90d47e9c2fef8"
+    }
+   ],
+   "delta": [
+    8467,
+    34
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.mdf2.45",
+   "sha": "d1b12514a648980adb5ba36842ea7232800ff40a1b6c426195676f10666e61cf",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.mdf2.45",
+     "sha": "af4154f9ec1005656e6a4457498424f9f963a670d11eb7b6baa94295e8bd5b7e"
+    }
+   ],
+   "delta": [
+    8501,
+    2388
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.mesh.241111606",
+   "sha": "2f027dcb6ee1522a387f4bf4ce8b68197f0daa30ee41af38da6ed675b2273b6e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/04/0000/it5204_0000_0.mesh.241111606",
+     "sha": "8014bb6b7099990afd3e669c1d214d6db70df6df6469417907e1d426c99ccd4d"
+    }
+   ],
+   "delta": [
+    10889,
+    73
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/05/0000/it5205_0000_0.chain2.14",
+   "sha": "20cb83f076fa449e5e201ee95403d688a58aac67bf71bd13f13bd2d0f6251928",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/item/it52/05/0000/it5205_0000_0.chain2.14",
+     "sha": "20cb83f076fa449e5e201ee95403d688a58aac67bf71bd13f13bd2d0f6251928"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/05/0000/it5205_0000_0.mdf2.45",
+   "sha": "39a745551b4cf24dd249279201bdd5779f22d2474a7488339101ceabc4c295b9",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/05/0000/it5205_0000_0.mdf2.45",
+     "sha": "5b30100dcea9e722f05f268ffc1695338d1a6c47c78e54b77936ff93bd3dfbd5"
+    }
+   ],
+   "delta": [
+    10962,
+    2324
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/05/0000/it5205_0000_0.mesh.241111606",
+   "sha": "5a666be39f289f3245b3939bd8ece1666c625dcc43b3bf32468aa2c2907e6a7c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/item/it52/05/0000/it5205_0000_0.mesh.241111606",
+     "sha": "efd40cb502d9704670f3163f6046fc4f3a6419ca27c7227b12bd861a0e36c317"
+    }
+   ],
+   "delta": [
+    13286,
+    71
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/item/it52/05/0000/textures/it5205_0000_0_atos.tex.241106027",
+   "sha": "ba1b454e51f624de9803cfe53726bcb94ceb776fe911e529300f295776185cf7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/art/model/item/it52/05/0000/textures/it5205_0000_0_atos.tex.241106027",
+     "sha": "c6e7f64a18b46da7976dbd01c90c6378a250867b83f3186522d4cfda7055ff23"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/01/fudousuit.pfb.18",
+   "sha": "9e209e9426c1f2a2d7053e76b71eb18ae13c12903d56c5d46c686c463f612f92",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/01/fudousuit.pfb.18",
+     "sha": "577debf095cf7be8ea247733a126c0186021f90195fcfd28265e5ff8ad43174c"
+    }
+   ],
+   "delta": [
+    13357,
+    99
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/02/healsuit.pfb.18",
+   "sha": "4dea0daf7bdcf9b4f0d36e0bbecc0fbbc0a712cd5ec47961660a45efe83230f1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/02/healsuit.pfb.18",
+     "sha": "9188742d783f346d7cf10eaa4cf473592c5df583208163ba57819dcbe626495e"
+    }
+   ],
+   "delta": [
+    13456,
+    102
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/03/kaihisuit.pfb.18",
+   "sha": "036b0578833ff316906a6d83239ee1ac384b1e731be73ae194133436138f93ab",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/03/kaihisuit.pfb.18",
+     "sha": "4a8d93d7c28782f37ec5869f5123887a7bef98effcb81b77a4310575253f5af2"
+    }
+   ],
+   "delta": [
+    13558,
+    100
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/04/kyoukasuit.pfb.18",
+   "sha": "e3764137a6d02e49f1c44e5fb04f083888ceef527ea78d24e5cbf0b1c26a2f7f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/mantle/52/04/kyoukasuit.pfb.18",
+     "sha": "d7317db1c53bac7542447c0d5da1799f0e9f97e21528549aa58aa90e7f2fd0d8"
+    }
+   ],
+   "delta": [
+    13658,
+    105
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_0.pfb.18",
+   "sha": "68183d38d178ed36e74215f5f61943f91e5ca1631d3a38ed109e94442d713d51",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_0.pfb.18",
+     "sha": "27599a176d5d7e995559ea7a563f8408d6e57e40ae9b1f405af8eccc0315bbbb"
+    }
+   ],
+   "delta": [
+    13763,
+    274
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_0_wvp.user.3",
+   "sha": "b130978fdc9b920bb21f8fbd788eb04f61528a9fe7e9b8074948b4f172cf3bc3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_0_wvp.user.3",
+     "sha": "30ae883673d4a10e0403ff37aa3db264bdd90956b2c51fcc2f371ed3fa922615"
+    }
+   ],
+   "delta": [
+    14037,
+    33
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_1.pfb.18",
+   "sha": "59807460798de04cbb20e2d24ce67a4354d7786110de9b7f09622a7355ebeea7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_1.pfb.18",
+     "sha": "0ff0349350ee946e4090927362d445e119051c42d136a4e04d5688ffe4f63065"
+    }
+   ],
+   "delta": [
+    14070,
+    221
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_1_wvp.user.3",
+   "sha": "4d83895b5f45c806f9561d70aca50296543d2c0cc5462f1c02e072fafb9e4faa",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0015/it0600_0015_1_wvp.user.3",
+     "sha": "4d83895b5f45c806f9561d70aca50296543d2c0cc5462f1c02e072fafb9e4faa"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_0.pfb.18",
+   "sha": "bdb6c0e689f1fb0c1e2e69e92d06b39a4226f34be9ac188afa1211703599949d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_0.pfb.18",
+     "sha": "69cab1aa504e8050b2829f1f65e0bf208463a68e876b07f2429a7497828f4dcd"
+    }
+   ],
+   "delta": [
+    14291,
+    141
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_0_wvp.user.3",
+   "sha": "0ce5fe0399b8b02de55da8bfa86bf32f77f9708d0b86dce82d13671833befc1e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_0_wvp.user.3",
+     "sha": "a6854f15a64dea184a0ec2f1d0c57eb988b2771732d3631dea79660f9a94eb11"
+    }
+   ],
+   "delta": [
+    14432,
+    33
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_1.pfb.18",
+   "sha": "09043a65c34b32d91089d8f96f28eb46bc9d1d47087d71aac54d33a39d398a5c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_1.pfb.18",
+     "sha": "a44e54931d6632aa43c905d1c8e1db9e5e5cc62cb3de614e142ffb9ada8bc0ad"
+    }
+   ],
+   "delta": [
+    14465,
+    221
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_1_wvp.user.3",
+   "sha": "6beb67ea6075341011687b8f6db613242654e185c5fe1b65a2b18894f596adb4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/equip/_prefab/weapon/wp06/00/0022/it0600_0022_1_wvp.user.3",
+     "sha": "6beb67ea6075341011687b8f6db613242654e185c5fe1b65a2b18894f596adb4"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/sound/userdata/12_bank/01_00/weapon/wp06/it0600_0015_banklistdata.user.3",
+   "sha": "5d2c655e5f6d9eb1ff77675bb900bb1c54b9f6223e5c54fb6739858eb098ce96",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/sound/userdata/12_bank/01_00/weapon/wp06/it0600_0015_banklistdata.user.3",
+     "sha": "5d2c655e5f6d9eb1ff77675bb900bb1c54b9f6223e5c54fb6739858eb098ce96"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/sound/userdata/12_bank/01_00/weapon/wp06/it0600_0022_banklistdata.user.3",
+   "sha": "a5c5d458af3d0db3e1cade4e7029a4a94319ebf9905237bddd322bc757c183bd",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/sound/userdata/12_bank/01_00/weapon/wp06/it0600_0022_banklistdata.user.3",
+     "sha": "a5c5d458af3d0db3e1cade4e7029a4a94319ebf9905237bddd322bc757c183bd"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/sound/wwise/it0600_0015_m.sbnk.1.x64",
+   "sha": "36b7eccf62dc8d18d4ca838dc755f549204f85743cd6d7a7c99b0d2c7840af92",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_002.pak",
+     "path": "natives/stm/sound/wwise/it0600_0015_m.sbnk.1.x64",
+     "sha": "36b7eccf62dc8d18d4ca838dc755f549204f85743cd6d7a7c99b0d2c7840af92"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/sound/wwise/it0600_0022_m.sbnk.1.x64",
+   "sha": "7fcff31677604d41d1bf013d639f37cf701e9fcae9de12d5ca2a0117bb9caf20",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_002.pak",
+     "path": "natives/stm/sound/wwise/it0600_0022_m.sbnk.1.x64",
+     "sha": "7fcff31677604d41d1bf013d639f37cf701e9fcae9de12d5ca2a0117bb9caf20"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0015/it0600_0015_0.mesh.241111606",
+   "sha": "903f654e0af1c6de9c0b01252b991a2bb209f507218bff57bb2bfdced437eae8",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0015/it0600_0015_0.mesh.241111606",
+     "sha": "903f654e0af1c6de9c0b01252b991a2bb209f507218bff57bb2bfdced437eae8"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0015/it0600_0015_1.mesh.241111606",
+   "sha": "da69a896e1fe00e29cc54b1e1ff440b3439b26ba04519f2f54133d70d58b8350",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0015/it0600_0015_1.mesh.241111606",
+     "sha": "da69a896e1fe00e29cc54b1e1ff440b3439b26ba04519f2f54133d70d58b8350"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_0_albd.tex.241106027",
+   "sha": "4e081fa32de7422a2365ddcceb1340da4d5925c1c4e5248e4653e869f24f37fa",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_0_albd.tex.241106027",
+     "sha": "70c541f8257b82bf1929a6da23d5ab3a723391b8dc86c9b4ceb49fb118d35a83"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_0_fx_msk4.tex.241106027",
+   "sha": "395de9ba6e551feae8f9f9fde5284ff1b18b1039d548ae86681d6a7dcabb16f1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_0_fx_msk4.tex.241106027",
+     "sha": "36270fdc88a54a7683e0f6b2be88f18cfa4b237007b67bf5f1ce450a460aea9c"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_0_nrro.tex.241106027",
+   "sha": "9c9ed7cf6fb04568969560e1f8449b9c484ff32355de06f292252716add555e7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_0_nrro.tex.241106027",
+     "sha": "435ec5f18422932425c763bf5029ad879f71f4ae7996a9a3621dd1ed4cba0a63"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_1_albd.tex.241106027",
+   "sha": "36718545335930292f3ce919b853f4b9b787da61eb9d795cfffc454fa05055a0",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_1_albd.tex.241106027",
+     "sha": "4d0e6f878d948e60c4d9c04b42b69fe71aea17d0cfcd2787dbd9328e0bab74f6"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_1_nrro.tex.241106027",
+   "sha": "efc38097124584860aa3fab52388ee8e0df80211b989e5aad1462ac476bae8d4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0015/textures/it0600_0015_1_nrro.tex.241106027",
+     "sha": "1c4ec067838f6278192ba481f231cd1ff2a1a94a674d6238a8344af04182e2cc"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/it0600_0022_0.mesh.241111606",
+   "sha": "4cf217340703152b21b9e921c0fc8b2b1f56a5dcb904ed435e8a55baaeef9d6c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/it0600_0022_0.mesh.241111606",
+     "sha": "4cf217340703152b21b9e921c0fc8b2b1f56a5dcb904ed435e8a55baaeef9d6c"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/it0600_0022_1.mesh.241111606",
+   "sha": "9b5f744cb65e5500c8e8ad77e88e972b067393b27265893c839946fe41f989a7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/it0600_0022_1.mesh.241111606",
+     "sha": "9b5f744cb65e5500c8e8ad77e88e972b067393b27265893c839946fe41f989a7"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_albd.tex.241106027",
+   "sha": "d4eadb77f965614ee5528f4735281883e298c64f319c2c74f3c7fec35a764bb2",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_albd.tex.241106027",
+     "sha": "a6ea82fd24d995ab248dd0856ae2dee52cb0abe296f13caa2cea256ee0e11c6f"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_atos.tex.241106027",
+   "sha": "ff79acfc5311290f40f842b8e53ddebe3d0ce19e63f7623e1933d15ef98968b5",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_atos.tex.241106027",
+     "sha": "783e0e63cdfc64dde99112e496a9958dfc687e1fed79730b436d832340afdec9"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_emi.tex.241106027",
+   "sha": "5e8b13bdad977029bb4ee3645a6dc881ce3bda7803f17b13d38c463626b48c4f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_emi.tex.241106027",
+     "sha": "365ab94bb6cabed839333eb41c2192d73deb6eea66f7f794f7bf19e556bd427e"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_fx_msk4.tex.241106027",
+   "sha": "8fa2f9c6e47b343673b9a1db54f7f26fb19c6bd81e24168b0efb0cd8e0dde4a0",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_fx_msk4.tex.241106027",
+     "sha": "b0224becf00dcd491e904d99cfeaf98f2de248e1a7ab5966a3d6071ebcfff8e5"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_nrro.tex.241106027",
+   "sha": "1f44ee7c90a4d06e045b881341a89179dea1492e23535506cf0f76c8a86ae002",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_nrro.tex.241106027",
+     "sha": "68134faa28a9b94dcb3d4f370a2b9984f2c5d1ad5bff742a6b7eeb777f652171"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_ve_msk3.tex.241106027",
+   "sha": "5c68e1fb678602114b4e09091c4d2d5521da58fe8dd430bcd8d83465ff3cb535",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_0_ve_msk3.tex.241106027",
+     "sha": "8df2e4160f74247e5aaffb7b0cc73a2d2fc89d6617d14b367a5920d4aebb2ccd"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_albd.tex.241106027",
+   "sha": "b63d5dbcf6d3c74317338cb64eabd8707e6fabbea7b88ee8dabae51ebd09edca",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_albd.tex.241106027",
+     "sha": "cbb172a95b910555812cdc5aba090c0b1cb0beaa734e374bf89ad9f0f96b4489"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_atos.tex.241106027",
+   "sha": "cdeec06d7835a5f2331a1248a0af7b9a01c0eb06ad39def3d0c5f5b78c18baff",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_atos.tex.241106027",
+     "sha": "08366d73432e6a2a9714bb5fef04c8011f71781f203b7c715dc8e5ee8a66e7e1"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_emi.tex.241106027",
+   "sha": "5eca49c961415613d2e560e1d1352870acba8f0a1c5f05ff8fe4cc61e23ec09c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_emi.tex.241106027",
+     "sha": "f35f09801133eb212f928b328cf9bf64fad89000c561f8da642547278d2275f1"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_fx_msk4.tex.241106027",
+   "sha": "5b24f84126d132a0c6d89e568302ca45f28b962f059c7aa6e0f3864b257a1774",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_fx_msk4.tex.241106027",
+     "sha": "d2e64bc34697bdf02cb050b8cf733eb04f4c69be67f49b0813ff4bcad10dde1e"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_nrro.tex.241106027",
+   "sha": "5e636c5b5558c22e780bae4f185d540d142dbe3a16816658fbebd32dcb8cfd56",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_nrro.tex.241106027",
+     "sha": "3c98bcadef037e059c686fe086d69a03e993304d9d22d7555debd47d8e07c322"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_ve_msk3.tex.241106027",
+   "sha": "925e6f016eda4826dac1809293a77779fa5235c8b4eb1db7b80abcd0bb95f164",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/streaming/art/model/item/it06/00/0022/textures/it0600_0022_1_ve_msk3.tex.241106027",
+     "sha": "f12316c5b41116ff4928da3b2a6222ce76f430de5029af121c67b4f5c9bbba4f"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/01/0000/it5201_0000_0.mesh.241111606",
+   "sha": "23ab1761b94fd2cc298a2eb9f383befc7ca1105009b998207a35c3ee8703f7f3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/01/0000/it5201_0000_0.mesh.241111606",
+     "sha": "23ab1761b94fd2cc298a2eb9f383befc7ca1105009b998207a35c3ee8703f7f3"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_2_albd.tex.241106027",
+   "sha": "4a29c7000234e512fb4b45bbb3d1210a3196acd7f0a859fb46e3c24e939e9afb",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_2_albd.tex.241106027",
+     "sha": "2e076d0449ac5bdd021d07c13fc902b9b81aa22ca6faa870768fc740441091f5"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_2_atos.tex.241106027",
+   "sha": "d93e6583ec5e3fc9ea88b27c952dc9d0641781bf1e83cb37e02c7efcccb12825",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_2_atos.tex.241106027",
+     "sha": "2904060328ce8deba9d1fabdc138acd3da1a8f6258e8461b6f0132fef23fc398"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_2_nrro.tex.241106027",
+   "sha": "9fe828455fa471ce6d920c0340da0445c1814b0846c2f78af4765df8cd1bcd90",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_2_nrro.tex.241106027",
+     "sha": "6394d5f89ccacbf929633356bf7945dc174cc91393c02d6bce1de50ea3858e5f"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_3_albd.tex.241106027",
+   "sha": "daa7b5d8d84fd7a9c7e018bcb7299fd66038892850a9f1202e51c065ace5304f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_3_albd.tex.241106027",
+     "sha": "2d07536936f59130d3cdc0a5fbe95958cb15278f035e778dd49ec4dbde205093"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_3_atos.tex.241106027",
+   "sha": "345a726012bd4c66c7f152b4b32aeefea55c92525a1d237469438deb483df390",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_3_atos.tex.241106027",
+     "sha": "9aa8d5d90abd4d182351b8ec966beadf64a7924e6d2ebbb6bf1ddb8ef05f5798"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_3_nrro.tex.241106027",
+   "sha": "d0f65aa8b12f6e3b60567e6ea66e0a0c01efa1d9728120b3126821ac66cfd544",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/01/0000/textures/it5021_0000_3_nrro.tex.241106027",
+     "sha": "0cc859092770d6743471467bcfdfaed753c119283ca1e7be17016484b7754269"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/it5203_0000_0.mesh.241111606",
+   "sha": "34625205fa84f2007e0d98cd2387b696ff724f6e8405748a3639815e9ae85066",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/it5203_0000_0.mesh.241111606",
+     "sha": "34625205fa84f2007e0d98cd2387b696ff724f6e8405748a3639815e9ae85066"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_albd.tex.241106027",
+   "sha": "8a04e02b0ec4c130c5866c2a71e075c7783d42188079d21770300d75091bba23",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_albd.tex.241106027",
+     "sha": "6bb88f18b7044879b376e16e6f84e2acd7afe23164c967367c9742e8ec80ba81"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_atos.tex.241106027",
+   "sha": "c89e1d93933091129caa31e84feed14c8ebb4d8a5fea14a6352cad7e2f71e25e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_atos.tex.241106027",
+     "sha": "3e8afa7eae79bc5d8574908c393d479c7854a8b313103e49cf779312e1cc7442"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_fur.tex.241106027",
+   "sha": "6f29edd48efe862d4f01288370a9c7fc79c3d7d8f092d4894d6930eba63a25c5",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_fur.tex.241106027",
+     "sha": "ca36f821eab6e013765bd2960bd3f89279ad14a0af8ca9c2984681054e2b1d94"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_nrro.tex.241106027",
+   "sha": "516a8a295d944659e1bd054e835ef51e5d4a36c36be353a6696829b9687100dd",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_2_nrro.tex.241106027",
+     "sha": "888a60c5f332b2fcb643974e8653c77d0c3956589bea36ce4f4849b15580f94b"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_albd.tex.241106027",
+   "sha": "900623480d7e9383a8582a584395db56b6297076544478166fd5ffccfcb431e1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_albd.tex.241106027",
+     "sha": "273ddd941e3eae30e5e397bd18840c800814aa308811f81cbaee650cf3ee0bed"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_atos.tex.241106027",
+   "sha": "88ee23bfc94ac58b2dd327d606c4ef6cad40b4c336317f6800d2218fe0e6c933",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_atos.tex.241106027",
+     "sha": "ecb22a13bb4904cef85325c7442a9188a8848118d9df134f3ad51a2465c24f76"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_fur.tex.241106027",
+   "sha": "c2e89ed5247efbc5166216bc38656be542aeec5cad5298dcd4b5ed39f2151a4f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_fur.tex.241106027",
+     "sha": "40a58d27cc5ab2f4d6e1cc9318df4a6ae44e9ab163d78fb2e69fd5b72bc35d0e"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_nrro.tex.241106027",
+   "sha": "eee10da310ee6d4f11e6be037aef9a39cd70de29c89881db8c2e66fb67263086",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/03/0000/textures/it5203_0000_3_nrro.tex.241106027",
+     "sha": "d6c41e0e2f00a6976bb5578a277fbbbf54df93ba13aa7870faed36917249466a"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/04/0000/it5204_0000_0.mesh.241111606",
+   "sha": "bcb25f5c29321ab8c6381c4251c88258cf2961219532bdc02d017909dbefedc3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/04/0000/it5204_0000_0.mesh.241111606",
+     "sha": "bcb25f5c29321ab8c6381c4251c88258cf2961219532bdc02d017909dbefedc3"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/05/0000/it5205_0000_0.mesh.241111606",
+   "sha": "8504197847133dcc7eb4331d18c940a50d49297a31015a61324d29a5ba4c33ee",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/05/0000/it5205_0000_0.mesh.241111606",
+     "sha": "8504197847133dcc7eb4331d18c940a50d49297a31015a61324d29a5ba4c33ee"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/item/it52/05/0000/textures/it5205_0000_0_atos.tex.241106027",
+   "sha": "cfd086eea43a13b02c3177b4af8136c466e19983bb8155248b038e913dcb893e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/streaming/art/model/item/it52/05/0000/textures/it5205_0000_0_atos.tex.241106027",
+     "sha": "c5872c8e6d81fcca267c86bce3effaa76a3b23c8903e04ccf7bd54386946dd1c"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gamedesign/catalog/first/data/mantlelist_first.user.3",
+   "sha": "5b563bfed9a8d39d7d9aeb68cfa9e8a98f4a2dfcdfa7c81c91cc0cb40fe6ca07",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/catalog/00_00/data/mantlelist.user.3",
+     "sha": "68339c4f2e40d4062c3fd1c7c7a4b8301bf2286067d32f230b9230ef0ec8482a"
+    }
+   ],
+   "delta": [
+    14686,
+    46
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/catalog/trial_mr01/data/wp06list_mr01.user.3",
+   "sha": "d85c2de7e418495b421d01adebbd095a3f233664ae3f36b66959e15b7624550f",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/catalog/trial_mr01/data/wp06list_mr01.user.3",
+     "sha": "34bdbe4fd906d5a7fb737a1e3ac60f8ed1b95b07665be451baad923028c38509"
+    }
+   ],
+   "delta": [
+    14732,
+    514
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/_userdata/storyflagpackingdata.user.3",
+   "sha": "6e260cc0dacea45de81b486b8206a79050d689b20653cbe25068ffb0d6047aac",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/_userdata/storyflagpackingdata.user.3",
+     "sha": "93f9e7b0052346d7fda73e46482e52592d15a3ffff118188fa6fc5c036a5020e"
+    }
+   ],
+   "delta": [
+    15246,
+    44
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/catalog/trial_mr01/data/catalog_trial_mr01.scn.21",
+   "sha": "6f2655773e580fb3e11edc71a5c353482efb72513070f9382c967edead4b7f70",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/catalog/trial_mr01/data/catalog_trial_mr01.scn.21",
+     "sha": "91708326eb44fffc7754aa7761b91a64fc8b128584eec1cb06286a0af4bd2670"
+    }
+   ],
+   "delta": [
+    15290,
+    612
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/catalog/01_10/data/playerresidentadddata_01_10.user.3",
+   "sha": "19a6a9f61f5a7de645a8139154d9906044b01149fa29b210773e78588d63c1ff",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/catalog/01_10/data/playerresidentadddata_01_10.user.3",
+     "sha": "ec4adf45ee6910ff636fbc7c687d7cdd4713a41a0b3cabf39b6a503bd217938b"
+    }
+   ],
+   "delta": [
+    15902,
+    30
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/catalog/01_10/data/exemote00guestcolors.user.3",
+   "sha": "621c397ffbdf71d517103b07c7318391b0cf3e20382cb359e2b1bd1a9a40aa52",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/catalog/01_10/data/exemote00guestcolors.user.3",
+     "sha": "621c397ffbdf71d517103b07c7318391b0cf3e20382cb359e2b1bd1a9a40aa52"
+    }
+   ]
+  }
+ ],
+ "scripts": [],
+ "delta_sha": "ebc8b8cf70901551bae4d5eac2dd482edc8c0973df61ceb8da0beb48cc3ac19d"
+}

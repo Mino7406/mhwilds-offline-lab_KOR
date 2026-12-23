@@ -255,6 +255,26 @@ function Get-ContentSummary([string]$game) {
     return $out
 }
 
+# 게임의 그래픽 설정 (1.2.1): config.ini 에서 그래픽 구역만 골라 graphics.txt 로 넣는다. 모니터 목록·CPU·소리·입력 구역은 넣지 않는다.
+# 라데온에서만 몬스터가 까맣게 보인다는 제보가 있었는데, 설정을 알 수 없어 원인을 가르지 못했다.
+function Get-GraphicsText([string]$game) {
+    $out = @()
+    $ini = Join-Path $game "config.ini"
+    if (Test-Path -LiteralPath $ini) {
+        $keep = $false
+        foreach ($l in [IO.File]::ReadAllLines($ini)) {
+            if ($l -match '^\s*\[(.+)\]\s*$') { $keep = $Matches[1] -match '^(Graphics(/.+)?|Render|Render/Adapter|RenderConfig|RenderDeviceDirectX12)$' }
+            if ($keep -and $l.Trim()) { $out += $l }
+        }
+    }
+    $fw = Join-Path $game "re2_fw_config.txt"
+    if (Test-Path -LiteralPath $fw) {
+        $out += "[REFramework]"
+        $out += @([IO.File]::ReadAllLines($fw) | Where-Object { $_ -match '^Loose(File|Texture)Loader_\w+=' })
+    }
+    return ($out -join "`r`n")
+}
+
 function Get-SystemLines {
     $out = @()
     try {
@@ -340,6 +360,10 @@ function New-CrashZip([string]$game, [string]$Dir, [switch]$NoDumps) {
             $f = Join-Path $state $nm
             if (Test-Path -LiteralPath $f) { Copy-Text $f (Join-Path $stage $nm) }
         }
+        try {
+            $gfx = Get-GraphicsText $game
+            if ($gfx) { [IO.File]::WriteAllText((Join-Path $stage "graphics.txt"), (Hide-Personal ($gfx + "`r`n")), $Utf8) }
+        } catch { }                                          # 설정을 못 읽어도 로그는 보낸다
         # F62 고침(플러그인)이 튕긴 회차의 로그에 남긴 한 줄: "[OfflineLabF62] result=1 fixed"
         $fix = "not installed"
         if (Test-Path -LiteralPath (Join-Path $game "reframework\plugins\offline_lab_f62.dll")) { $fix = "installed, no line in the crash log" }
@@ -467,10 +491,10 @@ function Invoke-Startup([string]$game) {
     Write-Host ""
     if ($url) {
         $yes = Ask (Tr "지난번 게임이 튕겼습니다. 크래시 로그를 개발자에게 보낼까요? (Y/N)" "The game crashed last time. Send the crash log to the developer? (Y/N)") `
-                   (Tr "보내는 것: 게임 로그(PC 사용자 이름은 지움)와 크래시 덤프(그대로)" "What is sent: game logs (PC user names removed) and crash dumps (as they are)")
+                   (Tr "보내는 것: 게임 로그·그래픽 설정(PC 사용자 이름은 지움)과 크래시 덤프(그대로)" "What is sent: game logs and graphics settings (PC user names removed), and crash dumps (as they are)")
     } else {
         $yes = Ask (Tr "지난번 게임이 튕겼습니다. 로그를 모아 바탕화면에 저장할까요? (Y/N)" "The game crashed last time. Collect the logs and save them on the Desktop? (Y/N)") `
-                   (Tr "담는 것: 게임 로그(PC 사용자 이름은 지움)와 크래시 덤프(그대로)" "Included: game logs (PC user names removed) and crash dumps (as they are)")
+                   (Tr "담는 것: 게임 로그·그래픽 설정(PC 사용자 이름은 지움)과 크래시 덤프(그대로)" "Included: game logs and graphics settings (PC user names removed), and crash dumps (as they are)")
     }
     Set-CheckedTime                              # Y 든 N 이든 이 크래시는 다시 묻지 않는다
     if (-not $yes) { return }

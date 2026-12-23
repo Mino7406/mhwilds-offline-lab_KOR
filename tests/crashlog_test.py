@@ -58,6 +58,14 @@ def fake_game(base, crash=True, big=False):
         (cr / "MiniDump.dmp").write_bytes(b"")
         for n in ("DxDiag.txt", "systeminfo.nfo", "event.evtx", "ContactId.txt", "config.ini"):
             (cr / n).write_text("private " + USER, encoding="utf-8")
+    # 1.2.1: the game's own graphics settings go in as graphics.txt, only the graphics sections
+    (g / "config.ini").write_text("\r\n".join([
+        "[CPU]", "CPU=secret cpu", "[Graphics]", "Algorithm=FSR3", f"Note=C:\\Users\\{USER}\\x", "SSSSS_Enable=True", "",
+        "[Graphics/RayTracing]", "Enable=True", "[HID]", "KeyboardCooperativeLevel=Foreground", "[Render]", "AllowMeshShader=Enable",
+        "[Render/Adapter]", "VendorId=4098", "[Render/Display]", "Monitor=secret monitor", "[RenderConfig]", "VRSSetting=Off",
+        "[RenderConfigOther]", "X=secret other", "[RenderDeviceDirectX12]", "EcoShaderCache=True", "[Sound]", "Device=secret sound"]) + "\r\n",
+        encoding="utf-8", newline="")
+    (g / "re2_fw_config.txt").write_text("LooseFileLoader_Enabled=true\nLooseTextureLoader_Enabled=false\nUser_Name=secret\n", encoding="utf-8")
     q = g / "reframework" / "data" / "offline_lab_quests"
     q.mkdir(parents=True)
     (q / "arkveld.json").write_text(json.dumps({"missions": [109011, 109004]}), encoding="utf-8")
@@ -190,7 +198,7 @@ def main():
         (z,) = zips(out)
         with zipfile.ZipFile(z) as zf:
             names = sorted(zf.namelist())
-            assert names == sorted(["CrashReport.txt", "installed.json", "options.json", "re2_framework_log.prev.txt",
+            assert names == sorted(["CrashReport.txt", "graphics.txt", "installed.json", "options.json", "re2_framework_log.prev.txt",
                                     "re2_framework_log.txt", "reframework_crash.dmp", "summary.txt"]), names
             for n in names:
                 if n.endswith((".txt", ".json")):
@@ -201,6 +209,13 @@ def main():
             log = zf.read("re2_framework_log.prev.txt").decode("utf-8")
             assert "C:\\Users\\<USER>\\AppData" in log and "<USER> on <PC>" in log, log
             assert "C:/Users/<USER>/Desktop" in zf.read("re2_framework_log.txt").decode("utf-8")
+            gfx = zf.read("graphics.txt").decode("utf-8")
+            assert "secret" not in gfx and "Foreground" not in gfx, gfx
+            assert gfx.splitlines() == ["[Graphics]", "Algorithm=FSR3", "Note=C:\\Users\\<USER>\\x", "SSSSS_Enable=True",
+                                        "[Graphics/RayTracing]", "Enable=True", "[Render]", "AllowMeshShader=Enable",
+                                        "[Render/Adapter]", "VendorId=4098", "[RenderConfig]", "VRSSetting=Off",
+                                        "[RenderDeviceDirectX12]", "EcoShaderCache=True", "[REFramework]",
+                                        "LooseFileLoader_Enabled=true", "LooseTextureLoader_Enabled=false"], gfx
             summ = zf.read("summary.txt").decode("utf-8").splitlines()
             assert summ[0].startswith("kit: ") and summ[1].startswith("collected: "), summ
             for want in ("crash: MonsterHunterWilds.exe+0x1050da8", "mission: 109004", "monster: arkveld",
@@ -216,7 +231,7 @@ def main():
             want = f"retail shaders: 0/{len(json.loads(shaders.read_text(encoding='utf-8'))['files'])}" \
                 if shaders.is_file() else "retail shaders: no pack in this kit"
             assert want in summ, (want, summ)
-        print("ok  menu collect: 7 files, left out DxDiag/systeminfo/event/ContactId/config and the empty MiniDump, names hidden")
+        print("ok  menu collect: 8 files, left out DxDiag/systeminfo/event/ContactId/config and the empty MiniDump, names hidden")
 
         # 2. startup: no crash -> straight to the menu; already checked -> silent
         g2 = fake_game(t / "b", crash=False)
@@ -235,8 +250,7 @@ def main():
         o = t / "s200"; o.mkdir(); st = t / "s200.txt"
         text = go(g, o, st, relay, "\nx\ny\n\n", check=True)
         assert count(text, *ASKED) == 1 and says(text, *SEND_Q), text
-        assert says(text, "보내는 것: 게임 로그(PC 사용자 이름은 지움)와 크래시 덤프(그대로)",
-                    "What is sent: game logs (PC user names removed) and crash dumps (as they are)"), text
+        assert says(text, "보내는 것: 게임 로그·그래픽 설정(PC 사용자 이름은 지움)과 크래시 덤프(그대로)", "What is sent: game logs and graphics settings"), text
         assert count(text, *AGAIN) == 2, ("Enter and x must ask again", text)
         assert says(text, *THANKS) and len(rl.requests) == 1 and not zips(o) and st.is_file(), text[-800:]
         (req,) = rl.requests

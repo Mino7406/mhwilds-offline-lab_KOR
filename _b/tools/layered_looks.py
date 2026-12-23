@@ -16,6 +16,9 @@
 import os as _os, sys as _sys  # noqa: E401
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
+import hashlib
+import json
+import os
 import rsz_save as rz  # noqa: E402
 
 MAIN_K, MAIN_MAX = 1205, 2400
@@ -42,6 +45,34 @@ OLD_FEMALE = frozenset(MAIN_K + x for x in LOOKS)
 # 옛 여성 시리즈 142~146 과 같은 자리지만 그 시리즈에는 덧입기가 없어 OLD_FEMALE 과 겹치지 않는다.
 EX_CIEL = 383
 EX_MALE = frozenset(range(383 * 5, 388 * 5))
+
+# 고우키(귀신의 염주·겉옷·밧줄·허리띠·하의 α). 얼굴까지 바뀌는 유일한 한 벌 세트(_ModId 70, _IsOneSet). 몸과 얼굴의 모델은 베타에
+# 다 있지만, 얼굴 프리팹을 알려 주는 PlayerResidentAdd 가 베타의 카탈로그에 비어 있다. 그대로 입거나 덧입으면
+# app.mcPlayerPartsBuilder.createFaceParts 가 빈 얼굴을 써서 튕긴다 (exe+0x7a2ca21, 2026-12-23 제보 두 건).
+# [+] 의 hunter_gear 가 그 칸을 이으면(GOUKI_PACK) 본편처럼 쓸 수 있고, 깔려 있지 않을 때만 방어구를 안 가져오고 외형을 잠근다.
+GOUKI = 207
+GOUKI_LOOKS = frozenset(sex * BETA_K + GOUKI * 5 + part for sex in (0, 1) for part in range(5))
+ARMOR_CATS = (0x00, 0x01)        # 장비 상자에서 방어구(남·여)의 Category_Gender
+
+
+# ---------------------------------------------------------------- [+] 가 깐 자료 확인
+# 베타에 없는 장비는 [+] 가 자료를 깐 뒤에만 가져온다. 자료 없이 쓰면 안 보이거나(복장) 튕긴다(고우키)
+MANTLE_PACK = ("hunter_gear", "natives/stm/gamedesign/catalog/first/data/mantlelist_first.user.3")      # 복장 4종의 목록
+GOUKI_PACK = ("hunter_gear", "natives/stm/gamedesign/catalog/trial_mr01/data/catalog_trial_mr01.scn.21")   # 고우키 얼굴을 잇는 목록
+
+
+def pack_installed(game, pack, path):
+    """게임 폴더의 파일이 이 판의 [+] 가 까는 것과 똑같은지"""
+    if not game:
+        return False
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        with open(os.path.join(here, "..", "content", pack + ".json"), encoding="utf-8") as fh:
+            want = next(f["sha"] for f in json.load(fh)["files"] if f["path"] == path)
+        with open(os.path.join(game, *path.split("/")), "rb") as fh:
+            return hashlib.sha256(fh.read()).hexdigest() == want
+    except (OSError, ValueError, KeyError, StopIteration):
+        return False
 
 # {벌레: 앞 단계 벌레}. rodinsectrecipedata.user.3 의 _PrevID (본편과 베타가 같음)
 KINSECT_PREV = {0: None, 1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 2, 7: 2, 8: 3, 9: 3, 10: None,
@@ -102,6 +133,34 @@ def merge_outer_armor(main_equip, equip, rep):
     put_flag_bits(dst, old | want)
     rep.append(T("덧입기 방어구: 남성 %d개, 여성 %d개 새로 켬", "Layered armor: %d male, %d female newly unlocked")
                % (sum(b < BETA_K for b in want - old), sum(b >= BETA_K for b in want - old)))
+
+
+def is_gouki_gear(work):
+    """장비 상자 한 칸이 고우키 방어구인지"""
+    return work.int("Category_Gender") in ARMOR_CATS and work.int("FreeVal0") == GOUKI
+
+
+def drop_gouki_looks(equip, rep):
+    """고우키 외형을 잠그고, 입고 있거나 외형 마이세트에 넣은 것은 벗긴다. 여성 비트를 옮기고 합친 뒤에, 자료(GOUKI_PACK)가 없을 때만 부른다."""
+    flag = look_flag(equip, "_OuterArmorFlags", BETA_MAX)
+    n = 0
+    if flag is not None:
+        bits = flag_bits(flag)
+        n = len(bits & GOUKI_LOOKS)
+        if n:
+            put_flag_bits(flag, bits - GOUKI_LOOKS)
+    sets = [equip.cls("_OuterArmorCurrent")] if equip.has("_OuterArmorCurrent") else []
+    if equip.has("_AppearanceMySet"):
+        sets += [m[1].cls("_OuterArmor") for m in equip.arr("_AppearanceMySet")["vals"] if m[1].has("_OuterArmor")]
+    off = 0
+    for s in sets:
+        for part in s.arr("_Armor")["vals"]:
+            if part[1].int("Series") == GOUKI:
+                part[1].set_int("Series", 0)         # 0 = 안 입음 (cOuterArmorParam.setInvalid 0x1461e8ca0)
+                off += 1
+    if n or off:
+        rep.append(T("고우키 외형 잠금 (해금 %d개, 입은 칸 %d개): [+] 본편 몬스터 추가를 설치한 뒤에 쓸 수 있음 (그 전에는 튕김)",
+                     "Akuma looks locked (%d unlocks, %d worn slots): usable after installing [+] Main-game monsters (crash before that)") % (n, off))
 
 
 def unlock_ex_ciel(equip, rep):
