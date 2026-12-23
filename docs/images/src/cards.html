@@ -1,0 +1,307 @@
+<!doctype html>
+<!--
+  Source of the README pictures. The layout is here, all wording is in text.js next to this file.
+  Open this file in a browser to see every picture. PNG files: render.ps1 (its first lines say how).
+
+  - One card = one picture. data-file is the PNG name. A card without an entry in text.js is left out.
+  - data-t="key" is filled with TEXT.cards[data-file][key] (HTML). A list becomes one <div> per line;
+    ["class", "text"] gives that line a class: cy ye gr rd dim = colour, sp = small gap.
+  - data-menu="1" draws the main menu from TEXT.menu with [1] marked.
+  - Copy menu and window text exactly from Start.cmd, _kit/kit/*.ps1 and _b/tools/*.py.
+  - No real versions, sizes, save numbers, user names or paths.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>README images</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 900px; font: 15px/26px "Segoe UI", "Malgun Gothic", sans-serif; color: #2b2b2b; word-break: keep-all; overflow-wrap: anywhere; }
+  html[data-lang=ko] body { font-family: "Malgun Gothic", "Segoe UI", sans-serif; }
+  b { font-weight: 700; color: #1b1b1b; }
+  a { color: #0969da; }
+  /* Malgun Gothic draws a backslash as a won sign, so paths use Segoe UI */
+  .path { font-family: "Segoe UI", sans-serif; }
+
+  .card { width: 900px; border: 3px solid #5c4a14; border-radius: 18px; background: #fbf8ef; overflow: hidden; margin-bottom: 24px; }
+  .head { height: 68px; background: #5c4a14; color: #fff; display: flex; align-items: center; padding: 3px 22px 0; gap: 15px; }
+  .head i { width: 38px; height: 38px; border-radius: 50%; background: #e8c35a; color: #5c4a14; font: 700 19px/37px "Segoe UI", "Malgun Gothic"; text-align: center; }
+  .head h1 { font-size: 24px; line-height: 34px; font-weight: 700; letter-spacing: -.2px; }
+  .body { padding: 20px 24px 22px; }
+  .row { display: flex; gap: 22px; align-items: flex-start; }
+  .row > * { flex: 1 1 0; min-width: 0; }
+  .mid { align-items: center; }
+  .gap { margin-top: 14px; }
+  .arrow { flex: 0 0 28px; color: #b8963a; font: 26px/30px "Segoe UI"; text-align: center; }
+  .note { margin-top: 14px; }
+
+  /* console window */
+  .con { background: #0d0d0d; color: #e8e8e8; border-radius: 10px; padding: 14px 18px; font: 13px/20px Consolas, "Malgun Gothic", monospace; }
+  .con div { white-space: pre; min-height: 20px; }
+  .con .sp { min-height: 9px; height: 9px; }
+  .con .wrap { white-space: pre-wrap; }
+  .cy { color: #61d6d6; } .ye { color: #ffd84d; } .gr { color: #4fd06a; } .rd { color: #ff6b6b; } .dim { color: #9c9c9c; }
+  .m { display: grid; grid-template-columns: 5ch 16ch 1fr; padding-left: 2ch; }
+  .m.plus { grid-template-columns: 5ch auto 1fr; column-gap: 0; }
+  .m.plus span:nth-child(2) { padding-right: 2ch; }
+  .m span:last-child { color: #a9a9a9; }
+  .m.plus span { color: #ff6b6b !important; }
+  .con b { color: #fff; }
+
+  .hit { outline: 3px solid #ff3b30; outline-offset: 2px; border-radius: 6px; }
+  .m.on { width: max-content; min-width: 0; margin: 2px 0; border-radius: 6px; outline: 3px solid #ff3b30; outline-offset: 1px; padding-right: 1ch; }
+  .m.on span { color: #ffd84d !important; }
+
+  /* Windows dialog */
+  .win { background: #fff; border: 1px solid #cfcfcf; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12); overflow: hidden; }
+  .win .bar { background: #f0f0f0; border-bottom: 1px solid #dcdcdc; padding: 2px 12px; font-size: 13px; color: #555; }
+  .win .in { padding: 11px 16px 15px; }
+  .btns { display: flex; gap: 14px; margin-top: 9px; }
+  .btn { border: 1px solid #b5b5b5; background: #f5f5f5; border-radius: 4px; padding: 4px 18px; font-size: 14px; }
+  .btn.pri { background: #0067c0; border-color: #0067c0; color: #fff; }
+
+  .dash { border: 2px dashed #b8963a; border-radius: 10px; background: #fff; padding: 12px 16px; line-height: 23px; }
+  .dash h3 { font-size: 16px; line-height: 25px; }
+  .center { text-align: center; }
+  .ok { border-color: #1f883d; background: #effaf1; }
+  .stop { border-color: #d1242f; background: #fdeeee; }
+  .off { border-color: #b5b5b5; background: #eee; color: #999; text-decoration: line-through; }
+  .pill { display: inline-block; border-radius: 13px; background: #1f883d; color: #fff; font-weight: 700; font-size: 14px; line-height: 24px; padding: 0 10px; margin-right: 6px; }
+  .pill.red { background: #ff3b30; }
+  .line { margin-top: 3px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 18px; }
+  .big { font-size: 23px; line-height: 38px; font-weight: 700; color: #1b1b1b; }
+
+  .files { background: #fff; border: 1px solid #d8dee4; border-radius: 10px; overflow: hidden; }
+  .files .url { background: #f6f8fa; border-bottom: 1px solid #d8dee4; padding: 3px 13px; font: 13px/26px "Segoe UI"; color: #57606a; }
+  .files .in { padding: 12px 14px 14px; }
+  .tag { display: inline-block; background: #1f883d; color: #fff; font-size: 12px; line-height: 18px; border-radius: 10px; padding: 0 9px; margin-left: 6px; vertical-align: 2px; }
+  .asset { padding: 7px 10px; font-size: 14px; border-radius: 6px; margin-top: 6px; }
+  .tree { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 13px 18px; font: 13.5px/23px Consolas, "Malgun Gothic", monospace; }
+  .tree div { white-space: pre; }
+  .tree mark { background: #ffe58a; font-weight: 700; padding: 1px 2px; }
+  .tree em { font-style: normal; color: #8a8a8a; }
+</style>
+<script src="text.js"></script>
+</head>
+<body>
+
+<section class="card" data-file="00_how-it-works">
+  <div class="head"><i>?</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div class="row mid">
+      <div class="dash center"><b>🎮 <span data-t="game"></span></b></div>
+      <div class="arrow">→</div>
+      <div class="dash off center"><b style="color:inherit" data-t="closed"></b><br><small data-t="closed_note"></small></div>
+    </div>
+    <div class="center" style="margin:10px 0"><b style="color:#5c4a14" data-t="with_kit"></b></div>
+    <div class="row mid">
+      <div class="dash center"><b>🎮 <span data-t="game"></span></b></div>
+      <div class="arrow">→</div>
+      <div class="dash ok center"><b>💻 <span data-t="local"></span></b><br><small data-t="local_note"></small></div>
+    </div>
+    <div class="checks">
+      <span>✅ <span data-t="yes1"></span></span>
+      <span>✅ <span data-t="yes2"></span></span>
+      <span>✅ <span data-t="yes3"></span></span>
+      <span>✅ <span data-t="yes4"></span></span>
+      <span>❌ <span data-t="no1"></span></span>
+    </div>
+  </div>
+</section>
+
+<section class="card" data-file="02_download">
+  <div class="head"><i>2</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div class="row mid">
+      <div class="files">
+        <div class="url" data-t="url"></div>
+        <div class="in" data-t="page"></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="tree" data-t="tree"></div>
+    </div>
+    <div class="note" data-t="note"></div>
+  </div>
+</section>
+
+<section class="card" data-file="03_install">
+  <div class="head"><i>3</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div data-menu="1"></div>
+    <div class="row gap">
+      <div class="win" style="flex:0 0 330px">
+        <div class="bar" data-t="win_title"></div>
+        <div class="in"><span data-t="win_text"></span>
+          <div class="btns"><span class="btn pri hit" data-t="yes"></span><span class="btn" data-t="no"></span></div></div>
+      </div>
+      <div>
+        <div class="con" data-t="result"></div>
+        <div style="margin-top:6px" data-t="result_note"></div>
+      </div>
+    </div>
+    <div class="note" data-t="note"></div>
+  </div>
+</section>
+
+<section class="card" data-file="04_run">
+  <div class="head"><i>4</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div data-menu="2"></div>
+    <div class="row gap">
+      <div class="win">
+        <div class="bar" data-t="uac_title"></div>
+        <div class="in"><span data-t="uac_text"></span>
+          <div class="btns"><span class="btn pri hit" data-t="yes"></span><span class="btn" data-t="no"></span></div></div>
+      </div>
+      <div class="win">
+        <div class="bar" data-t="fw_title"></div>
+        <div class="in"><span data-t="fw_text"></span>
+          <div class="btns"><span class="btn" data-t="fw_allow"></span><span class="btn hit" data-t="fw_cancel"></span></div></div>
+      </div>
+    </div>
+    <div class="note" data-t="note"></div>
+  </div>
+</section>
+
+<section class="card" data-file="05_first-screen">
+  <div class="head"><i>5</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div class="row">
+      <div>
+        <div style="height:270px;border-radius:10px;padding:20px 22px;position:relative;color:#e9dfb8;font-size:17px;background:radial-gradient(circle at 50% 42%,#3f3917,#0b0a06 78%)">
+          • <span data-t="country"></span>
+          <p style="border-top:1px solid #5d5227;margin-top:20px;height:1px;line-height:28px;padding-left:14px" data-t="row1"></p>
+          <p style="border-top:1px solid #5d5227;margin-top:28px;height:1px;line-height:28px;padding-left:14px" data-t="row2"></p>
+          <p style="border-top:1px solid #5d5227;margin-top:28px"></p>
+          <p style="height:26px;border-radius:13px;margin-top:22px;padding-left:14px;color:#22230a;background:linear-gradient(90deg,#d6de4a,#a5a92c 68%,transparent)" data-t="picked"></p>
+          <span style="position:absolute;right:30px;bottom:20px;font-size:24px">➤</span>
+        </div>
+        <div class="note" data-t="country_note"></div>
+      </div>
+      <div>
+        <div style="background:#2a2414;color:#f3ecd2;border-radius:10px;padding:20px 26px 22px;text-align:center;font-size:15.5px;line-height:22px">
+          <span data-t="terms"></span>
+          <div style="display:flex;gap:12px;margin-top:14px">
+            <div style="flex:1;border:2px solid #d1242f;border-radius:6px;padding:9px 0"><span data-t="left"></span><br><span style="color:#ff6b6b">✕ <span data-t="left_note"></span></span></div>
+            <div style="flex:1.1;border:2px solid #4fd06a;border-radius:6px;padding:9px 0"><span data-t="middle"></span><br><span style="color:#4fd06a">✔ <span data-t="middle_note"></span></span></div>
+            <div style="flex:1;border:2px solid #777;border-radius:6px;padding:9px 0"><span data-t="right"></span><br><span style="color:#aaa" data-t="right_note"></span></div>
+          </div>
+        </div>
+        <div class="note" data-t="terms_note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" data-file="06_save">
+  <div class="head"><i>6</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div class="row">
+      <div class="con" style="flex:0 0 508px" data-t="console"></div>
+      <div>
+        <div class="dash" data-t="beta"></div>
+        <div class="dash" style="margin-top:12px" data-t="main"></div>
+        <div style="margin-top:10px" data-t="both"></div>
+      </div>
+    </div>
+    <div class="note">
+      <div class="line"><span class="pill" data-t="first"></span><span data-t="first_note"></span></div>
+      <div class="line"><span class="pill red" data-t="safe"></span><span data-t="safe_note"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" data-file="07_update">
+  <div class="head"><i>7</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div class="con" data-t="before"></div>
+    <div class="center" style="color:#b8963a;font:22px/28px 'Segoe UI'">↓</div>
+    <div class="con" data-t="after"></div>
+    <div class="note" data-t="note"></div>
+  </div>
+</section>
+
+<section class="card" data-file="07_monsters">
+  <div class="head"><i>7</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div class="row mid">
+      <div class="files">
+        <div class="url" data-t="url"></div>
+        <div class="in">
+          <div class="asset" style="margin-top:0" data-t="file1"></div>
+          <div class="asset" data-t="file2"></div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="tree" data-t="tree"></div>
+    </div>
+    <div class="con gap" data-t="console"></div>
+    <div class="note" data-t="note"></div>
+  </div>
+</section>
+
+<section class="card" data-file="08_steam-error">
+  <div class="head"><i>8</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div style="border-radius:10px;padding:28px 34px;background:linear-gradient(90deg,#1b2838,#2a475e)">
+      <div style="background:#1f2630;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.55);padding:22px 26px 13px;color:#fff">
+        <div style="font-size:20px;font-weight:700;line-height:30px">Monster Hunter Wilds: Ascendance Beta test</div>
+        <div style="color:#9aa4ae;font-size:16px;line-height:32px" data-t="error"></div>
+        <div style="text-align:right;margin-top:8px"><span style="display:inline-block;width:112px;text-align:center;line-height:38px;border-radius:3px;background:linear-gradient(90deg,#47bfff,#1a44c2)" data-t="close"></span></div>
+      </div>
+    </div>
+    <div class="note">
+      <span data-t="why"></span>
+      <div class="line"><span class="pill" data-t="fix"></span><span data-t="fix_note"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" data-file="09_next-time">
+  <div class="head"><i>✓</i><h1 data-t="title"></h1></div>
+  <div class="body">
+    <div class="row" style="align-items:stretch">
+      <div class="dash ok center"><b>▶ <span data-t="again"></span></b><div class="big">Start.cmd → 2</div><small data-t="again_note"></small></div>
+      <div class="dash stop center"><b>■ <span data-t="done"></span></b><div class="big">Start.cmd → 7 → YES</div><small data-t="done_note"></small></div>
+    </div>
+    <div class="note">
+      <div class="line" data-t="save_note"></div>
+      <div class="line"><span class="pill red" data-t="warning"></span><b class="path">_b\certs</b> <span data-t="warning_note"></span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.documentElement.dataset.lang = document.documentElement.lang = TEXT.lang;
+  const lines = v => Array.isArray(v)
+    ? v.map(l => Array.isArray(l) ? `<div class="${l[0]}">${l[1]}</div>` : `<div>${l}</div>`).join('') : v;
+  const missing = {};
+  for (const c of document.querySelectorAll('.card')) {
+    const text = TEXT.cards[c.dataset.file];
+    if (!text) { c.remove(); continue; }
+    for (const e of c.querySelectorAll('[data-t]')) {
+      if (text[e.dataset.t] === undefined) (missing[c.dataset.file] ??= []).push('no text: ' + e.dataset.t);
+      else e.innerHTML = lines(text[e.dataset.t]);
+    }
+    for (const box of c.querySelectorAll('[data-menu]')) {
+      const n = box.dataset.menu, m = TEXT.menu, bar = '='.repeat(60);
+      const row = r => r === '' ? '<div class="sp"></div>' : !Array.isArray(r) ? `<div>  ${r}</div>`
+        : `<div class="m${r[0] === '+' ? ' plus' : ''}${r[0] === n ? ' on' : ''}"><span>[${r[0]}]</span><span>${r[1]}</span><span>${r[2]}</span></div>`;
+      box.innerHTML = `<div class="con"><div>${bar}</div><div>  ${m.title}</div><div>${bar}</div>`
+        + ['', m.status[n], '', ...m.rows, '', `${m.prompt} <b>${n}</b>`].map(row).join('') + '</div>';
+    }
+    c.style.height = Math.ceil(c.getBoundingClientRect().height) + 'px';   // whole pixels, so that cutting is exact
+  }
+  // render.ps1 reads place and size of every card from here. clipped = text that runs out of its box, or missing text
+  const boxes = '.head h1, .con, .con div, .tree, .tree div, .files, .url, .asset, .btn, .dash, .win .in, .note';
+  const over = c => [...c.querySelectorAll(boxes)]
+    .filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')
+    .map(e => e.innerText.trim().slice(0, 40)).concat(missing[c.dataset.file] || []).join(' / ');
+  document.documentElement.dataset.cards = JSON.stringify([...document.querySelectorAll('.card')].map(c => {
+    const r = c.getBoundingClientRect();
+    return { name: c.dataset.file, top: Math.round(r.top), height: r.height, clipped: over(c) };
+  }));
+</script>
+</body>
+</html>
