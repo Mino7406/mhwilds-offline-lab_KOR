@@ -12,7 +12,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-import urllib.error
 import urllib.request
 from uuid import UUID
 import zipfile
@@ -152,11 +151,12 @@ def atomic_write(path, data):
         temp.unlink(missing_ok=True)
 
 
-def download(url, limit=32 * 1024 * 1024):
+def download(url, limit=32 * 1024 * 1024, stall=30):
+    """stall: seconds without any data before a try is given up"""
     try:
-        with urllib.request.urlopen(url, timeout=60) as response:
+        with urllib.request.urlopen(url, timeout=stall) as response:
             return response.read(limit)
-    except urllib.error.URLError:
+    except OSError:                 # URLError, and TimeoutError when the connection stops half way
         # Python's OpenSSL trusts only the roots already in the Windows store, and GitHub's release download
         # host moved to a newer certificate chain (2026-12) that some PCs do not have yet ("unable to get
         # issuer certificate"). Windows' own curl.exe (Schannel) checks the chain the way the browser does.
@@ -167,6 +167,7 @@ def download(url, limit=32 * 1024 * 1024):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / "download"
             done = subprocess.run([str(curl), "-sS", "-L", "--fail", "--retry", "2", "--max-filesize", str(limit),
+                                   "--connect-timeout", str(stall), "--speed-limit", "1000", "--speed-time", str(stall),
                                    "-o", str(out), url], capture_output=True, timeout=600)
             if done.returncode != 0 or not out.is_file():
                 raise

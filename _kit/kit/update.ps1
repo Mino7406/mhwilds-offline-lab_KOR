@@ -8,7 +8,8 @@ param([switch]$Apply, [switch]$Gate, [string]$Relaunch)
 . (Join-Path $PSScriptRoot "common.ps1")
 $P = Get-KitPaths
 $root = $P.Root
-$isGit = Test-Path -LiteralPath (Join-Path $root ".git")
+# .git 이 있어도 이 PC에 git 이 없으면 (GitHub Desktop 으로 받았거나 폴더째 옮겨 온 경우) ZIP 으로 받는다
+$isGit = (Test-Path -LiteralPath (Join-Path $root ".git")) -and [bool](Get-Command git -CommandType Application -ErrorAction SilentlyContinue)
 
 function Stop-Here([string]$msg) {
     Write-Err2 $msg
@@ -65,7 +66,10 @@ if ($isGit) {
     & git -C $root pull --ff-only 2>&1 | ForEach-Object { Write-Host ("    " + $_) }
     $rc = $LASTEXITCODE
     $ErrorActionPreference = $prev
-    if ($rc -ne 0) { Stop-Here (Tr "git pull 에 실패했습니다. 위 메시지를 확인하세요" "git pull failed. Check the messages above") }
+    if ($rc -ne 0) {
+        Write-Info (Tr "  이 폴더의 파일을 직접 고친 적이 없다면, 숨김 폴더 .git 을 지우고 [8] 을 다시 하면 ZIP 으로 받습니다." "  If you never edited files in this folder, delete the hidden .git folder and run [8] again to update with the ZIP.")
+        Stop-Here (Tr "git pull 에 실패했습니다. 위 메시지를 확인하세요" "git pull failed. Check the messages above")
+    }
 } else {
     $upd = Get-UpdateInfo   # 방금 확인 단계가 받아 둔 정보
     if (-not $upd) { $upd = Get-UpdateInfo -Force }
@@ -80,9 +84,14 @@ if ($isGit) {
     try {
         $zip = Join-Path $tmp "update.zip"
         Write-Info ((Tr "받는 중: " "Downloading: ") + $upd.Asset)
-        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $ProgressPreference = "SilentlyContinue"
-        Invoke-WebRequest -Uri $upd.Asset -OutFile $zip -UseBasicParsing -Headers @{ "User-Agent" = "mhwilds-offline-lab" }
+        try { Save-Download $upd.Asset $zip } catch {
+            Write-Err2 ((Tr "받지 못했습니다: " "Could not download: ") + $_.Exception.Message)
+            Write-Info (Tr "  직접 받아서 업데이트할 수 있습니다:" "  You can update by hand:")
+            Write-Info ((Tr "  1) 인터넷 브라우저로 이 주소를 열고 ZIP 파일을 받습니다: " "  1) Open this address in your browser and download the ZIP file: ") + $upd.Url)
+            Write-Info ((Tr "  2) 이 창을 닫고, ZIP 안의 mhwilds-offline-lab 폴더에 든 것을 모두 이 폴더에 덮어씁니다: " "  2) Close this window and copy everything inside the ZIP's mhwilds-offline-lab folder over this folder: ") + $root)
+            Stop-Here (Tr "업데이트하지 않았습니다" "Not updated")
+        }
         # GitHub 가 알려 준 SHA-256 과 받은 파일이 같은지 확인 (중간에 바뀌거나 깨진 파일은 덮어쓰지 않음)
         if ($upd.Digest -match '^sha256:([0-9a-fA-F]{64})$') {
             $want = $Matches[1].ToLower()

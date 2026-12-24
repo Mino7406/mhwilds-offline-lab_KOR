@@ -14,7 +14,7 @@ if (-not $py) {
     if (Install-KitPython) { $py = Get-PythonExe }
 }
 if (-not $py) {
-    Write-Err2 (Tr "파이썬을 준비하지 못했습니다. 인터넷 연결을 확인하고 [1] 을 다시 하세요. 계속 안 되면 진단.cmd 를 실행하세요." "Could not prepare Python. Check your internet connection and run [1] again. If it keeps failing, run 진단.cmd.")
+    Write-Err2 (Tr "파이썬을 준비하지 못했습니다. 인터넷 연결을 확인하고 [1] 을 다시 하세요. 계속 안 되면 python.org 에서 파이썬을 직접 설치한 뒤 [1] 을 하세요." "Could not prepare Python. Check your internet connection and run [1] again. If it keeps failing, install Python from python.org yourself and run [1].")
     return
 }
 $bundled = ($py -like "*\_runtime\python\*")

@@ -358,6 +358,61 @@ function Get-PythonExe {
     return $null
 }
 
+# ---- 파일 받기 (업데이트 ZIP, 키트 전용 파이썬) ----
+# 연결이 멈춘 채로 끝없이 기다리지 않는다: 이 시간(초) 동안 아무것도 오지 않으면 그만두고,
+# 윈도우에 들어 있는 curl.exe 로 한 번 더 받는다. 그래도 안 되면 오류를 던진다.
+# 받은 파일이 맞는지(SHA-256)는 부르는 쪽이 확인한다.
+$KIT_DOWNLOAD_STALL = 30
+
+function Save-Download([string]$Uri, [string]$OutFile) {
+    try { Save-DownloadNet $Uri $OutFile; return }
+    catch { $why = $_.Exception.GetBaseException().Message }
+    $curl = Join-Path $env:SystemRoot "System32\curl.exe"
+    if (-not (Test-Path -LiteralPath $curl)) { throw $why }
+    Write-Warn2 ((Tr "받지 못해 다른 방법으로 다시 받습니다: " "Download failed, trying another way: ") + $why)
+    # curl.exe 는 한글이 든 경로에 못 쓸 수 있어, 그 폴더로 들어가 파일 이름만 넘긴다
+    $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    Push-Location -LiteralPath (Split-Path -Parent $OutFile)
+    try {
+        & $curl "-L" "--fail" "-#" "--retry" "1" "--connect-timeout" $KIT_DOWNLOAD_STALL "--speed-limit" "1000" "--speed-time" $KIT_DOWNLOAD_STALL "-o" (Split-Path -Leaf $OutFile) $Uri
+        $rc = $LASTEXITCODE
+    } finally { Pop-Location; $ErrorActionPreference = $prev }
+    if ($rc -ne 0) { throw ($why + " / curl " + $rc) }
+}
+
+function Save-DownloadNet([string]$Uri, [string]$OutFile) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $ms = $KIT_DOWNLOAD_STALL * 1000
+    $req = [Net.WebRequest]::Create($Uri)
+    $req.UserAgent = "mhwilds-offline-lab"
+    $req.Timeout = $ms
+    $resp = $null; $out = $null
+    try {
+        $resp = $req.GetResponse()
+        $in = $resp.GetResponseStream()
+        $out = [IO.File]::Create($OutFile)
+        $total = $resp.ContentLength; $got = 0; $shown = -1
+        $buf = New-Object byte[] 65536
+        while ($true) {
+            $task = $in.ReadAsync($buf, 0, $buf.Length)
+            if (-not $task.Wait($ms)) { throw ((Tr "받다가 연결이 멈췄습니다" "The connection stopped during the download") + " ($KIT_DOWNLOAD_STALL s)") }
+            if ($task.Result -le 0) { break }
+            $out.Write($buf, 0, $task.Result)
+            $got += $task.Result
+            if ($total -gt 0) {
+                $pct = [int][Math]::Floor(100 * $got / $total)
+                if ($pct -ne $shown) { Write-Host ("`r    " + $pct + "%  ") -NoNewline; $shown = $pct }
+            }
+        }
+        if ($total -gt 0 -and $got -ne $total) { throw (Tr "파일이 덜 받아졌습니다" "The download is incomplete") }
+    } finally {
+        if ($shown -ge 0) { Write-Host "" }
+        $req.Abort()          # 멈춘 연결은 닫기만 하면 남은 내용을 기다리므로 끊는다
+        if ($out) { $out.Dispose() }
+        if ($resp) { $resp.Dispose() }
+    }
+}
+
 # ---- 키트 전용 파이썬 (PC에 파이썬이 없을 때 1번 설치가 받음) ----
 # python.org 공식 embeddable 패키지를 이 폴더의 _runtime\python 에만 풀어 쓴다.
 # 윈도우에 설치하지 않으므로 PATH·다른 프로그램에 영향이 없다. 받은 파일은 SHA256 으로 확인한다.
@@ -375,13 +430,11 @@ function Install-KitPython {
     $stage = $dest + ".new"
     try {
         New-Item -ItemType Directory -Force $tmp | Out-Null
-        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-        $ProgressPreference = "SilentlyContinue"
         $pyZip = Join-Path $tmp "python.zip"; $pipZip = Join-Path $tmp "pip.zip"
         Write-Info ((Tr "  파이썬 " "  Downloading Python ") + $KIT_PY_VERSION + (Tr " 받는 중 (python.org, 약 11MB) ..." " (python.org, about 11MB) ..."))
-        Invoke-WebRequest -UseBasicParsing -Uri $KIT_PY_URL -OutFile $pyZip -TimeoutSec 300
+        Save-Download $KIT_PY_URL $pyZip
         Write-Info (Tr "  pip 받는 중 (pypi.org, 약 2MB) ..." "  Downloading pip (pypi.org, about 2MB) ...")
-        Invoke-WebRequest -UseBasicParsing -Uri $KIT_PIP_URL -OutFile $pipZip -TimeoutSec 300
+        Save-Download $KIT_PIP_URL $pipZip
         if ((Get-FileHash -Algorithm SHA256 -LiteralPath $pyZip).Hash -ne $KIT_PY_SHA256.ToUpper() -or
             (Get-FileHash -Algorithm SHA256 -LiteralPath $pipZip).Hash -ne $KIT_PIP_SHA256.ToUpper()) {
             Write-Err2 (Tr "받은 파일이 공식 파일과 다릅니다 (중간에 바뀌었거나 덜 받아짐). 설치하지 않았습니다" "The downloaded file does not match the official file (changed in transit or incomplete). Not installed")
