@@ -4341,7 +4341,7 @@
   },
   {
    "path": "natives/stm/gui/ui_texture/tex000000/tex000201_10_imlm4.tex.241106027",
-   "sha": "a2aca9d077763fb0f7db70fed965416e96c28d7d30d30162003e9d5b3c72dd03",
+   "sha": "5056171607929a4efc00aa1d09665c778f19dccf924574d9754a3291b6829bb2",
    "sources": [
     {
      "game": "retail",
@@ -4350,7 +4350,14 @@
      "sha": "1ff06020f68519a9f72ddca2fe6ce21a4bddd298672bf9e90a542ebe18bc4506"
     }
    ],
-   "texture": "gdeflate"
+   "texture": "gdeflate",
+   "delta": [
+    50465,
+    12734
+   ],
+   "upgrades": [
+    "a2aca9d077763fb0f7db70fed965416e96c28d7d30d30162003e9d5b3c72dd03"
+   ]
   },
   {
    "path": "natives/stm/motion/enemy/em0001/00/common/jointmap/em0001_jointmap.jmap.26",
@@ -7644,11 +7651,14 @@
    ]
   }
  ],
- "delta_sha": "e3aefbe67406ee61c6053bea40516049904b0b0ee32714d9b88f453645644f70",
+ "delta_sha": "3e48a728efb8a748e3a96682ca148b6c797eaf2b580ce759adc6cbb7204aad6c",
  "scripts": [
   {
    "path": "reframework/autorun/CounterProbe.lua",
-   "sha": "e8e880de4fa8d731f178a6f04c5edc971ed8ae84483dd680262131d2ed9c947c"
+   "sha": "9d16bb2248bdb80c697ccebcbf52ba277db2a02f9eff5b110f87a4f3fe59fa52",
+   "upgrades": [
+    "e8e880de4fa8d731f178a6f04c5edc971ed8ae84483dd680262131d2ed9c947c"
+   ]
   },
   {
    "path": "reframework/autorun/Rath109015_action_v28.lua",

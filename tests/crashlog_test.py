@@ -41,6 +41,13 @@ def fake_game(base, crash=True, big=False):
         "[2026-12-22 11:46:46.389] [REFramework] [info] Game Module Size: 16c19000",
         f"[2026-12-22 11:46:47.000] [REFramework] [info] loading {user_path} for {USER} on {PC}",
         "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabF62] result=1 fixed",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabPrevRandom] result=1 changed",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabEmHealth] result=1 changed",
+        "[2026-12-22 11:46:48.000] [REFramework] [error] [OfflineLabListIndex] result=-1 NOT changed: could not write",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabMrId] result=1 changed",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabIconFrame] result=1 changed",
+        "[2026-12-22 11:46:48.000] [REFramework] [error] [OfflineLabHpCut] result=0 NOT changed: game code differs, nothing written",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabFileKey] result=1 changed",
         "[2026-12-22 11:49:57.210] [REFramework] [info] [SizeSeed] mission 109011 enemy[0] em 51 size=100",
         "[2026-12-22 11:58:26.814] [REFramework] [info] [SizeSeed] mission 109004 enemy[330] em 128 size=100",
     ]
@@ -192,6 +199,7 @@ def main():
 
         # 1. menu path without a relay: contents, privacy, labels, summary; no question
         g = fake_game(t / "a")
+        (g / "reframework_faulty_files.txt").write_text(f"C:/Users/{USER}/natives/stm/art/x.mdf2.45\n", encoding="utf-8")
         out = t / "a" / "out"; out.mkdir()
         text = go(g, out, t / "a" / "state.txt", none, "")
         assert says(text, *MANUAL) and not says(text, *AGAIN), text[-800:]
@@ -199,7 +207,7 @@ def main():
         with zipfile.ZipFile(z) as zf:
             names = sorted(zf.namelist())
             assert names == sorted(["CrashReport.txt", "graphics.txt", "installed.json", "options.json", "re2_framework_log.prev.txt",
-                                    "re2_framework_log.txt", "reframework_crash.dmp", "summary.txt"]), names
+                                    "re2_framework_log.txt", "reframework_crash.dmp", "reframework_faulty_files.txt", "summary.txt"]), names
             for n in names:
                 if n.endswith((".txt", ".json")):
                     s = zf.read(n).decode("utf-8")
@@ -209,6 +217,7 @@ def main():
             log = zf.read("re2_framework_log.prev.txt").decode("utf-8")
             assert "C:\\Users\\<USER>\\AppData" in log and "<USER> on <PC>" in log, log
             assert "C:/Users/<USER>/Desktop" in zf.read("re2_framework_log.txt").decode("utf-8")
+            assert zf.read("reframework_faulty_files.txt").decode("utf-8").split() == ["C:/Users/<USER>/natives/stm/art/x.mdf2.45"]
             gfx = zf.read("graphics.txt").decode("utf-8")
             assert "secret" not in gfx and "Foreground" not in gfx, gfx
             assert gfx.splitlines() == ["[Graphics]", "Algorithm=FSR3", "Note=C:\\Users\\<USER>\\x", "SSSSS_Enable=True",
@@ -220,7 +229,9 @@ def main():
             assert summ[0].startswith("kit: ") and summ[1].startswith("collected: "), summ
             for want in ("crash: MonsterHunterWilds.exe+0x1050da8", "mission: 109004", "monster: arkveld",
                          "crash log: re2_framework_log.prev.txt", "optional packs: retail_shaders",
-                         "texture close fix: result=1 fixed",
+                         "texture close fix: result=1 fixed", "attack draw fix: result=1 changed",
+                         "monster health fix: result=1 changed", "guide line fix: result=-1 NOT changed: could not write", "monster rank fix: result=1 changed",
+                         "icon frame fix: result=1 changed", "health cut fix: result=0 NOT changed: game code differs, nothing written", "texture file fix: result=1 changed",
                          "crash report: 2026_1222_1158",
                          "content: files 2 ok 1 changed 0 missing 1"):
                 assert want in summ, (want, summ)                  # one whole line each
@@ -231,7 +242,7 @@ def main():
             want = f"retail shaders: 0/{len(json.loads(shaders.read_text(encoding='utf-8'))['files'])}" \
                 if shaders.is_file() else "retail shaders: no pack in this kit"
             assert want in summ, (want, summ)
-        print("ok  menu collect: 8 files, left out DxDiag/systeminfo/event/ContactId/config and the empty MiniDump, names hidden")
+        print("ok  menu collect: 9 files, left out DxDiag/systeminfo/event/ContactId/config and the empty MiniDump, names hidden")
 
         # 2. startup: no crash -> straight to the menu; already checked -> silent
         g2 = fake_game(t / "b", crash=False)
@@ -415,8 +426,8 @@ def main():
         def no_fix_line(g):
             p = g / "re2_framework_log.prev.txt"
             lines = p.read_text(encoding="utf-8").split("\n")
-            assert sum("[OfflineLabF62]" in l for l in lines) == 1
-            p.write_text("\n".join(l for l in lines if "[OfflineLabF62]" not in l), encoding="utf-8")
+            assert sum("[OfflineLabF62]" in l for l in lines) == 1 == sum("[OfflineLabPrevRandom]" in l for l in lines)
+            p.write_text("\n".join(l for l in lines if "[OfflineLab" not in l), encoding="utf-8")
 
         def summary(o):
             (z,) = zips(o)
@@ -454,7 +465,8 @@ def main():
         go(g, o, t / "dll" / "state.txt", none, "")
         names, summ = summary(o)
         assert "crash: access violation at amd_ags_x64.dll+0x1234, game MonsterHunterWilds.exe+0x5678" in summ, summ
-        assert "texture close fix: not installed" in summ, summ
+        assert "texture close fix: not installed" in summ and "attack draw fix: no line in the crash log" in summ, summ
+        assert "monster health fix: no line in the crash log" in summ and "guide line fix: no line in the crash log" in summ and "icon frame fix: no line in the crash log" in summ and "health cut fix: no line in the crash log" in summ, summ
         print("ok  15k: older CrashReport left out; hang -> watchdog DebugBreak, plain DebugBreak, DLL access violation labels")
     print(f"PASS crashlog {ps} ({n_runs} runs, no real address used)")
 

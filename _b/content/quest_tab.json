@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "id": "quest_tab",
+ "name": {
+  "ko": "\ud018\uc2a4\ud2b8 \uce74\uc6b4\ud130\uc758 \uc6a9\uace1\uc758 \ud130 \ud0ed",
+  "en": "Wounded Hollow row at the quest counter"
+ },
+ "missions": [],
+ "files": [
+  {
+   "path": "natives/stm/gui/ui_texture/tex050000/uvs050000.uvs.8",
+   "sha": "479a81a8e6899777fea0f9cff832055644a928f69090e91f04dc795b89c39ab1",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex050000/uvs050000.uvs.8",
+     "sha": "adafe1be9e014a1a012781bd5f1d0d172d83d7a3e03c941f0e1b0abc84d791dc"
+    }
+   ],
+   "delta": [
+    0,
+    40
+   ]
+  }
+ ],
+ "scripts": [
+  {
+   "path": "reframework/autorun/OfflineLabQuestTab.lua",
+   "sha": "0907b615dc457c59a4a00f09fd979bb75848abab3d14b827a4d604782ccdbf81"
+  }
+ ],
+ "delta_sha": "90a43b6e5b1ceb6f9297d7a82d4ada60a09bc85cd143567b871d51fd3ab5ad45"
+}

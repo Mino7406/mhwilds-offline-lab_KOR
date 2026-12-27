@@ -1,0 +1,1217 @@
+{
+ "version": 1,
+ "id": "omega_beasts",
+ "name": {
+  "ko": "\ube59\uc1c4\uc758 \ub3d9\ubd09\uc758 \uc0dd\ubb3c: \uc0ac\ubcf4\ud150\ub354",
+  "en": "Rimechain Peak creatures: Cactuar"
+ },
+ "missions": [],
+ "files": [
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000.mdf2.45",
+   "sha": "2d053cc7fd743dc2948043cc516de6af96859dad3ea048b57205c09446ca27f1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000.mdf2.45",
+     "sha": "cbf3f0208bc8e719bd40d8502c6e75c7a0109c498d5bda60ab3a4195a20b7d38"
+    }
+   ],
+   "delta": [
+    0,
+    566
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000.mesh.241111606",
+   "sha": "8d4b380631cfc5a49e1c6b63ebaad75afd9e9a4d7e251091d5cf7896cf4de7d4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000.mesh.241111606",
+     "sha": "5bddcb9e6853e0931a2c3ade3e28e443ec9da78ad26d1a87c009d7af6167f2ce"
+    }
+   ],
+   "delta": [
+    566,
+    64
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000_common_mmi.user.3",
+   "sha": "f31c8693548dec1e9b89a2c08814f13944fe4c0da822d75816c0c7f0707c3620",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000_common_mmi.user.3",
+     "sha": "f31c8693548dec1e9b89a2c08814f13944fe4c0da822d75816c0c7f0707c3620"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000_unique_mmi.user.3",
+   "sha": "501dd25515242b0b36b973ca334f851310f3e26a8f0bf883661501c0b5fb8cbb",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/ch80_603_0000_unique_mmi.user.3",
+     "sha": "501dd25515242b0b36b973ca334f851310f3e26a8f0bf883661501c0b5fb8cbb"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_albd.tex.241106027",
+   "sha": "a83d825c96ea7ae2148c97d2f89fd55cc037cade9ada63e02a10dff051b5e9da",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_albd.tex.241106027",
+     "sha": "6849098de8e225dfd8a9dd78bf7945187d73d64e9deb6ad8d52eb397085de257"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_atos.tex.241106027",
+   "sha": "2a89ea79ae473aa8519d012181df8bdd23fdcccbfe5b7d216fa6dcf469f68cc0",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_atos.tex.241106027",
+     "sha": "a0d2c7a9af495d67870a50db44b933677665275c9f2f00887428564817cda6bb"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_coll_msk4.tex.241106027",
+   "sha": "2b6ba867f4ff1698ecb356484777c05ee83bb9a84b2fce487dcec7325f704dd3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_coll_msk4.tex.241106027",
+     "sha": "1f587c3c4256a3963d9c2b150f5f7f183cdee46cc8e80a83948f97b32497eee8"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_emi.tex.241106027",
+   "sha": "5b02a09eb6b21c7716f2d5cf15243cd3cec115f27dfb69675dccb86018d08260",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_emi.tex.241106027",
+     "sha": "5b02a09eb6b21c7716f2d5cf15243cd3cec115f27dfb69675dccb86018d08260"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_nrro.tex.241106027",
+   "sha": "adb254db5a174dcdc1d935eab18770d5dd4a6da2b434f85f8073a9918da7d940",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/art/model/character/ch80/603/0000/textures/ch80_603_0000_nrro.tex.241106027",
+     "sha": "b20b4d0486de472a67786d59259e02dea138d76c12d8e25ee6312e64e17d1283"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_000.efx.6227468",
+   "sha": "5e9c19c8c90554b07bb021d5ad28bb853768456c6c63914336013ff45fc0c740",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_000.efx.5571972",
+     "sha": "5e9c19c8c90554b07bb021d5ad28bb853768456c6c63914336013ff45fc0c740"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_001.efx.6227468",
+   "sha": "3148037e07e8aecb4847c938d53fa96940ed7ddb8a272ff4be9598195bcb1139",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_001.efx.5571972",
+     "sha": "3148037e07e8aecb4847c938d53fa96940ed7ddb8a272ff4be9598195bcb1139"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_002.efx.6227468",
+   "sha": "7aa443ab9f52fe339c7e3ca0dc5c2578ef7e31bf863998cce40bdc556118a6a9",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_002.efx.5571972",
+     "sha": "7aa443ab9f52fe339c7e3ca0dc5c2578ef7e31bf863998cce40bdc556118a6a9"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_003.efx.6227468",
+   "sha": "b00312e01ddf2d5d5a9c40c8d99741e7563aaa39cdec5f25a1f66736e8febcf4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_003.efx.5571972",
+     "sha": "b00312e01ddf2d5d5a9c40c8d99741e7563aaa39cdec5f25a1f66736e8febcf4"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_004.efx.6227468",
+   "sha": "8c8f2cef18a66518c5db324f69c2ddc317e97f0964a955c9054261180cbeeb3b",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_004.efx.5571972",
+     "sha": "cde300502f4f3610e6c64bf7d2566e8bacdfc20b4a511451619c9e9a2d94f9ef"
+    }
+   ],
+   "delta": [
+    630,
+    131
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_005.efx.6227468",
+   "sha": "19ca9c55a140c1d93fda5dbbc9617d395aaff5b1e18bf4f10dbfb7812c2e5148",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_005.efx.5571972",
+     "sha": "19ca9c55a140c1d93fda5dbbc9617d395aaff5b1e18bf4f10dbfb7812c2e5148"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_006.efx.6227468",
+   "sha": "25dd594f11d12c9dc6fc397f86de2c047decfa8775593cbff5b205cfde65a699",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_006.efx.5571972",
+     "sha": "25dd594f11d12c9dc6fc397f86de2c047decfa8775593cbff5b205cfde65a699"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_007.efx.6227468",
+   "sha": "8cbad60de1f963238483c6b10ff4b4808e0f76956722f1a7d832aea048545ddd",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_007.efx.5571972",
+     "sha": "791347d728c2a5d37664bfb352d47484e76d2835c0bfab5e0fd9d40e78efd521"
+    }
+   ],
+   "delta": [
+    761,
+    139
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_008.efx.6227468",
+   "sha": "9ed79713f105892ce66a3867fb7caed5263c320778d527b53aa454716a5beb6a",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/effecteditor/envcreature/em5010/11_em5010_008.efx.5571972",
+     "sha": "89389f576c328fb46a101f4639e2416184686049f0a9b65464318e908c75199d"
+    }
+   ],
+   "delta": [
+    900,
+    146
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/effectprovider/envcreature/em5010/epvr_em5010.pfb.18",
+   "sha": "f118e3d328fadb650d74c4d3fbabdfd1539f53418d3328cbf7c898ae07e2e249",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/art/vfx/effectprovider/envcreature/em5010/epvr_em5010.pfb.18",
+     "sha": "7d055792c9fcf9efb2a6aff8b039f8f37676f25477d9e899a2bd00d6ff49e4d5"
+    }
+   ],
+   "delta": [
+    1046,
+    128
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/mesh/envcreature/em5010/em5010_00/11_em5010_00.mdf2.45",
+   "sha": "e0d6bda88f4ab392d4812c157fce3b5c73f071c5b8f629160a3f6e6a2b2ffef7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/mesh/envcreature/em5010/em5010_00/11_em5010_00.mdf2.45",
+     "sha": "e0d6bda88f4ab392d4812c157fce3b5c73f071c5b8f629160a3f6e6a2b2ffef7"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/mesh/envcreature/em5010/em5010_00/11_em5010_00.mesh.241111606",
+   "sha": "34a4bce31b106cefab7b438ade18b6f183d0f04ade0962acde54fb564ffd0f86",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/mesh/envcreature/em5010/em5010_00/11_em5010_00.mesh.241111606",
+     "sha": "116f5253107ce8173d0c034a86240130d7b97479faefeb30836a9a5bf0628a25"
+    }
+   ],
+   "delta": [
+    1174,
+    59
+   ]
+  },
+  {
+   "path": "natives/stm/art/vfx/mesh/envcreature/em5010/em5010_00/11_em5010_00_hologram.efcsv.1",
+   "sha": "365c1321f935df8dcd465f948ba28dc7627d75b7108ab0750a5d614a1bccd5e3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/art/vfx/mesh/envcreature/em5010/em5010_00/11_em5010_00_hologram.efcsv.1",
+     "sha": "365c1321f935df8dcd465f948ba28dc7627d75b7108ab0750a5d614a1bccd5e3"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/_prefab/character/em5010_00_0.pfb.18",
+   "sha": "597767c57318538c78b87e5bef47691ffcd4c970e9283ea54fa5b4ee6d0e5ba4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/enemy/_prefab/character/em5010_00_0.pfb.18",
+     "sha": "6cbd6a05cfe5d721f32bbdf5dd37eebd6fbeb43246ea8824581ce64bea6e0c50"
+    }
+   ],
+   "delta": [
+    1233,
+    166
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/_prefab/package/em5010_00_0_pkg.pfb.18",
+   "sha": "aecb59ee7bbca8723168f0898576c190f0257873edf4c8ca7d3514a1bf75638d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/_prefab/package/em5010_00_0_pkg.pfb.18",
+     "sha": "78ddb0af4ba9f51a05a82cb85d3e50cae1e1e00c6583d89723ff01a766a9e5ee"
+    }
+   ],
+   "delta": [
+    1399,
+    31
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/_prefab/stageresident/em5010_00_0_stageresidentholder.pfb.18",
+   "sha": "a949522d9fee451bb65991cac3067ab282969b0dfaa36b2f5f6c9fe70c84f866",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/_prefab/stageresident/em5010_00_0_stageresidentholder.pfb.18",
+     "sha": "16da277e04efb2b800ab8aa426166d11517495e142dd1c6dbc85775de1a28552"
+    }
+   ],
+   "delta": [
+    1430,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/commondata/stageresident/data/em5010_00_0_stageresident.user.3",
+   "sha": "f3a9400fd2cab663aa8e54cbd91721cd44e3cace17a7ca5d5aea5efb80908642",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/stageresident/data/em5010_00_0_stageresident.user.3",
+     "sha": "8b4812b366f3aeec014f7f3db83c1fa2a12c35dd74b9d4507989d14e66dde32e"
+    }
+   ],
+   "delta": [
+    1470,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/action/em5010_00_actionid.user.3",
+   "sha": "967c675c0b8ea51ca1376142d568ae9c19d958c4f4247f2526e29f32a720679f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/action/em5010_00_actionid.user.3",
+     "sha": "967c675c0b8ea51ca1376142d568ae9c19d958c4f4247f2526e29f32a720679f"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/action/em5010_00_actionparam.user.3",
+   "sha": "ac72bb02ae68b839852611afd87016c8f5abfa880fed3cfe19cfc7a5c7c05112",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/action/em5010_00_actionparam.user.3",
+     "sha": "261fc17feb784ae6bd419be20738d4503dc8bbcc887dc66e04930dba742b67f1"
+    }
+   ],
+   "delta": [
+    1502,
+    82
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_animalpreview.user.3",
+   "sha": "0b44489960537627c88ba98bce15f06f05939e9e336eb5abe49334b0fbec23ae",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_animalpreview.user.3",
+     "sha": "de02109a90909b487f9ab1cd12d8aac946523cce43bd807c7cb36421cdae625f"
+    }
+   ],
+   "delta": [
+    1584,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_damage.user.3",
+   "sha": "0eb87721c3160bb8767a2795c658f6f96ca28a460086f1ce800bf89923bb482d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_damage.user.3",
+     "sha": "d693ef99a6669cb7ec43e730fd1212f86a63fb0f7bdf0866d8f2c127508f9b5a"
+    }
+   ],
+   "delta": [
+    1621,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_entryexit.user.3",
+   "sha": "5d2488aa79d10e27003839bf400e2f294396ad4219379eff90a630be420628f2",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_entryexit.user.3",
+     "sha": "0dbafa94e7e58ea4160e348fae448b8e00210d186a3486060487c4ea9f83e257"
+    }
+   ],
+   "delta": [
+    1658,
+    96
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_life.user.3",
+   "sha": "e9458f9cd862f5919776c30c7e634ef46821a311521636332aa83f62c938d274",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_life.user.3",
+     "sha": "4f60005131e7b6a17a02841868c38f45e65b9514e93d796614f670591d1d9be9"
+    }
+   ],
+   "delta": [
+    1621,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_popinteract.user.3",
+   "sha": "493b653450309766d0103db0aec9423efad621ed48cccd983f4b1abcc0280bda",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_popinteract.user.3",
+     "sha": "f709cc5ea9ba8d37006d77d76d82a4d3f39cd60785160952817a237b34cfa020"
+    }
+   ],
+   "delta": [
+    1754,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_statesign.user.3",
+   "sha": "a24ae49e086e131106e1655e23abb085ad23f775e45bb2514f01288d70966531",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btable_statesign.user.3",
+     "sha": "8ca695616d413e8c92c28a5c66076dce3f77f667799680a9df223c85e0177ba2"
+    }
+   ],
+   "delta": [
+    1754,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btablelist.user.3",
+   "sha": "3d95c773e9cd8fd182ccb162eaf9c7f555c761ab84440d9f2e925700b8daf239",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btablelist.user.3",
+     "sha": "4bec783136396eae7da1f65d3e0d1a546eb3d9edc0c779b149f6117c8b51d657"
+    }
+   ],
+   "delta": [
+    1791,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btableorderbank.user.3",
+   "sha": "cbf6d8a298de847f23ab6c31e21a73d0f993b224ff977f356d35866db211e207",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/btable/em5010_00_btableorderbank.user.3",
+     "sha": "cbf6d8a298de847f23ab6c31e21a73d0f993b224ff977f356d35866db211e207"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/collision/collider/em5010_00_attack.rcol.38",
+   "sha": "bdfcf9f4a5484538b1e85f1d744962f25c0408f46aad21ea605500174336fc65",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/collision/collider/em5010_00_attack.rcol.38",
+     "sha": "bdfcf9f4a5484538b1e85f1d744962f25c0408f46aad21ea605500174336fc65"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/collision/collider/em5010_00_body.rcol.38",
+   "sha": "ecdcc9d83f9b996f4bdc4832f0e91926786dfe9a8aff8055015485a36168eb2d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/collision/collider/em5010_00_body.rcol.38",
+     "sha": "ecdcc9d83f9b996f4bdc4832f0e91926786dfe9a8aff8055015485a36168eb2d"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/collision/collider/em5010_00_sensor.rcol.38",
+   "sha": "c81ce2f937572e15703c0cd9b7b5c6c3fed01d3841661c340fac963091e2cd71",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/collision/collider/em5010_00_sensor.rcol.38",
+     "sha": "bb32672f2e24f2afecaba0b212efacd27f52a6e499757e5f9379ead23f726a92"
+    }
+   ],
+   "delta": [
+    1826,
+    31
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_characterparampack.user.3",
+   "sha": "0cf6adf274aefe617ea50681af158c079bd6700e5f553445915271f14f3dcf88",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_characterparampack.user.3",
+     "sha": "1609a5c2a323727748385e392188af60df16e252955fc5edf725a3663699aca0"
+    }
+   ],
+   "delta": [
+    1857,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_interactdata.user.3",
+   "sha": "9314b5ab6d304c9f759d0fc726cb06dbefa32e98caaaa08f7fa713ae389e3c44",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_interactdata.user.3",
+     "sha": "7f668ce4a929df85475446175bd02d412a0cf4c2844081e56c5276932f6df12a"
+    }
+   ],
+   "delta": [
+    1894,
+    41
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_actiondictionary.user.3",
+   "sha": "0384c99338ea11182da0edf8f50ef60b4d53749ceb99f4b250ea13312a56dfb8",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_actiondictionary.user.3",
+     "sha": "0384c99338ea11182da0edf8f50ef60b4d53749ceb99f4b250ea13312a56dfb8"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_basic.user.3",
+   "sha": "f611f7a4dde3957f0ad11d7fab9bc4970704e070f52b002269fd1e2393bcbb5a",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_basic.user.3",
+     "sha": "f611f7a4dde3957f0ad11d7fab9bc4970704e070f52b002269fd1e2393bcbb5a"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_basicanimal.user.3",
+   "sha": "9cefd9c08ee309ec4c5bd3d8f7b99fa6274bb45b2f58b1206b5ccb9777dbb239",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_basicanimal.user.3",
+     "sha": "7d924cdccb24422853b301c6b1113636b2a13dc755b920dd425dd2c450d57cd8"
+    }
+   ],
+   "delta": [
+    1935,
+    42
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_collect.user.3",
+   "sha": "c90d3c56c26771719dea6378870944ab22af54a7944790eafb503e6b566892e5",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_collect.user.3",
+     "sha": "f9be56b33805928529e27edc8aa897c857aa605d62234d9e6bc2e57de9c5fe91"
+    }
+   ],
+   "delta": [
+    1977,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_erasedie.user.3",
+   "sha": "729ef0984a8f3004f4ccc7605a956a8d6313aa83a8eb493afca54b9ff486615d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_erasedie.user.3",
+     "sha": "1cb34e5b6b06e8c9210333e28251909a150579056de918eb1d916f2860f16930"
+    }
+   ],
+   "delta": [
+    2020,
+    44
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_unique.user.3",
+   "sha": "331d80880fa1185979cb8f0a931ec8fcc2acc421a85493aa86633256735c81e7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_param_unique.user.3",
+     "sha": "331d80880fa1185979cb8f0a931ec8fcc2acc421a85493aa86633256735c81e7"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_parampack.user.3",
+   "sha": "2846b8f618f1f56cd25c18a0c8514ca048569663dc55dfe7a1cacebc8198e675",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/data/em5010_00_parampack.user.3",
+     "sha": "e9ca68b1d2194b29181dcb9d14a39709c870c401d59989bdd41594954db5e434"
+    }
+   ],
+   "delta": [
+    2064,
+    54
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlechallengingeventmainparam.user.3",
+   "sha": "646896c3df9547219ff2a4e6b4a5514b6ce37f95c3d8575f097d0fc97fd975bc",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlechallengingeventmainparam.user.3",
+     "sha": "1feef838c4e0e5e2e3d19a6460c743df036bca858ad0b08fa5dc6f9068620ce3"
+    }
+   ],
+   "delta": [
+    2118,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needleeffectparam.user.3",
+   "sha": "0aaa6da7d05e3a892bf3d23c75d011af50a5619baa11593fb1732dd0f18a9fb4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needleeffectparam.user.3",
+     "sha": "028b9223268874f18ded1646b8e5388728d40c61495270ee1125cbd072003f69"
+    }
+   ],
+   "delta": [
+    2153,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needleeventeffectparam.user.3",
+   "sha": "0aaa6da7d05e3a892bf3d23c75d011af50a5619baa11593fb1732dd0f18a9fb4",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needleeventeffectparam.user.3",
+     "sha": "028b9223268874f18ded1646b8e5388728d40c61495270ee1125cbd072003f69"
+    }
+   ],
+   "delta": [
+    2153,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needleeventmainparam.user.3",
+   "sha": "cf46730999cc2d0a43c537d991558f2afd8b2e2e0d4848d5c8afcfd3f4b50717",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needleeventmainparam.user.3",
+     "sha": "4cc51a68294a711ef9b6e7bef46991ee2836c2fcfebba2144326473ead2756b0"
+    }
+   ],
+   "delta": [
+    2118,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinishchallengingeventmainparam.user.3",
+   "sha": "a065603619d2f894f35055ba22798ed75f323b85b67dbc5a459a0efcbba91753",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinishchallengingeventmainparam.user.3",
+     "sha": "acba89693c5a38130188d7c36c608eefb889ab2e3a4d7398d8fef83a2268ef14"
+    }
+   ],
+   "delta": [
+    2118,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinisheffectparam.user.3",
+   "sha": "7a4f478248b95177dfa5adf92a093ece4dfec44098aaf09f1e488c6512856d47",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinisheffectparam.user.3",
+     "sha": "43a72cdd10f742924cdf57ba025737befbf24f67b4e4d9acb9d27da085d8f4fe"
+    }
+   ],
+   "delta": [
+    2153,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinisheventeffectparam.user.3",
+   "sha": "7a4f478248b95177dfa5adf92a093ece4dfec44098aaf09f1e488c6512856d47",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinisheventeffectparam.user.3",
+     "sha": "43a72cdd10f742924cdf57ba025737befbf24f67b4e4d9acb9d27da085d8f4fe"
+    }
+   ],
+   "delta": [
+    2153,
+    37
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinisheventmainparam.user.3",
+   "sha": "8ede8367f129ac1731f3ab449b468d35b7cba0d8076055f67531912aa9510baf",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinisheventmainparam.user.3",
+     "sha": "39385eac9532f8bfbb4290ab0035269256aa81c478dda5a1418a54aa59a48c84"
+    }
+   ],
+   "delta": [
+    2118,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinishmainparam.user.3",
+   "sha": "1e7151eadf6791f7cca61b04c51b26ef9940307d438cd54107ea55e8a6e77c16",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlefinishmainparam.user.3",
+     "sha": "bc0fa6b02aef9459b87c59f107ffe1e999bbf87e4fe1b3651959a71c6a618d6a"
+    }
+   ],
+   "delta": [
+    2118,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlemainparam.user.3",
+   "sha": "360426af3d90ab09f5e2614357f648b5db204d6f6883a508f8c47a0182471062",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_needlemainparam.user.3",
+     "sha": "709b0563e0ba04ff12d29a43aa82dde58816be5a735928118f41d4d0a6da7fcf"
+    }
+   ],
+   "delta": [
+    2118,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shell.pfb.18",
+   "sha": "10ab6fbd90bb3381633b0794fd475cce71ce13b47ae22f637f5046f26a2c224d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shell.pfb.18",
+     "sha": "285caa4e7a1819ddcf4f61a7dccfb0a46e42d3dc3a17680648b7109da5076b9a"
+    }
+   ],
+   "delta": [
+    2190,
+    56
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shell_attack.rcol.38",
+   "sha": "bbbd1bc6292cc84ec0989ce14e65d62ffba73be915a21608320b388a4936353c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shell_attack.rcol.38",
+     "sha": "c6dfb2a32bcce3209bb3f326f3a82a86806ff7014a2318a92bf1d99cfcd355e2"
+    }
+   ],
+   "delta": [
+    2246,
+    677
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shellcreatorinfo.user.3",
+   "sha": "32a657606c85aaf1c6c0c6d5a6e8373ff171dc591042a52087c5d33daa69f066",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shellcreatorinfo.user.3",
+     "sha": "6ed5da43b2e44dee10b875d601b4fcd783b58d4f5c8cb198c73ffa01b8049df6"
+    }
+   ],
+   "delta": [
+    2923,
+    80
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shelllist.user.3",
+   "sha": "96c50e75a8b72f19cd57b84d238b3146cf1b7fe4f61ce085373c4aea6334fa9d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shelllist.user.3",
+     "sha": "28233ba9377c4815fb715368196cec22cacbe35e259d6c803b98460cddfccd44"
+    }
+   ],
+   "delta": [
+    3003,
+    48
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shelloem.pfb.18",
+   "sha": "e80559a88e382633f2de4fdf4a7aeecbbfaa3129e021fa4fa9f387e147f5c8d2",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/00/shell/em5010_00_shelloem.pfb.18",
+     "sha": "ca11d4c591c23f03a3f534435b6593e415653ad6d40bb96902a8a4df21714621"
+    }
+   ],
+   "delta": [
+    3051,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/common/action/em5010_common_actionid.user.3",
+   "sha": "47c66e5c7f8bf1325f05ec307995a462786d2b7726bc6ca1ec25007a3bcdea0b",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/common/action/em5010_common_actionid.user.3",
+     "sha": "47c66e5c7f8bf1325f05ec307995a462786d2b7726bc6ca1ec25007a3bcdea0b"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/common/btable/em5010_common_btable.user.3",
+   "sha": "1d312217419b339420516a5864a7cc35616272bcfa90fcedd8f054058a7efdd1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/common/btable/em5010_common_btable.user.3",
+     "sha": "87844f4f8f09a64f739cc37549bb46874de0078dc49c81333c300ac9cd89e6d9"
+    }
+   ],
+   "delta": [
+    3083,
+    409
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/common/btable/em5010_common_btableorderbank.user.3",
+   "sha": "f59530b5d4a6f90096c3ff7bf1f818173eff5ec460c37ddf639d0bdf239a6158",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/common/btable/em5010_common_btableorderbank.user.3",
+     "sha": "f59530b5d4a6f90096c3ff7bf1f818173eff5ec460c37ddf639d0bdf239a6158"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em5010/common/btable/em5010_common_btableorderlist.user.3",
+   "sha": "913d087f7a015da9e31d1a9822837cddc46107221216fbe0bbbb5ee3b5d734cb",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em5010/common/btable/em5010_common_btableorderlist.user.3",
+     "sha": "913d087f7a015da9e31d1a9822837cddc46107221216fbe0bbbb5ee3b5d734cb"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/package/em5010_00_0_pkg.user.3",
+   "sha": "43c9a2ba579dd171872fd883fde94c624484bb931ddfedc02cf6a08a8af13dc7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/package/em5010_00_0_pkg.user.3",
+     "sha": "04d14acd20199e9724ee7d682145b9e36edbb6ceafe24c8b2241b2a8af5e6f0b"
+    }
+   ],
+   "delta": [
+    3492,
+    51
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/resident/em5010_00_0_resident.user.3",
+   "sha": "cf20870447a3ba18745ccffeddd11727e2a4ab3d436b740549bdafa703f2a0c6",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/resident/em5010_00_0_resident.user.3",
+     "sha": "8a8f6ca280bc6747a135528dee12ecffcc0e6b7a5a2e84dadfcafb70e7c2b423"
+    }
+   ],
+   "delta": [
+    3543,
+    30
+   ]
+  },
+  {
+   "path": "natives/stm/motion/enemy/em5010/00/em5010_00/em5010_00.motlist.1296",
+   "sha": "a6dfc88c46b6a4ee64297dad0186a53a0d186a81cc91975f24d2ad2e622d980a",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/motion/enemy/em5010/00/em5010_00/em5010_00.motlist.992",
+     "sha": "ce0f78c15aa866c6539d5b0346365fda255b9dc4880ecbbf0d99e6bb1920b345"
+    }
+   ],
+   "make": "motion"
+  },
+  {
+   "path": "natives/stm/motion/enemy/em5010/00/em5010_00/em5010_00_mct.user.3",
+   "sha": "25bc00f00afb01a87378e6974d3f55cd94d3b9f66812d864eacab17011b22527",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/motion/enemy/em5010/00/em5010_00/em5010_00_mct.user.3",
+     "sha": "25bc00f00afb01a87378e6974d3f55cd94d3b9f66812d864eacab17011b22527"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/motion/enemy/em5010/00/em5010_00/em5010_00_mex.user.3",
+   "sha": "55245fa63c996783e592d014c6707c8950b5d0f1741d01e7f30a0ae876da17da",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/motion/enemy/em5010/00/em5010_00/em5010_00_mex.user.3",
+     "sha": "0ff25d6029854c4e4bc978cc35b3983732b20a91fea562fdd361a49d8b68c67e"
+    }
+   ],
+   "delta": [
+    3573,
+    34
+   ]
+  },
+  {
+   "path": "natives/stm/motion/enemy/em5010/00/em5010_00.motbank.4",
+   "sha": "54cab277be6c0af07626bedd094a4999898f505ffd7a9820834f1fb572bea306",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/motion/enemy/em5010/00/em5010_00.motbank.4",
+     "sha": "54cab277be6c0af07626bedd094a4999898f505ffd7a9820834f1fb572bea306"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/motion/enemy/em5010/00/em5010_00_mcb.user.3",
+   "sha": "aa315a99538a03baa5c9df9edd46be0e12ac91b3af56ead37bf6a968120c4411",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/motion/enemy/em5010/00/em5010_00_mcb.user.3",
+     "sha": "aa315a99538a03baa5c9df9edd46be0e12ac91b3af56ead37bf6a968120c4411"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/motion/enemy/em5010/00/em5010_00_meb.user.3",
+   "sha": "a48af40addc8aadb5a5d30f12c7a21ff54f3d39534ca802c769aec8803cd9111",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/motion/enemy/em5010/00/em5010_00_meb.user.3",
+     "sha": "a48af40addc8aadb5a5d30f12c7a21ff54f3d39534ca802c769aec8803cd9111"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/sound/userdata/02_container/03_00/enemy/environmentcreature/em5010_00_clb_containerlistdata.user.3",
+   "sha": "254b1e7d3c79858a314f7f746104a1e2891132a36a4c02c61a167851b2fbdaea",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/sound/userdata/02_container/03_00/enemy/environmentcreature/em5010_00_clb_containerlistdata.user.3",
+     "sha": "254b1e7d3c79858a314f7f746104a1e2891132a36a4c02c61a167851b2fbdaea"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/sound/userdata/03_raycastsettings/03_00/enemy/environmentcreature/em5010_raycastsettingslistdata.user.3",
+   "sha": "96aeaa6069637f2d13bddcae40b986694e6c5f657cdb0355030e55b003e0c8d6",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/sound/userdata/03_raycastsettings/03_00/enemy/environmentcreature/em5010_raycastsettingslistdata.user.3",
+     "sha": "96aeaa6069637f2d13bddcae40b986694e6c5f657cdb0355030e55b003e0c8d6"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/sound/userdata/11_triggerinfolist/03_00/enemy/environmentcreature/em5010_clb_cmn_triggerinfolistdata.user.3",
+   "sha": "8f226dc5ec667d60dd3292fcd5c7af38aa9d2aca3777eb9e3feeb79e011def87",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/sound/userdata/11_triggerinfolist/03_00/enemy/environmentcreature/em5010_clb_cmn_triggerinfolistdata.user.3",
+     "sha": "bfd83ec9b7999fad03d71db3539fecc36c8e52bd05c8e7b37a2a04b4cf7e9471"
+    }
+   ],
+   "delta": [
+    3607,
+    128
+   ]
+  },
+  {
+   "path": "natives/stm/sound/userdata/22_switch/03_00/enemy/environmentcreature/em5010_materialid_switchappdata.user.3",
+   "sha": "9dabf0543ec2b51b6d61509509601aa20b3e9a1172f4a81775fbcf9f356daa08",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/sound/userdata/22_switch/03_00/enemy/environmentcreature/em5010_materialid_switchappdata.user.3",
+     "sha": "5586a2acb68559668d234e9953ff2cabe099b171381aa0822f9480f1b842ff1a"
+    }
+   ],
+   "delta": [
+    3735,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/sound/wwise/em5010_clb_cmn.sbnk.1.x64",
+   "sha": "ec6ee4db3ceefb33410539799c3f5b6a7fe1405993132c74dade17613ef4caec",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_010.pak",
+     "path": "natives/stm/sound/wwise/em5010_clb_cmn.sbnk.1.x64",
+     "sha": "ec6ee4db3ceefb33410539799c3f5b6a7fe1405993132c74dade17613ef4caec"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/character/ch80/603/0000/ch80_603_0000.mesh.241111606",
+   "sha": "9b715bbc74e49d07de046bd005b140d053f0bfa5584acc905d286cfaafb5d55d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_014.pak",
+     "path": "natives/stm/streaming/art/model/character/ch80/603/0000/ch80_603_0000.mesh.241111606",
+     "sha": "9b715bbc74e49d07de046bd005b140d053f0bfa5584acc905d286cfaafb5d55d"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/streaming/art/model/character/ch80/603/0000/textures/ch80_603_0000_albd.tex.241106027",
+   "sha": "a2fcbfb889a0b94fb42eeb05ace5b169d37d8d9b2a7d6bd713ebe73a26fb24d9",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/streaming/art/model/character/ch80/603/0000/textures/ch80_603_0000_albd.tex.241106027",
+     "sha": "aa6a482f92943bc20c4d82aa308791ca95f3862cb6d1ffe050561e9be264fe19"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/character/ch80/603/0000/textures/ch80_603_0000_atos.tex.241106027",
+   "sha": "af76d023ff72000df213cb3d01fb51050e206c6947945a0b681efede05789eee",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/streaming/art/model/character/ch80/603/0000/textures/ch80_603_0000_atos.tex.241106027",
+     "sha": "3ed9eeada9e5e4619c6b6e52a54990595f67b9f503f3755e73d09f189d120b78"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/streaming/art/model/character/ch80/603/0000/textures/ch80_603_0000_nrro.tex.241106027",
+   "sha": "81644a02d8a5fd8ae14fcb343055ec72d7d56d3a5b215efc0c7c73138c12e4fb",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/streaming/art/model/character/ch80/603/0000/textures/ch80_603_0000_nrro.tex.241106027",
+     "sha": "671b4c2c3b123bd8571b817c4d39a391aa01101cf1223cc05f7f5e6e70b5f231"
+    }
+   ],
+   "texture": "gdeflate"
+  }
+ ],
+ "scripts": [],
+ "delta_sha": "8c87d569c1fb79357056660df6b02c6794c130df6be1fe58f849cec352c9578a"
+}

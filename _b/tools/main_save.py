@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import save_crypto as sc   # noqa: E402
 import rsz_save as rz      # noqa: E402
 import save_sync           # noqa: E402
-from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
+from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE, has_kit_save,  # noqa: E402
                        KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
                        check_system, fix_glaive_links)
 from layered_looks import (move_old_female_looks, merge_outer_armor, drop_gouki_looks, is_gouki_gear,  # noqa: E402
@@ -992,8 +992,8 @@ def main():
     kit_dir, kit_sid, emu = kit_place(root, acc, a.game, a.steam_mode)
     print(T("본편 세이브    : %s  (읽기만 함)", "Main save     : %s  (read only)") % os.path.join(main_dir, MAIN_FILE))
     print(T("키트 세이브    : %s%s", "Kit save      : %s%s") % (kit_dir, T("  (스팀 에뮬)", "  (Steam emu)") if emu else T("  (스팀으로 실행: 정식 베타 세이브)", "  (Run via Steam: official beta save)") if a.steam_mode else ""))
-    if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
-        raise Fail(T("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 캐릭터를 만든(또는 [4]로 가져온) 뒤 다시 하세요.", "No kit save yet. Start the game once with [2] Start and make a character (or import one with [4]), then try again."))
+    if not has_kit_save(kit_dir):
+        raise Fail(T("키트 캐릭터가 아직 없습니다. [4]로 베타 캐릭터를 가져오거나 [2] 시작으로 게임을 켜서 캐릭터를 만든 뒤 다시 하세요.", "No kit character yet. Import the beta character with [4], or start the game with [2] Start and make one, then try again."))
     check_system(kit_dir, kit_sid)
 
     # 키트 캐릭터

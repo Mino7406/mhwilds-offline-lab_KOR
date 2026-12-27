@@ -119,10 +119,31 @@ local function install()
     local rankDecide=method("app.GUI050000RankSelect","callbackDecide")
     local category=method(prefix.."CategorySelect","onEnter")
     local init=method("app.GUI050000QuestListParts","initQuestDataInCategory")
-    sdk.hook(method("app.GUI050000","onOpen"),function(args)
-        if budget>0 then thread.get_hook_storage().opening=sdk.to_managed_object(args[2]) end
+    -- Quick access (the last quest, from Alma's menu): the view's setup picks the board of that quest's rank, then
+    -- GUI050000.onOpen always goes back to Master. The quest was not in that list, so its first row was accepted instead.
+    local lastBoard
+    sdk.hook(method("app.cGUI050000ViewFlow.cContext","setup"),function(args)
+        lastBoard=nil
+        thread.get_hook_storage().view=sdk.to_managed_object(args[2])
     end,function(ret)
-        if budget>0 then guarded(cover,thread.get_hook_storage().opening) end
+        guarded(function()
+            local view=thread.get_hook_storage().view
+            if view:get_field("PrevQuestAction")~=1 or not view:get_field("PrevQuestData") then return end
+            local board=kind:get_data(nil)
+            if board==1 or board==2 then lastBoard=board end
+        end)
+        return ret
+    end)
+    sdk.hook(method("app.GUI050000","onOpen"),function(args)
+        if budget>0 or lastBoard then thread.get_hook_storage().opening=sdk.to_managed_object(args[2]) end
+    end,function(ret)
+        local ui=thread.get_hook_storage().opening
+        if lastBoard then
+            guarded(function() ui:call("setQuestBoardType",lastBoard) end)
+            logmsg("Quick access: type="..tostring(kind:get_data(nil)))
+            lastBoard=nil
+        end
+        if budget>0 then guarded(cover,ui) end
         return ret
     end)
     sdk.hook(method("app.GUI050000CategoryParts","callbackCancel"),function(args)
@@ -220,6 +241,6 @@ local function install()
         end)
     end)
     re.on_script_reset(reveal)
-    logmsg("Native selector v5 installed")
+    logmsg("Native selector v6 installed")
 end
 guarded(install)

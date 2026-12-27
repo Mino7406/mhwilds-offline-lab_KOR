@@ -9,6 +9,8 @@
   2) 슬롯 안의 헌터 GUID / 짧은 헌터 ID 를 키트 서버가 주는 값으로 바꾼 뒤
   3) 다시 암호화해서 키트 세이브 폴더에 넣는다.
 시스템 파일(SS4_data00-1.bin, 설정·키 배치)은 키트 것을 그대로 둔다.
+키트로 게임을 한 번도 켜지 않아 키트 세이브가 아직 없어도 된다. 그때는 스팀에게 시켜 캐릭터 파일을 새로 만들고
+(steam_files.py), 시스템 파일과 빈 칸은 게임이 처음 켜질 때 없는 것만 만든다.
 본편 와일즈 세이브(data00-1.bin, data001Slot.bin, SS1_*)는 절대 건드리지 않는다.
 
   python beta_save.py --backup-root <폴더>          # 옮기기
@@ -19,12 +21,16 @@ import os as _os, sys as _sys  # noqa: E401
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # python -I 로 돌려도 같은 폴더 모듈을 찾게
 from kitlang import T  # noqa: E402  (화면 문구 한국어/English)
 import argparse
+import errno
 import glob
+import json
 import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -81,14 +87,39 @@ def most_recent_account(root):
     return None
 
 
-def pick_account(root):
-    cands = []
+def has_kit_save(kit_dir):
+    """키트 세이브가 있는 폴더인지. [4] 로 캐릭터만 넣은 폴더에는 시스템 파일이 아직 없다"""
+    return any(os.path.exists(os.path.join(kit_dir, f)) for f in [SYSTEM_FILE] + SLOT_FILES)
+
+
+def beta_accounts(root):
+    """정식 베타 캐릭터 파일이 있는 스팀 계정들"""
+    out = []
     for d in glob.glob(os.path.join(root, "userdata", "*", BETA_APPID, SAVE_SUB)):
         acc = d.split(os.sep)[-4]
         if acc.isdigit() and any(os.path.exists(os.path.join(d, f)) for f in SLOT_FILES):
-            cands.append(acc)
+            out.append(acc)
+    return out
+
+
+def pick_account(root):
+    cands = beta_accounts(root)
     if not cands:
-        raise Fail(T("정식 베타 세이브를 찾지 못했습니다 (userdata\\<계정>\\%s\\remote\\win64_save)", "Could not find the official beta save (userdata\\<account>\\%s\\remote\\win64_save)") % BETA_APPID)
+        ran = [p.split(os.sep)[-2] for p in glob.glob(os.path.join(root, "userdata", "*", BETA_APPID)) if p.split(os.sep)[-2].isdigit()]
+        where = os.path.join(root, "userdata", ran[0] if len(ran) == 1 else T("<계정 번호>", "<account number>"), BETA_APPID, SAVE_SUB)
+        if ran:
+            raise Fail(T("정식 베타를 켠 기록은 있지만 캐릭터 파일이 없습니다 (스팀 계정 %s).\n"
+                         "  베타에서 캐릭터를 만들지 않았거나, 다른 PC에서 했거나, 세이브가 지워진 것입니다.\n"
+                         "  다른 PC에 세이브가 있으면 그 PC의 같은 폴더에 있는 파일을 이 폴더에 복사한 뒤 다시 하세요 (같은 스팀 계정만 됩니다):\n    %s",
+                         "The official beta was started here, but there is no character file (Steam account %s).\n"
+                         "  No character was made in the beta, it was played on another PC, or the save was deleted.\n"
+                         "  If another PC has the save, copy the files from the same folder there into this folder and try again (same Steam account only):\n    %s") % (", ".join(ran), where))
+        raise Fail(T("이 PC에는 정식 베타 세이브가 없습니다.\n"
+                     "  베타를 다른 PC에서 했다면 그 PC의 같은 폴더를 이 자리에 복사한 뒤 다시 하세요 (같은 스팀 계정만 됩니다):\n    %s\n"
+                     "  베타를 한 적이 없다면 가져올 캐릭터가 없습니다. [2] 시작으로 게임을 켜서 새로 만드세요.",
+                     "There is no official beta save on this PC.\n"
+                     "  If you played the beta on another PC, copy the same folder from there to this place and try again (same Steam account only):\n    %s\n"
+                     "  If you never played the beta, there is nothing to import. Start the game with [2] Start and make a new character.") % where)
     if len(cands) == 1:
         return cands[0]
     recent = most_recent_account(root)
@@ -150,7 +181,10 @@ def backup_kit(backup_root, kit_dir):
 
 
 def check_system(kit_dir, kit_sid):
-    """키트 시스템 파일(설정)이 이 계정 키로 온전히 풀리는지. 망가졌으면 캐릭터를 넣어도 게임이 못 읽는다."""
+    """키트 시스템 파일(설정)이 이 계정 키로 온전히 풀리는지. 망가졌으면 캐릭터를 넣어도 게임이 못 읽는다.
+    아직 없으면 괜찮다. 게임이 켜질 때 없는 파일만 새로 만든다."""
+    if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
+        return
     try:
         sc.decrypt_file(open(os.path.join(kit_dir, SYSTEM_FILE), "rb").read(), kit_sid)
     except sc.InvalidSave as e:
@@ -235,10 +269,140 @@ def read_ids(plain):
 
 def decrypt(path, sid):
     try:
-        plain, flavor = sc.decrypt_file(open(path, "rb").read(), sid)
+        with open(path, "rb") as fh:
+            raw = fh.read()
+    except OSError as e:
+        raise Fail(T("%s 를 읽지 못했습니다: %s", "Could not read %s: %s") % (os.path.basename(path), disk_reason(e)))
+    try:
+        plain, flavor = sc.decrypt_file(raw, sid)
     except sc.InvalidSave as e:
         raise Fail(T("%s 를 풀지 못했습니다: %s", "Could not decrypt %s: %s") % (os.path.basename(path), e))
     return plain, flavor
+
+
+# ---------------------------------------------------------------- 쓰기
+def disk_reason(e):
+    """파일을 못 읽거나 못 쓴 까닭을 쉬운 말로"""
+    win, no = getattr(e, "winerror", None), e.errno
+    if win in (39, 112) or no == errno.ENOSPC:
+        return T("디스크에 빈 공간이 없습니다", "the disk is full")
+    if win in (32, 33):
+        return T("다른 프로그램(게임, 스팀, 백신, 백업 프로그램)이 그 파일을 쓰고 있습니다", "another program (the game, Steam, antivirus, a backup tool) is using the file")
+    if win == 5 or no in (errno.EACCES, errno.EPERM, errno.EROFS):
+        return T("그 폴더에 쓸 권한이 없거나 파일이 읽기 전용입니다", "no permission for the folder, or the file is read-only")
+    return str(e)
+
+
+def write_slots(kit_dir, files):
+    """캐릭터 파일들을 바꾼다. 하나라도 못 쓰면 모두 바꾸기 전으로 되돌린다."""
+    old, name = [], ""
+    try:
+        os.makedirs(kit_dir, exist_ok=True)
+        for name, data in files:
+            dst, tmp = os.path.join(kit_dir, name), os.path.join(kit_dir, name + ".tmp")
+            before = None
+            if os.path.exists(dst):
+                with open(dst, "rb") as fh:
+                    before = fh.read()
+            with open(tmp, "wb") as fh:
+                fh.write(data)
+            os.replace(tmp, dst)
+            old.append((dst, before))
+    except OSError as e:
+        for dst, before in old:
+            if before is None:
+                os.remove(dst)
+            else:
+                with open(dst, "wb") as fh:
+                    fh.write(before)
+        try:
+            os.remove(os.path.join(kit_dir, name + ".tmp"))
+        except OSError:
+            pass
+        raise Fail(T("키트 세이브 %s 를 쓰지 못했습니다: %s", "Could not write the kit save %s: %s") % (name, disk_reason(e)))
+
+
+def once_by_hand():
+    return T("그래도 안 되면 [2] 시작으로 게임을 한 번 켜서 타이틀 화면까지 들어갔다가 끈 뒤 다시 하세요.",
+             "If it still fails, start the game once with [2] Start, go to the title screen, quit, then try again.")
+
+
+def steam_reason(why, detail, acc):
+    """steam_files.py 가 돌려준 이유를 할 일과 함께 적는다"""
+    if why == "not_running":
+        return T("스팀이 꺼져 있습니다. 키트로 게임을 켠 적이 없으면 스팀이 세이브 파일을 새로 만들어 줘야 합니다.\n"
+                 "  스팀을 켜고 로그인한 뒤 다시 하세요.",
+                 "Steam is not running. If the game was never started with the kit, Steam has to create the save files.\n"
+                 "  Start Steam, log in, then try again.")
+    if why == "init":
+        return T("스팀에 연결하지 못했습니다. 이 가운데 하나입니다.\n"
+                 "  - 스팀에 로그인하지 않았거나, 로그인·업데이트 창에서 멈춰 있음\n"
+                 "  - 로그인한 계정에 몬스터 헌터 와일즈가 없음\n"
+                 "  - 스팀만 관리자 권한으로 켜 둠 (스팀을 끄고 그냥 켜세요)\n  ",
+                 "Could not connect to Steam. It is one of these.\n"
+                 "  - You are not logged in, or Steam is waiting at a login or update window\n"
+                 "  - The logged-in account does not own Monster Hunter Wilds\n"
+                 "  - Only Steam was started as administrator (close it and start it normally)\n  ") + once_by_hand()
+    if why == "account":
+        return T("베타 세이브는 스팀 계정 %s 의 것인데, 지금 스팀에는 계정 %s 로 로그인돼 있습니다.\n  스팀에서 계정을 바꾼 뒤 다시 하세요.",
+                 "The beta save belongs to Steam account %s, but Steam is logged in as account %s.\n  Switch accounts in Steam, then try again.") % (acc, detail)
+    if why == "exists":
+        return T("이 계정의 키트 세이브(%s)가 스팀 클라우드에는 있는데 이 PC에는 아직 없습니다. 덮어쓰지 않으려고 멈췄습니다.\n"
+                 "  [2] 시작으로 게임을 한 번 켜서 타이틀 화면까지 들어갔다가 끈 뒤 다시 하세요.",
+                 "Steam Cloud already has a kit save for this account (%s), but it is not on this PC yet. Stopped so that it is not overwritten.\n"
+                 "  Start the game once with [2] Start, go to the title screen, quit, then try again.") % detail.rsplit("/", 1)[-1]
+    if why == "refused":
+        return T("스팀이 세이브 파일을 만들지 못했습니다 (%s).\n"
+                 "  디스크에 빈 공간이 있는지, 스팀 폴더가 읽기 전용이 아닌지, 스팀 클라우드 용량이 다 차지 않았는지 확인하세요.\n  ",
+                 "Steam could not create the save file (%s).\n"
+                 "  Check that the disk has free space, the Steam folder is not read-only and your Steam Cloud space is not full.\n  ") % detail.rsplit("/", 1)[-1] + once_by_hand()
+    if why == "dll":
+        return T("게임 폴더의 steam_api64.dll 을 쓸 수 없습니다 (%s).\n  [1] 설치에서 게임 폴더를 맞게 골랐는지 확인하고 다시 하세요.\n  ",
+                 "Cannot use steam_api64.dll in the game folder (%s).\n  Check that [1] Install points at the right game folder, then try again.\n  ") % detail + once_by_hand()
+    if why == "timeout":
+        return T("스팀이 대답하지 않습니다 (%s초 기다림). 스팀을 껐다가 켠 뒤 다시 하세요.\n  ",
+                 "Steam does not answer (waited %s seconds). Restart Steam, then try again.\n  ") % detail + once_by_hand()
+    return T("스팀이 만든 세이브 파일이 넣은 것과 다르거나, 스팀에 연결하다가 멈췄습니다 (%s).\n  ",
+             "The save file Steam created differs from what was given to it, or the connection to Steam stopped (%s).\n  ") % (detail or why) + once_by_hand()
+
+
+def write_by_steam(game, sid, acc, kit_dir, files, wait):
+    """스팀이 아직 모르는 캐릭터 파일들을 스팀에게 시켜 만든다. 게임을 켤 때와 같은 게임 번호로 잠깐 연결한다."""
+    dll = os.path.join(game or "", "steam_api64.dll")
+    if not game or not os.path.isfile(dll):
+        raise Fail(T("게임 폴더를 찾지 못해 스팀에 연결할 수 없습니다. 먼저 [1] 설치를 하고 다시 하세요.", "The game folder was not found, so Steam cannot be reached. Run [1] Install first, then try again."))
+    print(T("키트로 게임을 켠 적이 없어 스팀에 잠깐 연결해 세이브 파일을 새로 만듭니다 ...", "The game was never started with the kit, so Steam is asked to create the save files ..."), flush=True)
+    names = "/".join(os.path.normpath(SAVE_SUB).split(os.sep)[1:])          # 스팀은 remote 폴더 안의 경로를 이름으로 쓴다
+    folder = tempfile.mkdtemp(prefix="mhwilds_kit_")
+    try:
+        cmd = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "steam_files.py"), "--dll", dll, "--steamid", str(sid)]
+        for f, data in files:
+            with open(os.path.join(folder, f), "wb") as fh:
+                fh.write(data)
+            cmd.append("%s/%s=%s" % (names, f, os.path.join(folder, f)))
+        try:
+            r = subprocess.run(cmd, cwd=game, env=dict(os.environ, SteamAppId=KIT_APPID, SteamGameId=KIT_APPID), capture_output=True, timeout=wait)
+            last = (r.stdout.decode("utf-8", "replace").strip().splitlines() or [""])[-1]
+            got = json.loads(last) if last.startswith("{") else {"why": "stopped", "detail": T("종료 코드 %s", "exit code %s") % r.returncode}
+        except subprocess.TimeoutExpired:
+            got = {"why": "timeout", "detail": str(wait)}
+    except OSError as e:
+        raise Fail(T("임시 폴더를 쓰지 못했습니다: %s", "Could not use the temporary folder: %s") % disk_reason(e))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    if not got.get("ok"):
+        raise Fail(steam_reason(got.get("why", ""), got.get("detail", ""), acc))
+    for f, data in files:           # 게임이 읽을 바로 그 자리에 있는지
+        for _ in range(20):
+            try:
+                with open(os.path.join(kit_dir, f), "rb") as fh:
+                    if fh.read() == data:
+                        break
+            except OSError:
+                pass
+            time.sleep(0.25)
+        else:
+            raise Fail(steam_reason("place", f, acc))
 
 
 def main():
@@ -247,11 +411,12 @@ def main():
     ap.add_argument("--check", action="store_true", help=T("옮기지 않고 확인만", "Only check, do not move"))
     ap.add_argument("--game", help=T("게임 폴더 (스팀 에뮬 사용 여부 확인용)", "Game folder (to check whether the Steam emulator is used)"))
     ap.add_argument("--steam-root", help=T("스팀 폴더 직접 지정 (시험용)", "Steam folder override (for testing)"))
+    ap.add_argument("--steam-wait", type=float, default=60, help=T("스팀이 대답하기를 기다리는 초 (시험용)", "Seconds to wait for Steam (for testing)"))
     a = ap.parse_args()
 
     root = a.steam_root or steam_root()
     if not root:
-        raise Fail(T("스팀 설치 폴더를 찾지 못했습니다", "Could not find the Steam install folder"))
+        raise Fail(T("이 PC에서 스팀 폴더를 찾지 못했습니다. 스팀을 한 번 켰다가 끈 뒤 다시 하세요.", "Could not find the Steam folder on this PC. Start Steam once, close it, then try again."))
     acc = pick_account(root)
     sid = STEAMID64_BASE + int(acc)          # 베타 세이브를 푸는 키
     beta_dir = os.path.join(root, "userdata", acc, BETA_APPID, SAVE_SUB)
@@ -263,10 +428,9 @@ def main():
     print(T("스팀 계정      : %s", "Steam account : %s") % acc)
     print(T("베타 세이브    : %s", "Beta save     : %s") % beta_dir)
     print(T("키트 세이브    : %s%s", "Kit save      : %s%s") % (kit_dir, T("  (스팀 에뮬)", "  (Steam emu)") if emu else ""))
-
-    if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
-        raise Fail(T("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 "
-                   "타이틀 화면까지 들어갔다가 끈 뒤 다시 하세요.", "No kit save yet. Start the game once with [2] Start, go to the title screen, quit, then try again."))
+    now = most_recent_account(root)
+    if now and now != acc and not emu:
+        print(T("[주의] 스팀에 마지막으로 로그인한 계정은 %s 입니다. 가져온 캐릭터는 계정 %s 로 로그인해야 보입니다.", "[WARN] The account last logged in to Steam is %s. The imported character shows up only when account %s is logged in.") % (now, acc))
     check_system(kit_dir, kit_sid)
 
     # 키트 쪽 헌터 ID: 키트로 만든 캐릭터가 있으면 그 값, 없으면 서버 고정값
@@ -274,19 +438,28 @@ def main():
     for f in SLOT_FILES:
         p = os.path.join(kit_dir, f)
         if os.path.exists(p):
-            ids = read_ids(decrypt(p, kit_sid)[0])
+            try:
+                ids = read_ids(decrypt(p, kit_sid)[0])
+            except Fail as e:           # 망가진 칸: 베타 캐릭터로 바꿀 칸이면 오히려 고쳐진다. 백업은 한다
+                print(T("[주의] 키트의 %s", "[WARN] Kit save: %s") % e)
+                continue
             if ids:
                 kit_ids = ids
                 break
     kit_ids = kit_ids or (KIT_GUID, KIT_SHORT)
 
-    jobs = []
+    jobs, bad = [], 0
     for f in SLOT_FILES:
         p = os.path.join(beta_dir, f)
         if not os.path.exists(p):
             continue
-        plain, flavor = decrypt(p, sid)
-        ids = read_ids(plain)
+        try:
+            plain, flavor = decrypt(p, sid)
+            ids = read_ids(plain)
+        except Fail as e:               # 못 쓰는 칸은 건너뛰고 나머지를 가져온다
+            print(T("[주의] 이 칸은 가져올 수 없습니다. %s", "[WARN] This slot cannot be imported. %s") % e)
+            bad += 1
+            continue
         if not ids:
             continue
         guid, short = ids
@@ -312,8 +485,12 @@ def main():
         jobs.append((f, new, flavor, short))
         print(T("옮길 캐릭터    : %s (베타 헌터 ID %s -> %s)", "Character     : %s (beta hunter ID %s -> %s)") % (f, short, kit_ids[1]))
 
+    if not jobs and bad:
+        raise Fail(T("가져올 수 있는 캐릭터가 없습니다. 위에 적힌 이유를 확인하세요 (다른 스팀 계정의 세이브는 쓸 수 없습니다).", "There is no character that can be imported. See the reasons above (a save of another Steam account cannot be used)."))
     if not jobs:
-        raise Fail(T("베타 세이브에 캐릭터가 없습니다", "No character in the beta save"))
+        others = [x for x in beta_accounts(root) if x != acc]
+        raise Fail(T("베타 세이브 파일은 있지만 세 칸이 모두 비어 있습니다 (스팀 계정 %s). 이 계정으로는 베타에서 캐릭터를 만들지 않았습니다.", "The beta save files are there, but all three slots are empty (Steam account %s). No character was made in the beta with this account.") % acc
+                   + (T("\n  베타 세이브가 있는 다른 계정: %s. 스팀에서 그 계정으로 로그인한 뒤 다시 하세요.", "\n  Other accounts with a beta save: %s. Log in to Steam with that account, then try again.") % ", ".join(others) if others else ""))
     if a.check:
         return 0
 
@@ -327,18 +504,24 @@ def main():
 
     # 2) 키트 세이브 백업
     ensure_game_closed()
-    bdir = backup_kit(a.backup_root, kit_dir)
-    print(T("키트 세이브 백업: %s", "Kit save backup: %s") % bdir)
+    bdir = None
+    if has_kit_save(kit_dir):
+        try:
+            bdir = backup_kit(a.backup_root, kit_dir)
+        except OSError as e:
+            raise Fail(T("키트 세이브를 백업하지 못해 그만둡니다: %s", "Could not back up the kit save, stopping: %s") % disk_reason(e))
+        print(T("키트 세이브 백업: %s", "Kit save backup: %s") % bdir)
 
-    # 3) 교체
-    for f, enc in out:
-        dst = os.path.join(kit_dir, f)
-        tmp = dst + ".tmp"
-        with open(tmp, "wb") as fh:
-            fh.write(enc)
-        os.replace(tmp, dst)
+    # 3) 교체. 스팀이 아직 모르는 파일은 스팀에게 시켜 만든다 (에뮬은 폴더를 바로 읽는다)
+    fresh = [] if emu else [x for x in out if not os.path.exists(os.path.join(kit_dir, x[0]))]
+    if fresh:
+        write_by_steam(a.game, sid, acc, kit_dir, fresh, a.steam_wait)
+    write_slots(kit_dir, [x for x in out if x not in fresh])
+    for f, _ in out:
         save_sync.mark(a.backup_root, kit_dir, f, False, False, False)      # 방금 이 판으로 고쳐 넣었고, [5] 는 아직 안 한 캐릭터
         print(T("넣음           : %s", "Written to    : %s") % f)
+    if bdir:
+        print(T("되돌리려면 위 백업 폴더의 SS4_ 파일들을 키트 세이브 폴더에 다시 넣으세요.", "To undo, copy the SS4_ files from the backup folder above back into the kit save folder."))
     return 0
 
 

@@ -1,0 +1,41 @@
+{
+ "type": "app.Em0163_00Action.SetID",
+ "rows": 193,
+ "map": [
+  [
+   "DAMAGE_PARRY",
+   177,
+   176
+  ],
+  [
+   "DAMAGE_REVERSE_DOWN_TRAP_FALL",
+   181,
+   180
+  ],
+  [
+   "TO_DAMAGE_REVERSE_DOWN_TRAP_FALL_END",
+   182,
+   181
+  ],
+  [
+   "TO_DAMAGE_REVERSE_DOWN_PARALYSE_END",
+   187,
+   186
+  ],
+  [
+   "TO_DAMAGE_REVERSE_DOWN_SLEEP_END",
+   189,
+   188
+  ],
+  [
+   "TO_DAMAGE_REVERSE_DOWN_SLEEP_CANCEL",
+   190,
+   189
+  ],
+  [
+   "REVERCE_DOWN_DIE",
+   193,
+   192
+  ]
+ ]
+}

@@ -1,0 +1,769 @@
+{
+ "version": 1,
+ "id": "field_guide",
+ "name": {
+  "ko": "\uc0c8 \ubaac\uc2a4\ud130 \ub3c4\uac10",
+  "en": "Field guide of the new monsters"
+ },
+ "missions": [],
+ "files": [
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemynamebosssortdata.user.3",
+   "sha": "4c9d5e4b9a24cbc16fdcfe58a4bb5f7d29d44dc04465f5b04eeff2c9e96c3ed8",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemynamebosssortdata.user.3",
+     "sha": "d296539caaf6a1e548909de45207ebf6587a7ded9b20aac76ebf4c1aac1bb59f"
+    }
+   ],
+   "delta": [
+    0,
+    149
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemyreportanatomypartsbreakdata.user.3",
+   "sha": "6baeff0d31c37c079f20f958e6666cb5f57c78311f64ae5270cd1734ff8bb4cd",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemyreportanatomypartsbreakdata.user.3",
+     "sha": "f5afc93a08780e58d6cce54863b972654756e53bb7436423ae84cc1c96c47d50"
+    }
+   ],
+   "delta": [
+    149,
+    365
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemyreportanatomypartsrewarddata.user.3",
+   "sha": "9ca489aa447b0bf9f0c99713ea4ec554e0c94287a0ea6a1dc6d4b184ccd9a61b",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemyreportanatomypartsrewarddata.user.3",
+     "sha": "9a47d8c3ffaa1c42033c59f292a61923bde55ee63c8445c0ca2cb4c30bcb5964"
+    }
+   ],
+   "delta": [
+    514,
+    424
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemyreportbossdata.user.3",
+   "sha": "f2f6db0515c68287a232a3e776eafacfd56795c1aeccaf11eba66317d05d12bb",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemyreportbossdata.user.3",
+     "sha": "7f0690f5177709bc77f7be3735cd9e67af8a11bf8c28e2e3a9aaf0c9713837b2"
+    }
+   ],
+   "delta": [
+    938,
+    118
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemyreportbossmaterialdispdata.user.3",
+   "sha": "7363f01a40a962eb3222a25d84713f608c53fe7468fcb1f20b9476cafa154a9e",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemyreportbossmaterialdispdata.user.3",
+     "sha": "0501967a8f40380dbd91410fe42a1e6f1ceb740393651f79f9d0887c10e180f2"
+    }
+   ],
+   "delta": [
+    1056,
+    75
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemyreportbosstitledata.user.3",
+   "sha": "c4423a032d0ae0d7b5d649225521dc71a573335e20bc4d5aec04c1aefa4e023a",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemyreportbosstitledata.user.3",
+     "sha": "7f836653a611e6f6aeb85ce2e901f2e18afb19ab8189fac7798d5f83e45a596f"
+    }
+   ],
+   "delta": [
+    1131,
+    384
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemyreporthagitoripartsrewarddata.user.3",
+   "sha": "b5ad9671bcd5e285d74825abef3671203c0d1b14ebeb419913271b9b7dc687ff",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemyreporthagitoripartsrewarddata.user.3",
+     "sha": "d8aa9bd3ae1cc6b74d8367b5cea08bc6f355c0aad472028dc6af5171faf07785"
+    }
+   ],
+   "delta": [
+    1515,
+    51
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemyreportmeatdisplaydata.user.3",
+   "sha": "d529ef8741a22a560e63f339fa1c45ea15391365a8c03162cf188f83671da33f",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemyreportmeatdisplaydata.user.3",
+     "sha": "b0485d36332469de7faef7e051362ae0ce517cd335dd624ea837f51259087f1a"
+    }
+   ],
+   "delta": [
+    1566,
+    83
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbossanatomytexture/enemyreportbossanatomy_em0161_00_0.pfb.18",
+   "sha": "4baaeaf1478cc3697bd594836876562381a998e67370c24592a90b82f7b221cc",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbossanatomytexture/enemyreportbossanatomy_em0161_00_0.pfb.18",
+     "sha": "815e5687a4b7f9fa8b8cb40f325c4f3f2a8cb8b3bd2197a9ad799faf157b25e6"
+    }
+   ],
+   "delta": [
+    1649,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbossanatomytexture/enemyreportbossanatomy_em0162_00_0.pfb.18",
+   "sha": "73bae5e7b28001f11cbad6157e5ea018e19fca3248426e9619610393542f33d6",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbossanatomytexture/enemyreportbossanatomy_em0162_00_0.pfb.18",
+     "sha": "0f12367f1736c9cdd296f1c8089634e614d8eb8cb16580bb0661c70fb0f3005c"
+    }
+   ],
+   "delta": [
+    1649,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbossanatomytexture/enemyreportbossanatomy_em0166_00_0.pfb.18",
+   "sha": "3adceeb516c011d5b8c6c7405cfa8cb8f2cb13117821866d4dbe9eea16461a50",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbossanatomytexture/enemyreportbossanatomy_em0166_00_0.pfb.18",
+     "sha": "f7d6fde4a3c592cb21997975d384d33fde67d8fe442670cfa1f41bdedc9fab6c"
+    }
+   ],
+   "delta": [
+    1649,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0002_00_0.pfb.18",
+   "sha": "93244801880c5ad9870f45fa7d7e90f71c269e04205743b698f860bd1f4718b3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0002_00_0.pfb.18",
+     "sha": "ed1a92eac34c080d8ea3fd90ddd962fbdb4d863204fefb3673b17f5854ee2903"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0046_00_0.pfb.18",
+   "sha": "15e2f5ab302d7d2550bd3a66a1c69925c40db6527bd21903690e54f51ae8fef7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0046_00_0.pfb.18",
+     "sha": "ecfdab615ca8d01b7aaedb80fb3339840f2e87619c001d7b77d44558f7a13a59"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0070_00_0.pfb.18",
+   "sha": "20de38674e7fd9e4b88bb245793ad6e609aff1b36a6135982b3469a2838756a6",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0070_00_0.pfb.18",
+     "sha": "7989714ec4a315dc57c78a7bcd19a77c65159a32fc78dd12f66a8a4fd5dbd71c"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0071_00_0.pfb.18",
+   "sha": "7e031429f3fb4c1a3677766e414fbf3ae6d8691a4a50e1503cffa172b5b37102",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0071_00_0.pfb.18",
+     "sha": "6f9462d61c04536b5d79bfef1472ca1d399d34188df0220ca5c64fb4d89b5eb3"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0077_00_0.pfb.18",
+   "sha": "c81ceaa721cd15a09b331667ed6fa989ab4016789eb833ab36075ed8acdd375e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0077_00_0.pfb.18",
+     "sha": "ad33bdb356508c2fc6f5a2a8b1f477591072acc899c2de822b93c2f0afe0f8c7"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0082_00_0.pfb.18",
+   "sha": "7491e8394db6e57792a17c529b8f3c9e868f4e98bc5eba66aecfb92c2a6d34cb",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0082_00_0.pfb.18",
+     "sha": "851be6788d1ac35930caf34d95b7e8e41457f471bbc67903a98a39737045af81"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0150_00_0.pfb.18",
+   "sha": "56fb64e56423e94980850fb1a803ec03f88d1e4ab256e2ba5002cf73086a538a",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0150_00_0.pfb.18",
+     "sha": "f95fe1778d4f7687979aa11f94037fcec450b8262cf1ba84995b4ec175cce06e"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0155_00_0.pfb.18",
+   "sha": "bda8014e118184bdcfec7e9f926149c80ddb3903011aab6c62cb824ef901dae5",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0155_00_0.pfb.18",
+     "sha": "8b627cc0327ccae736f2e2b4334032a338d8686d419f97c9a4370e35e4c39266"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0156_00_0.pfb.18",
+   "sha": "b6b2ea32449491cc09e30bb305fb413d87ef72fbc80dd34d07dedecce89113e3",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0156_00_0.pfb.18",
+     "sha": "07435abf74dd2d615209ef4ae165b793d8de87effbc2a9828aaebfa1230b5eca"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0157_00_0.pfb.18",
+   "sha": "9188a575bb24a25a81e65225238482c35f1e33bd027c2b0d5b9ed6e6b5e3e413",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0157_00_0.pfb.18",
+     "sha": "4168e9bb2802768d6413e82e57631b66de4a739112173f8e2908f7d60c63a900"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0158_00_0.pfb.18",
+   "sha": "1f55af693800aac1b222bb9e7d5f7175c0986250eddf7fbc1ca54c167401af44",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0158_00_0.pfb.18",
+     "sha": "fa23ede00057e312231c116b9d72ecb25de5c05e138788f61f77e2dc76d7289a"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0159_00_0.pfb.18",
+   "sha": "b120560283d0e45d23bab59745daaef4ad33c68a2e2dee3bb7546c2fc659dfa2",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0159_00_0.pfb.18",
+     "sha": "f67f71b6e95c49388ea03c88e1ec52ae57a7d56f21eabffb71b2de2ff55021bb"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0160_00_0.pfb.18",
+   "sha": "bfe5ca085473bc5b0660dba2b0fca8a517f76b8c6f23e947919388aa184e23fc",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0160_00_0.pfb.18",
+     "sha": "31d4963c1332cab79eb2056f8cfb6309b64d1475c17e78d06a76f946c37461bf"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0161_00_0.pfb.18",
+   "sha": "202041e4f63db0750a8d31e3eea4c8a3273e1db7c469d5fbf53d9ab7b0cf1e83",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0161_00_0.pfb.18",
+     "sha": "16d6e7bb0704a78bdd680d3f7f6b57590a907daa8d346b665e26f6bac071085f"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0162_00_0.pfb.18",
+   "sha": "c104fb94cf7bc5925f4c355556778c54adeec0a1c1fd96c2b25239777f3ee022",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0162_00_0.pfb.18",
+     "sha": "3606e5fba1429ac26148d588c794d571258cc5a35e271be335b7662535479152"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0163_00_0.pfb.18",
+   "sha": "99a62e09e44b5d8627c1c2b14a7617739354197cfd7fd2825cbab66c7bd9090d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0163_00_0.pfb.18",
+     "sha": "11b4b989f56480c1ca0c532fd95d1ce5e5a0ac662cc97dedaa59bca75f27c445"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0166_00_0.pfb.18",
+   "sha": "4111b39ba99c1f64f8ede8dce10c8b757f5972ff115a4c58040f89dc96d75652",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/gui/common/_prefab/enemyreportbosssketchtexture/enemyreportbosssketch_em0166_00_0.pfb.18",
+     "sha": "c7f33936f4233a2c6f3fff7a0362ff3529dce9049e887e0dc525a3118a7de1bd"
+    }
+   ],
+   "delta": [
+    1681,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_userdata/enemyreportbossanatomytexturedata.user.3",
+   "sha": "3ce9316aca2f6406678a1c074a027f6e2503d4f368f3d80b0e0efb6eedc51393",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/gui/common/_userdata/enemyreportbossanatomytexturedata.user.3",
+     "sha": "9c4b7e3082ba92a94a163f566bf504080905eb8a7725a5b2eafd279a1c2e2bad"
+    }
+   ],
+   "delta": [
+    1713,
+    206
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_userdata/enemyreportbosssketchtexturedata.user.3",
+   "sha": "6e564a36258f96d6136db6527f3ae5629fbd155bae96c3597ee76a828137a5ab",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/gui/common/_userdata/enemyreportbosssketchtexturedata.user.3",
+     "sha": "059500a4468d63dbbdf6476fdf92fac2e992e7761d547defc329675ee8451fce"
+    }
+   ],
+   "delta": [
+    1919,
+    269
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/text/reference/refenvironment_mr.msg.23",
+   "sha": "78fab015efd16a7224338306e35dea07a3ff69ee831d6f1bf616b28300c3d0aa",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/text/reference/refenvironment_mr.msg.23",
+     "sha": "2f52e24ced9ec0db3fb02fb38613e75c09ea9e29d63c017e524b56b5cbee65dd"
+    }
+   ],
+   "delta": [
+    2188,
+    639
+   ]
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emanatomy/tex_emanatomy_em0161_00_0_imlm4.tex.241106027",
+   "sha": "bd7ade89f0ec48bd122c30e54c92389ceed99a15518e074fbac963b99543824c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emanatomy/tex_emanatomy_em0161_00_0_imlm4.tex.241106027",
+     "sha": "516d970b96145ad80c5c61cfad7c659d6e235c5032c9cea53da6efede8ab0c6f"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emanatomy/tex_emanatomy_em0162_00_0_imlm4.tex.241106027",
+   "sha": "9bc90aa3576f2a6cf61bca8b5fca544d67892d37a5305873d9444816cbb76db0",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emanatomy/tex_emanatomy_em0162_00_0_imlm4.tex.241106027",
+     "sha": "50eb96b4b7affada648b4ff95dbf3bac1a59b3db91db82554b66b3e44b3fa286"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emanatomy/tex_emanatomy_em0166_00_0_imlm4.tex.241106027",
+   "sha": "6ac4602f9d225af0be782a1879b29cfb5490d3165c10b6f0cd6c043c30682c12",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emanatomy/tex_emanatomy_em0166_00_0_imlm4.tex.241106027",
+     "sha": "3dd61983e90e5be35964aa86558408db7b9698cf00a0b1b3d0ca78bfe52adf2a"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0002_00_0_imlm4.tex.241106027",
+   "sha": "55d364b23a3a788801b4ffca9cd7d6495712a4c9a871eb31b32c34f80bae2f48",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0002_00_0_imlm4.tex.241106027",
+     "sha": "e15f6b28f99cf3531dfb9f2a51df6671bc2ebd83be9616613f315a8300e6c57f"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0046_00_0_imlm4.tex.241106027",
+   "sha": "69fc7a2290b12479fef19aafb47b52c4920e723081aa8fbc8c9f35a6247ba42d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_006.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0046_00_0_imlm4.tex.241106027",
+     "sha": "d9f8fe441e04cec3a6ce004de56778015a1b4b10398c8a064802141a9667bfa2"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0070_00_0_imlm4.tex.241106027",
+   "sha": "d12667b0dee8752109d056e44a1a287c7ea1ab59c35bf54654a335c1e0527c75",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0070_00_0_imlm4.tex.241106027",
+     "sha": "54ed54056b928c6800dfc33eff54b034eedcedca62f227b9887edcbddf8bd01a"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0071_00_0_imlm4.tex.241106027",
+   "sha": "0c45520e68ff246da83ab3decaaa98f54c4e2b313401b02a0bfe74e587d71aa6",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0071_00_0_imlm4.tex.241106027",
+     "sha": "045816adfcecbc47cd33af50021e2a49053951ebdfffa8e36a2dce0e98bd34fe"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0077_00_0_imlm4.tex.241106027",
+   "sha": "1880dd143cec4bcc16ac23e47a67022a132dbd55ea88810f308772648d493005",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_006.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0077_00_0_imlm4.tex.241106027",
+     "sha": "a28771ae1cc85d0242ad874c331986b237c40efca9a7a513a7ea4c196ea02dc3"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0082_00_0_imlm4.tex.241106027",
+   "sha": "c8107a82796ef875563da0731624f38e9f9c6b44b0ab4ba1a0d64907269552bd",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_002.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0082_00_0_imlm4.tex.241106027",
+     "sha": "7d44e930e341661f2bec2b85718bbf0172850cfda82b9a8a58e7a2ba34a7a5d0"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0150_00_0_imlm4.tex.241106027",
+   "sha": "ca7a3a392b68ab594b1196a01f67e0ee45029702d5d1c7caad59d048026de0a7",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0150_00_0_imlm4.tex.241106027",
+     "sha": "cb882f4d646020aadd687d8659554c6a17c6cc72917f1e240dafd6dfe2f57ec4"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0155_00_0_imlm4.tex.241106027",
+   "sha": "23e9b7c3de961d785dfd2035f71f0eeb940a84e8bd0276167273b2da8721c449",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0155_00_0_imlm4.tex.241106027",
+     "sha": "79e11c964e6736934c803cabbdbee10227317cb08b46cb906caa8b655c6b4efb"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0156_00_0_imlm4.tex.241106027",
+   "sha": "f92ffec2ec2a50ed3e90e7781f8270f4976ea93859a6bc8ba32928ac13c798ad",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0156_00_0_imlm4.tex.241106027",
+     "sha": "82637f0dd059a2fbcffb67dcbdaa055fb371f70a2e2ad32a24b7f9a4a6a7a54d"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0157_00_0_imlm4.tex.241106027",
+   "sha": "a129d1739aa9552e747bde6c9ae6c4676d79bf45949ae991b4839ea32c75cd98",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0157_00_0_imlm4.tex.241106027",
+     "sha": "3073aa2f86b07fda4857e51c8a0faa313f84ecd727c979986aaef41ca1d97b65"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0158_00_0_imlm4.tex.241106027",
+   "sha": "e6913e8278e9a549187cb1026ee8a967b99e8e78ada95d154d981629a2fe60f1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0158_00_0_imlm4.tex.241106027",
+     "sha": "d947757382ccd80d1256870776d809903d57cccd94f1bb3e446bea31a18fb76d"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0159_00_0_imlm4.tex.241106027",
+   "sha": "6a24923c76852df3b47fc269713d10ab1fee73fce9777e8498141b49abadbe5e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0159_00_0_imlm4.tex.241106027",
+     "sha": "a5a0ec29781b3282a76aff24fb78f3948f9dcbd5877ad9831ea75bb3bffd9bb9"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0160_00_0_imlm4.tex.241106027",
+   "sha": "f3d30a320d8d22b36906aff7681f5a197f2c1b45d073305a41b5e5756bfcb72c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0160_00_0_imlm4.tex.241106027",
+     "sha": "8f1cd260bda7a8d72f2e52a5f4c9c2704915a92618a4ec6bbad1839de5a4ca94"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0161_00_0_imlm4.tex.241106027",
+   "sha": "20bbc4376ce24626a68e82cb4da57ebe79a05c0e73436aee17896a111a94d19e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0161_00_0_imlm4.tex.241106027",
+     "sha": "d7978afba373182882c0c2a31d3afd4600c196deb043c60260432b06b339e298"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0162_00_0_imlm4.tex.241106027",
+   "sha": "fdacf696c484e5665a4397079b9928cffa9a0649166328fcc50de31b072c9a8e",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0162_00_0_imlm4.tex.241106027",
+     "sha": "306118bacb064d2edfdd056adf34b148d375ae739ce245517a2a3d8a81222969"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0163_00_0_imlm4.tex.241106027",
+   "sha": "010550899fdf880539b86d3978ec8b69ae40f3f8b0c1cb7d576a4a605deec719",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0163_00_0_imlm4.tex.241106027",
+     "sha": "81278eb2b6a2df65053dcc8ec8f46e10b86188d0e44c79f6241791f41f6e1a6d"
+    }
+   ],
+   "texture": "gdeflate"
+  },
+  {
+   "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0166_00_0_imlm4.tex.241106027",
+   "sha": "ab00d8a0daeafa8455c0492974ff8f22dc89da9c457259bd8b22c99fcfb9ed3d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.sub_000.pak.patch_010.pak",
+     "path": "natives/stm/gui/ui_texture/tex000000/tex_emsketch_00/tex_emsketch_em0166_00_0_imlm4.tex.241106027",
+     "sha": "434afcb1c52c77b225af861e1c7af47fc94fad5b1c3f1eecb887401a72262568"
+    }
+   ],
+   "texture": "gdeflate"
+  }
+ ],
+ "scripts": [],
+ "delta_sha": "7692ca65496b20f6c9cf7b038d338815261844b75366103154d3b1e88da6e091"
+}

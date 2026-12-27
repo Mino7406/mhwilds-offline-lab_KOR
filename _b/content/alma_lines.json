@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "id": "alma_lines",
+ "name": {
+  "ko": "\ube59\uc1c4\uc758 \ub3d9\ubd09 \ud018\uc2a4\ud2b8\uc758 \uc54c\ub9c8 \ub300\uc0ac",
+  "en": "Alma's lines in the Rimechain Peak quests"
+ },
+ "missions": [],
+ "files": [
+  {
+   "path": "natives/stm/gamedesign/npc/partner/character/npc102_00_001/npc102_00_001_speechdialoguepackages_mr_obt.user.3",
+   "sha": "ba68375dfaf43a5d04b061e762123b8a4fc9ee4365e1b08670d2d339c0ab1bbb",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/npc/partner/character/npc102_00_001/npc102_00_001_speechdialoguepackages_mr_obt.user.3",
+     "sha": "ec2bd6c5778e9ab778f65a014801f1c9c7e6c4243f98dbb8a9707230b937c9a1"
+    }
+   ],
+   "delta": [
+    0,
+    2451
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/situationspeech/advisor_speechconditionpkgst402.user.3",
+   "sha": "8ff240510c5acd9fb05a915d24726ff6d883bd3cf98cf87db2af381e2ae37a07",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/situationspeech/advisor_speechconditionpackages.user.3",
+     "sha": "10259ace98fb3fbbb438611a73ffce4cf06f3aa2898c8801d281b4c03db8251c"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/situationspeech/advisor_speechconditionpackages.user.3",
+     "sha": "c1596b8033940a7d887efc55f6c9bc6b508e4098b341ce375a6ed08deffb8637"
+    }
+   ],
+   "delta": [
+    2451,
+    3526
+   ]
+  }
+ ],
+ "scripts": [],
+ "delta_sha": "a6b68531f0329e9246c01c5eece3d336ee57ff75061a21a084bedecc15e72196"
+}

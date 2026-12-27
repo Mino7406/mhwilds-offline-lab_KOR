@@ -1,0 +1,211 @@
+{
+ "version": 1,
+ "id": "omega_custom",
+ "name": {
+  "ko": "\uc624\uba54\uac00 \ud50c\ub77c\ub124\ud14c\uc2a4 \ucee4\uc2a4\ud140 \u260510 (107001)",
+  "en": "Omega Planetes, custom \u260510 (107001)"
+ },
+ "missions": [
+  107001
+ ],
+ "files": [
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/_fsm/ms107001_restorefsm.fsmv2.41",
+   "sha": "8a70ef3e8f9bf706807c42bb37d8375a704c04d9b651a4c9c457d13d16b8444d",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/_fsm/ms810001_restorefsm.fsmv2.41",
+     "sha": "8a70ef3e8f9bf706807c42bb37d8375a704c04d9b651a4c9c457d13d16b8444d"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/_quest/ms107001_questdata.user.3",
+   "sha": "15f5609ceeb0b66d58f73bb0ec368b7776dd79ae7925d9fa2074a7b0eec18290",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/_quest/ms810001_questdata.user.3",
+     "sha": "4922c126afbcbef5aacf292216d774e3febc47b4658cac03711ddbfd1535a457"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/mission/_develop/streamquest/ms630007_questdata.user.3",
+     "sha": "a0fc0c26a2a84378360f62b811c599a68b4d436d7f24cbad6c63ffb2f834be2b"
+    }
+   ],
+   "delta": [
+    0,
+    168
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/bosszakolayout_107001.user.3",
+   "sha": "404479a7de7dd4c2dcf753e8dcd5be07f639413ec1538126fa727aa3b63566d6",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/bosszakolayout_810001.user.3",
+     "sha": "78bb1b290df0369607a2f578d2ebea1b82517f1a67fb0818252e1558224f316c"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/mission/_develop/streamquest/ms630007_bosszakolayout.user.3",
+     "sha": "943569a62bd508c4dede527ad277c7a5d008a31d2f6c93bf4f47699452effb83"
+    }
+   ],
+   "delta": [
+    168,
+    91
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/ms107001.pfb.18",
+   "sha": "2deeed6d96b4df2f2e509867e6be55038a34cd1039a3949d892b8b02ff1c4491",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001.pfb.18",
+     "sha": "e479bce78a3357bc7c7fd4a5d386faf334485efcb318757b6abc09fbeb4849f4"
+    }
+   ],
+   "delta": [
+    259,
+    57
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/ms107001_addmsdata.user.3",
+   "sha": "52141629a9e18d56676514405248c4ac6a801e7709317a3b53839f32c9ca78cc",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001_addmsdata.user.3",
+     "sha": "ead662b37045bd5e08a77dd9b1ee271cf5879bd0d6fed0d1f266cee166adde67"
+    }
+   ],
+   "delta": [
+    316,
+    27
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/ms107001_msdata.user.3",
+   "sha": "9fd3bf9645362d947e384df051e496ba0f2b9ffbdd34d6253f463c4e16483319",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001_msdata.user.3",
+     "sha": "2b3b90e17482f2cab6b425235c9531cafddfd4df91c74702e4d2e9d2e09991a2"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/mission/_develop/streamquest/ms630007_streamquestdata.user.3",
+     "sha": "14fd534fd5c2e5e0123cd84bb17855bf3230b958515810071dd4a48c2550bd44"
+    }
+   ],
+   "delta": [
+    343,
+    181
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/ms107001_obdata.user.3",
+   "sha": "6e4e4cbe577986e9c8f436314159beaa570f41c060d17984404a839d1065986d",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001_obdata.user.3",
+     "sha": "e29b9ae0f264e68a0bad56d40942efd169c3df3c90a6df39222a79651f0e1bda"
+    }
+   ],
+   "delta": [
+    524,
+    32
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/objective00/_fsm/ms107001_ob00_fsm00.fsmv2.41",
+   "sha": "c507f41191278a838a7547dbb6e0271737e81d820c14590c37c78efc8a90f5a1",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/_fsm/ms810001_ob00_fsm00.fsmv2.41",
+     "sha": "c507f41191278a838a7547dbb6e0271737e81d820c14590c37c78efc8a90f5a1"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/objective00/_fsm/ms107001_ob00_restorefsm.fsmv2.41",
+   "sha": "b272d07944948068af6fe0b7adc377714d38ce16fc428b5539986a50cd22bf7a",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/_fsm/ms810001_ob00_restorefsm.fsmv2.41",
+     "sha": "b272d07944948068af6fe0b7adc377714d38ce16fc428b5539986a50cd22bf7a"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/objective00/_zone/ms107001_ob00_col.cset.6",
+   "sha": "f2dd53b37b2adaefe067ca8340c069ee61d85b03694cc12b8a0dc116961ff0a8",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/_zone/ms810001_ob00_col.cset.6",
+     "sha": "f2dd53b37b2adaefe067ca8340c069ee61d85b03694cc12b8a0dc116961ff0a8"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission107001/objective00/ms107001_ob00.pfb.18",
+   "sha": "425eae0c4935be88119db98a11ea7d63cbb596c59a4fb022fe70ee0b8ebf9cb4",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/ms810001_ob00.pfb.18",
+     "sha": "7142001bcd67dce308447796db19699ce78af0b82d7ce9007f676d2e73117837"
+    }
+   ],
+   "delta": [
+    556,
+    66
+   ]
+  }
+ ],
+ "scripts": [
+  {
+   "path": "reframework/data/offline_lab_quests/omega_custom.json",
+   "source": "omega_custom_quests.json",
+   "sha": "23d6efbf16c45a382358f718abcd06ca8a214bb9326b8658c7f0d88f9e6b80eb"
+  },
+  {
+   "path": "reframework/autorun/OfflineLabOmegaChain.lua",
+   "sha": "b106ba9b6ba5766a688a7f94b2547e9e5d3b7651a8754200e14a035a7800ad8d"
+  },
+  {
+   "path": "reframework/autorun/OfflineLabOmegaRush.lua",
+   "sha": "3aec7a440371c3cc105e694b6ddd44df79e1ac1bf6eb9181b0912c9b549cde1f"
+  },
+  {
+   "path": "reframework/autorun/OfflineLabOmegaTen.lua",
+   "sha": "cede4a767bb64c521fa19804eb2bff29df09cdd542918732ebbfcb5fc6184d3b"
+  }
+ ],
+ "delta_sha": "7518208508101fc86b403d06846e38c221257a640b9c8371b031e3345200d52d"
+}

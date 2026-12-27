@@ -2,6 +2,7 @@
 import argparse
 from contextlib import contextmanager
 import ctypes as ct
+import errno
 import hashlib
 import json
 import os
@@ -379,7 +380,14 @@ def add_audio(data, retail, insert, paths=None):
     # The uncompressed media ranges come from the local streaming packs. A range is
     # [offset, size, sha] in insert["pak"], [offset, size, sha, pak] in another pak, or
     # [offset, size, sha, {"file": sha}] in a file of insert["files"] (extracted with the sources).
-    parts = bytearray()
+    # The bank is about 700 MB, so it is built in one buffer: joining slices held three copies of it in memory.
+    pos = insert["position"]
+    total = 0
+    for item in insert["ranges"]:
+        total += -total % 16 + item[1]
+    out = bytearray(len(data) + total)
+    out[:pos] = data[:pos]
+    at = pos
     files = {}
     try:
         for item in insert["ranges"]:
@@ -392,13 +400,14 @@ def add_audio(data, retail, insert, paths=None):
             f.seek(offset)
             clip = f.read(size)
             require(sha(clip) == expected, tr("본편 BGM 버전 불일치", "Main game BGM version mismatch"))
-            parts.extend(bytes(-len(parts) % 16))
-            parts.extend(clip)
+            at += -(at - pos) % 16
+            out[at:at + size] = clip
+            at += size
     finally:
         for f in files.values():
             f.close()
-    pos = insert["position"]
-    return data[:pos] + parts + data[pos:]
+    out[at:] = data[pos:]
+    return out
 
 
 @contextmanager
@@ -454,6 +463,8 @@ def expand_texture(data, decode):
     out = bytearray(data[:start])
     for i in range(n):
         length, = struct.unpack_from("<I", data, 40 + 16*i + 12)
+        # A volume texture (depth, data[12:14]) stores every slice of a mip level in one block; the table has one slice.
+        length *= max(struct.unpack_from("<H", data, 12)[0] >> (i % levels), 1)
         stored, offset = struct.unpack_from("<II", data, table + 8*i)
         require(0 < length <= 64 * 1024**2 and stored and start+offset+stored <= len(data),
                 "Invalid TEX mip range")
@@ -625,8 +636,10 @@ def recover(game, state):
     journal.unlink()
 
 
-def commit(game, state, changes, previous, updated):
+def commit(game, state, changes, previous, updated, work=None):
     # Prepare backups and a durable rollback record before touching the first game file.
+    # work: the folder of the finished files. Each is deleted once its copy in the game folder is checked, or an install would
+    # need the room twice. A rollback never reads them.
     pending = {}
     for rel, (path, old) in changes.items():
         require(store_original(state, game_path(game, rel)) == old, f"Changed during setup: {rel}")
@@ -643,6 +656,11 @@ def commit(game, state, changes, previous, updated):
             else:
                 atomic_write(dest, path.read_bytes())
             require(fingerprint(dest) == pending[rel]["new"], f"Write verification: {rel}")
+            if work is not None and path is not None and work in path.parents:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:         # held by a virus scanner: the whole folder goes at the end
+                    pass
         save_json(state / "installed.json", updated)
         journal.unlink()
     except BaseException:
@@ -751,6 +769,8 @@ def install(game, state, work, previous, retail=None):
             folder = work / f"pack-{n}"
             folder.mkdir()
             staged.update(build(part, missions, patches, {"retail": main, "beta": game}, folder))
+            for kind in ("retail", "beta"):     # the originals of this pack: not read again, and as big as the result
+                shutil.rmtree(folder / kind, ignore_errors=True)
     stage_loader(game, work, staged)
     # Files an earlier kit installed that this kit no longer ships (e.g. an EFX withdrawn because the
     # beta misreads it) go back to their original, as a reset would, so the game stops loading them.
@@ -769,7 +789,7 @@ def install(game, state, work, previous, retail=None):
         updated[rel] = {"original": original, "sha": fingerprint(path)}
         changes[rel] = (path, old)
     print(tr("베타에 적용 및 검증 중", "Installing and verifying"), len(staged))
-    commit(game, state, changes, previous, updated)
+    commit(game, state, changes, previous, updated, work)
     print(tr("완료. [2] 시작 후 퀘스트 카운터의 상위를 확인하세요.",
              "Done. Use [2] Start and open High Rank at the quest counter."))
     print(tr("  설치된 몬스터: ", "  Monsters: ") + " / ".join(PACKS[n] for n in PACKS if QUESTS[n]))
@@ -900,4 +920,8 @@ if __name__ == "__main__":
         if isinstance(error, PermissionError):
             print("  " + tr("다른 프로그램이 이 파일을 쓰고 있거나 막고 있습니다. 게임을 완전히 끄고 다시 해 보고, 그래도 같으면 백신 기록을 확인하세요.",
                             "Another program is using or blocking this file. Close the game completely and try again; if it stays, check your antivirus history."))
+        # Python's own writes give ENOSPC, the extractor's message ends in "(os error 112)"
+        if getattr(error, "errno", None) == errno.ENOSPC or re.search(r"\(os error (39|112)\)", str(error)):
+            print("  " + tr("디스크 공간이 모자랍니다. 게임이 있는 드라이브에 공간을 더 비운 뒤 다시 하세요. 처음 설치는 약 10 GB, 1.2.2에서 업데이트는 약 7 GB가 있어야 합니다.",
+                            "The disk is full. Free more space on the drive with the game and try again: about 10 GB for a first install, about 7 GB for an update from 1.2.2."))
         sys.exit(1)

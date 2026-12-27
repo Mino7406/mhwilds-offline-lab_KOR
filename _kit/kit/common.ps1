@@ -157,11 +157,12 @@ function Get-GameDir {
     }
     foreach ($vdf in $vdfs) {
         if (-not (Test-Path $vdf)) { continue }
-        $txt = Get-Content $vdf -Raw
+        $txt = Get-Content $vdf -Raw -Encoding UTF8      # 스팀은 UTF-8 로 쓴다 (한글 라이브러리 폴더)
         foreach ($m in [regex]::Matches($txt, '"path"\s+"([^"]+)"')) {
             $lib = $m.Groups[1].Value -replace '\\\\', '\'
             foreach ($rel in @("steamapps\common\MonsterHunterWildsBetatest", ("steamapps\" + $script:DEPOT_REL))) {
-                $cand = Join-Path $lib $rel
+                # Join-Path 는 지금 없는 드라이브(뽑은 외장 디스크 등)에서 오류를 내므로 글자로 잇는다 (F65)
+                $cand = $lib.TrimEnd('\') + '\' + $rel
                 if (Test-GameRoot $cand) { return $cand }
             }
         }
@@ -704,7 +705,7 @@ function Invoke-GameShortcutChange([string]$game, [switch]$Remove) {
     $tool = Join-Path (Get-KitPaths).Tools "steam_shortcut.py"
     if (-not $py) { Write-Err2 (Tr "파이썬이 없습니다. 먼저 [1] 설치를 하세요" "No Python. Run [1] Install first"); return $false }
     $reg = $null; try { $reg = Get-ItemProperty "HKCU:\Software\Valve\Steam" -ErrorAction Stop } catch { }
-    if (-not $reg -or -not $reg.SteamPath) { Write-Err2 (Tr "스팀 설치 폴더를 찾지 못했습니다" "Could not find the Steam install folder"); return $false }
+    if (-not $reg -or -not $reg.SteamPath -or -not (Test-Path -LiteralPath $reg.SteamPath)) { Write-Err2 (Tr "스팀 설치 폴더를 찾지 못했습니다" "Could not find the Steam install folder"); return $false }
     $steamRoot = [string]$reg.SteamPath
     $steamExe = if ($reg.SteamExe) { [string]$reg.SteamExe } else { Join-Path $steamRoot "steam.exe" }
     # 스팀을 끄면 로그인 계정 정보가 사라지므로 먼저 읽어 둔다

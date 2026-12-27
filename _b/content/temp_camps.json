@@ -24,8 +24,40 @@
     0,
     31
    ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gimmick/gm800/gm800_012_57/gm800_012_57_aaauniqueparam.user.3",
+   "sha": "a668782cc973b6ab820712f4df44a2b22f8b13861fc886865e17ffaec3d5a17b",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/gimmick/gm800/gm800_012_57/gm800_012_57_aaauniqueparam.user.3",
+     "sha": "10d3645d6be4801e65443a819e992e41e1bae37d3e26821b40eec20e702d64ff"
+    }
+   ],
+   "delta": [
+    31,
+    28
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/stage/common/areadata/areafieldzonepackages.user.3",
+   "sha": "31ce9a40442c34264609d3acb0a2a48e20a4bf0c1a6369228595cf75535b0e8e",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/stage/common/areadata/areafieldzonepackages.user.3",
+     "sha": "aa434a913b30c8080c30acb5db4c78aa52392fe19a457fd66135c11498804c60"
+    }
+   ],
+   "delta": [
+    59,
+    30
+   ]
   }
  ],
  "scripts": [],
- "delta_sha": "ec40f3a89b0abb8eb6d5e3824993c467d8a727750910dc83c08c311e16a89444"
+ "delta_sha": "02d2ffee6266d388402e16479636ba5341e7a7ecc9f2858b185ca68f575cddb2"
 }

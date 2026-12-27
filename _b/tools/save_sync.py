@@ -6,9 +6,11 @@
   - 모든 키트 캐릭터 : 예전 판이 남긴 문제를 그 자리에서 고친다 (여성 덧입기 자리, 고우키 외형, 조충곤의 사냥벌레 연결).
                        [4] 를 다시 하면 캐릭터가 통째로 바뀌므로 다시 가져오지는 않는다.
   - [5] 를 했던 캐릭터 : 새 판에서 더 가져오는 것만 더한다 (main_save.sync_hunter). 아이템·돈은 다시 채우지 않는다.
+  - [C] 로 캠프를 놓은 캐릭터 : 예전 판이 놓은, 게임에서 쓸 수 없는 캠프만 걷는다 (temp_camps.plan_ghosts).
 
 한 번 맞춘 슬롯은 <키트>/_backup_save/sync.json 에 적어 두고 다시 하지 않는다. [4]·[5] 도 끝나면 여기에 적는다.
 다시 하는 때: LEVEL 이 올라간 새 판, 또는 [5] 뒤에 [+] 를 깔아 비워 둔 칸(복장·고우키)을 채울 수 있게 됐을 때.
+캠프는 따로 적는다 (camps). [4]·[5] 를 다시 하면 그 칸이 비어 다음 [2] 가 한 번 더 보지만, 걷을 것이 없으면 아무 말도 하지 않는다.
 본편 세이브는 읽기만 한다. 묻지 않으며, 같은 스팀 계정의 어느 본편 캐릭터인지 분명하지 않으면 그 부분은 하지 않는다.
 종료 코드: 0 끝(할 일이 없었을 때도), 1 실패(세이브는 그대로)
 """
@@ -23,6 +25,7 @@ import json
 import os
 
 LEVEL = 1       # [4]·[5] 가 세이브에 새로 하는 일이 생긴 판에서 1 올린다. 그러면 [2] 가 예전 세이브를 한 번 더 맞춘다
+CAMPS = 2       # 쓸 수 없는 캠프 목록(temp_camps.GHOST_SPOTS)이 바뀐 판에서 1 올린다. 장비 쪽은 다시 하지 않는다
 
 
 # ---------------------------------------------------------------- 어디까지 맞췄는지
@@ -46,8 +49,12 @@ def slot_key(kit_dir, name):
 
 def mark(root, kit_dir, name, merged, mantles, gouki):
     """이 슬롯은 이 판에 맞다. merged = [5] 로 본편 장비를 합친 캐릭터인지"""
+    store(root, kit_dir, name, {"level": LEVEL, "merged": bool(merged), "mantles": bool(mantles), "gouki": bool(gouki)})
+
+
+def store(root, kit_dir, name, state):
     got = load(root)
-    got[slot_key(kit_dir, name)] = {"level": LEVEL, "merged": bool(merged), "mantles": bool(mantles), "gouki": bool(gouki)}
+    got[slot_key(kit_dir, name)] = state
     try:
         os.makedirs(os.path.dirname(_file(root)), exist_ok=True)
         tmp = _file(root) + ".tmp"
@@ -65,6 +72,23 @@ def need(state, mantles, gouki):
     if state.get("merged") and (mantles and not state.get("mantles") or gouki and not state.get("gouki")):
         return "fill"
     return None
+
+
+def clean_camps(plain, rep):
+    """쓸 수 없는 캠프를 걷은 평문. 캠프 값 말고는 한 바이트도 안 바뀐 것을 temp_camps.apply 가 확인한다.
+    못 하면 None: 받은 평문을 그대로 쓰고, 다음 [2] 가 다시 본다 (장비 맞추기는 막지 않는다)"""
+    try:
+        import temp_camps as tc
+        cur = tc.peek(plain)[2]             # 빠른 읽기: 빈 칸이거나 걷을 것이 없으면 여기서 끝난다 (전체를 읽으면 몇 초 걸린다)
+        if cur is None or tc.plan_ghosts(cur)[0] == cur:
+            return plain
+        print(T("예전에 놓은 임시 캠프를 이 버전에 맞추는 중 (한 번만 합니다) ...", "Bringing the existing temporary camps up to this version (once only) ..."), flush=True)
+        new, lines, _changed = tc.apply(plain, tc.plan_ghosts)
+    except Exception as e:
+        rep.append(T("임시 캠프는 그대로 둠: %s", "Temporary camps left as they are: %s") % (e or type(e).__name__))
+        return None
+    rep += lines
+    return new
 
 
 # ---------------------------------------------------------------- [5] 를 했던 캐릭터인지
@@ -125,54 +149,64 @@ def sync_place(ms, root, backup_root, place, mantles, gouki):
     done = load(backup_root)
     todo = [(f, done.get(slot_key(kit_dir, f))) for f in ms.SLOT_FILES if os.path.exists(os.path.join(kit_dir, f))]
     todo = [(f, state, need(state, mantles, gouki)) for f, state in todo]
-    todo = [x for x in todo if x[2]]
+    todo = [x for x in todo if x[2] or x[1].get("camps", 0) < CAMPS]
     if not todo:
         return
-    ms.check_system(kit_dir, kit_sid)
-    print(T("예전에 만든 키트 세이브를 이 버전에 맞추는 중 (한 번만 합니다) ...", "Bringing the existing kit save up to this version (once only) ..."), flush=True)
+    gear = any(how for _f, _state, how in todo)     # 캠프만 볼 때는 바꿀 것이 있을 때만 말한다
+    if gear:
+        ms.check_system(kit_dir, kit_sid)
+        print(T("예전에 만든 키트 세이브를 이 버전에 맞추는 중 (한 번만 합니다) ...", "Bringing the existing kit save up to this version (once only) ..."), flush=True)
     sources, out, marks = None, [], []
     for f, state, how in todo:
         plain, flavor = ms.read_save(os.path.join(kit_dir, f), kit_sid)
-        tops, tail, hs = ms.hunters(plain)
-        dst = hs[0][1]
-        if not ms.is_active(dst) or not dst.has("_Equip"):
-            marks.append((f, False))    # 빈 칸: 여기에 새로 만드는 캐릭터에는 맞출 것이 없다
-            continue
-        rep, de = [], dst.cls("_Equip")
-        ms.move_old_female_looks(de, rep)
-        if not gouki:
-            ms.drop_gouki_looks(de, rep)
-        ms.fix_glaives(de, rep)
-        if sources is None:
-            sources = []
-            if acc:
-                mplain, _ = ms.read_save(os.path.join(root, "userdata", acc, ms.MAIN_APPID, ms.SAVE_SUB, ms.MAIN_FILE),
-                                         ms.STEAMID64_BASE + int(acc))
-                sources = [h for _i, h in ms.hunters(mplain)[2] if ms.is_active(h)]
-        src = was_merged(ms, state, sources, dst)
-        if src is not None:
-            rep += ms.sync_hunter(src, dst, mantles, gouki, how == "fill")
-        marks.append((f, src is not None or bool(state and state.get("merged"))))
-        new = ms.rz.write_file(tops, tail)
-        if new == plain:
-            continue
-        ms.rz.parse_file(new)
-        enc = ms.sc.encrypt_file(new, kit_sid, flavor)
-        if ms.sc.decrypt_file(enc, kit_sid)[0] != new:
-            raise ms.Fail(T("다시 암호화한 결과가 맞지 않음", "re-encryption did not verify"))
-        out.append((f, enc))
-        for line in rep:
-            print("  - " + line)
+        rep, new = [], plain
+        if how:
+            tops, tail, hs = ms.hunters(plain)
+            dst = hs[0][1]
+            if ms.is_active(dst) and dst.has("_Equip"):     # 빈 칸: 여기에 새로 만드는 캐릭터에는 맞출 것이 없다
+                de = dst.cls("_Equip")
+                ms.move_old_female_looks(de, rep)
+                if not gouki:
+                    ms.drop_gouki_looks(de, rep)
+                ms.fix_glaives(de, rep)
+                if sources is None:
+                    sources = []
+                    if acc:
+                        mplain, _ = ms.read_save(os.path.join(root, "userdata", acc, ms.MAIN_APPID, ms.SAVE_SUB, ms.MAIN_FILE),
+                                                 ms.STEAMID64_BASE + int(acc))
+                        sources = [h for _i, h in ms.hunters(mplain)[2] if ms.is_active(h)]
+                src = was_merged(ms, state, sources, dst)
+                if src is not None:
+                    rep += ms.sync_hunter(src, dst, mantles, gouki, how == "fill")
+                merged = src is not None or bool(state and state.get("merged"))
+                new = ms.rz.write_file(tops, tail)
+                if new != plain:
+                    ms.rz.parse_file(new)
+            else:
+                merged = False
+            state = {"level": LEVEL, "merged": merged, "mantles": bool(mantles), "gouki": bool(gouki)}
+        cleaned = clean_camps(new, rep)
+        if cleaned is not None:
+            new, state = cleaned, dict(state, camps=CAMPS)
+        marks.append((f, state))
+        if new != plain:
+            enc = ms.sc.encrypt_file(new, kit_sid, flavor)
+            if ms.sc.decrypt_file(enc, kit_sid)[0] != new:
+                raise ms.Fail(T("다시 암호화한 결과가 맞지 않음", "re-encryption did not verify"))
+            out.append((f, enc))
+        if new != plain or cleaned is None:
+            for line in rep:
+                print("  - " + line)
     if out:
         ms.ensure_game_closed()
         print(T("키트 세이브 백업: %s", "Kit save backup: %s") % ms.backup_kit(backup_root, kit_dir))
         for f, enc in out:
             ms.write_kit_slot(kit_dir, f, enc)
         print(T("키트 세이브를 이 버전에 맞췄습니다", "The kit save now matches this version"))
-    else:
+    elif gear:
         print(T("세이브에는 바꿀 것이 없습니다", "Nothing to change in the save"))
-    for f, merged in marks:
-        mark(backup_root, kit_dir, f, merged, mantles, gouki)
+    for f, state in marks:
+        store(backup_root, kit_dir, f, state)
 
 
 def main():

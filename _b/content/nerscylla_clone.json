@@ -1,0 +1,197 @@
+{
+ "version": 1,
+ "id": "nerscylla_clone",
+ "name": {
+  "ko": "\ub124\ub974\uc2a4\ud050\ub77c \ud074\ub860 \u260510 \ucee4\uc2a4\ud140 (110014)",
+  "en": "Nerscylla Clone \u260510 custom (110014)"
+ },
+ "missions": [
+  110014
+ ],
+ "files": [
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/_fsm/ms110014_restorefsm.fsmv2.41",
+   "sha": "8a70ef3e8f9bf706807c42bb37d8375a704c04d9b651a4c9c457d13d16b8444d",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/_fsm/ms810001_restorefsm.fsmv2.41",
+     "sha": "8a70ef3e8f9bf706807c42bb37d8375a704c04d9b651a4c9c457d13d16b8444d"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/_quest/ms110014_questdata.user.3",
+   "sha": "cb1f1deec972b961a8e5cb062ac75db9904806b969ca1c1d7b3ab99ff8ef90cd",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/_quest/ms810001_questdata.user.3",
+     "sha": "4922c126afbcbef5aacf292216d774e3febc47b4658cac03711ddbfd1535a457"
+    }
+   ],
+   "delta": [
+    0,
+    188
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/bosszakolayout_110014.user.3",
+   "sha": "119f2151576dbfef4c749c993920ae680e7b4bd91f62fd5e8fc0daaf4ad492df",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/bosszakolayout_810001.user.3",
+     "sha": "78bb1b290df0369607a2f578d2ebea1b82517f1a67fb0818252e1558224f316c"
+    }
+   ],
+   "delta": [
+    188,
+    91
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/ms110014.pfb.18",
+   "sha": "aafd9dd6d8c63c10a9a80f88d57994c7b466a4cdc3c3a0a21147d2140f2532f6",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001.pfb.18",
+     "sha": "e479bce78a3357bc7c7fd4a5d386faf334485efcb318757b6abc09fbeb4849f4"
+    }
+   ],
+   "delta": [
+    279,
+    60
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/ms110014_addmsdata.user.3",
+   "sha": "97f7d2d7ddfb2473c1d3c5c3a10b0db9b7356224e2be6bc8a08209b685dcfb9a",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001_addmsdata.user.3",
+     "sha": "ead662b37045bd5e08a77dd9b1ee271cf5879bd0d6fed0d1f266cee166adde67"
+    }
+   ],
+   "delta": [
+    339,
+    27
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/ms110014_msdata.user.3",
+   "sha": "d6a87dccac0e7bb333db90a06deeba61ee419393e4b433db0f8b688832a348ae",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001_msdata.user.3",
+     "sha": "2b3b90e17482f2cab6b425235c9531cafddfd4df91c74702e4d2e9d2e09991a2"
+    }
+   ],
+   "delta": [
+    366,
+    92
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/ms110014_obdata.user.3",
+   "sha": "761f2185c92b7f64c7f4d6594398f9ad8735a096d4270a17017c8a8bc01fe0f0",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/ms810001_obdata.user.3",
+     "sha": "e29b9ae0f264e68a0bad56d40942efd169c3df3c90a6df39222a79651f0e1bda"
+    }
+   ],
+   "delta": [
+    458,
+    35
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/objective00/_fsm/ms110014_ob00_fsm00.fsmv2.41",
+   "sha": "c507f41191278a838a7547dbb6e0271737e81d820c14590c37c78efc8a90f5a1",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/_fsm/ms810001_ob00_fsm00.fsmv2.41",
+     "sha": "c507f41191278a838a7547dbb6e0271737e81d820c14590c37c78efc8a90f5a1"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/objective00/_fsm/ms110014_ob00_restorefsm.fsmv2.41",
+   "sha": "b272d07944948068af6fe0b7adc377714d38ce16fc428b5539986a50cd22bf7a",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/_fsm/ms810001_ob00_restorefsm.fsmv2.41",
+     "sha": "b272d07944948068af6fe0b7adc377714d38ce16fc428b5539986a50cd22bf7a"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/objective00/_zone/ms110014_ob00_col.cset.6",
+   "sha": "f2dd53b37b2adaefe067ca8340c069ee61d85b03694cc12b8a0dc116961ff0a8",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/_zone/ms810001_ob00_col.cset.6",
+     "sha": "f2dd53b37b2adaefe067ca8340c069ee61d85b03694cc12b8a0dc116961ff0a8"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/mission110014/objective00/ms110014_ob00.pfb.18",
+   "sha": "20b876266dc302360b28627f0185915ab71c3cdcb3b983351730240cfdc8bb9c",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/mission810001/objective00/ms810001_ob00.pfb.18",
+     "sha": "7142001bcd67dce308447796db19699ce78af0b82d7ce9007f676d2e73117837"
+    }
+   ],
+   "delta": [
+    493,
+    71
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em0070/00/data/em0070_00_param_actiondictionary.user.3",
+   "sha": "485b1fd60ef6df402d85219bd510b1179cd8594040f71484206bcefc23043042",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/enemy/em0070/00/data/em0070_00_param_actiondictionary.user.3",
+     "sha": "89dc0498e58d44298e9d66b52f8105b733f904d830b004b858902a826239bbfc"
+    }
+   ],
+   "delta": [
+    564,
+    495
+   ]
+  }
+ ],
+ "scripts": [
+  {
+   "path": "reframework/data/offline_lab_quests/nerscylla_clone.json",
+   "source": "nerscylla_clone_quests.json",
+   "sha": "797cf84dde2936772d76914f787698667d96f800088863ac953b99a576cca4a6"
+  }
+ ],
+ "delta_sha": "2d29b2cc03587ac5aacbdd1b88ef459c6be30f1a30bcd7670699ea6fce9be917"
+}

@@ -9,7 +9,7 @@
  "files": [
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/emcommonsize.user.3",
-   "sha": "a7d8698ec9e8a74ad920cd5e2e06bc868222725c436ad0128e0a2a4e6cf00554",
+   "sha": "92bc6b4172c169b9487b10339aa529229b9b3ee395661e0a887431edcc83c08e",
    "sources": [
     {
      "game": "beta",
@@ -24,17 +24,19 @@
      "sha": "4dffcedccb24370ed7ccd214f9909c09228607b927d8091439ff98663e754be3"
     }
    ],
-   "upgrades": [
-    "3cc7570b3846c5f7b52d8457a983a96ad043f5b8ce3754514a085bb5510a1fc9"
-   ],
    "delta": [
     0,
-    99
+    129
+   ],
+   "upgrades": [
+    "3cc7570b3846c5f7b52d8457a983a96ad043f5b8ce3754514a085bb5510a1fc9",
+    "a7d8698ec9e8a74ad920cd5e2e06bc868222725c436ad0128e0a2a4e6cf00554",
+    "2f06dfd6bc7db9673b8620df81e29508e6c18b3b68f38191312a401c68ef952f"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/emcommonrandomsize.user.3",
-   "sha": "e91cae018b4f3457387d226382a581143d49ca4ec85551ddbaabd36df7978e7e",
+   "sha": "a5705c39259d0d18ba5a55e394a2d1311bf1346ead8f5a0c112dace09a7804d5",
    "sources": [
     {
      "game": "beta",
@@ -49,17 +51,19 @@
      "sha": "be37abc195e3a9d5ca2a4ad69062ce380e785d50edacfd755313ab635fe0afc3"
     }
    ],
-   "upgrades": [
-    "8f93ad18c111dc39a588d6267f6b7c8eb851f97ec5916f633792d02c320b2cab"
-   ],
    "delta": [
-    99,
-    557
+    129,
+    748
+   ],
+   "upgrades": [
+    "8f93ad18c111dc39a588d6267f6b7c8eb851f97ec5916f633792d02c320b2cab",
+    "e91cae018b4f3457387d226382a581143d49ca4ec85551ddbaabd36df7978e7e",
+    "b4978bd8841c7387fe0807294630c14e7dbc810ad2711f58eb639f39b32e243f"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/enemydangerdata.user.3",
-   "sha": "b56398846b4f0c28653ee33cae6645abae7f04822aaf9a6f8fd8cc6444843fad",
+   "sha": "eb93e39f9449d97c2497309a49ef62bf6d4568410730eddd14fd18caa118540b",
    "sources": [
     {
      "game": "beta",
@@ -74,17 +78,19 @@
      "sha": "6df519770e9c4e81a1a8a9b853c457de6c8ea179e4d45579e3bcd2edfc49de87"
     }
    ],
-   "upgrades": [
-    "ab0572edbfa6d98c1407001cae818fb49eb1bf1556c728fb89984602ef78cdff"
-   ],
    "delta": [
-    656,
-    252
+    877,
+    353
+   ],
+   "upgrades": [
+    "ab0572edbfa6d98c1407001cae818fb49eb1bf1556c728fb89984602ef78cdff",
+    "b56398846b4f0c28653ee33cae6645abae7f04822aaf9a6f8fd8cc6444843fad",
+    "0513f980bc032de7924473d9a37bcfc9ec4ac0a931e481016d45720dc4dfdfb9"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/enemyweakattrdata.user.3",
-   "sha": "6277ec6e14db78131e8d11536e6cb7b16fd768eac8617690bc09fffd9557848c",
+   "sha": "107c15d1e51b08b317fdb1d127b34ce131a7e249bd0fbe5b27f99166942482e6",
    "sources": [
     {
      "game": "beta",
@@ -99,17 +105,19 @@
      "sha": "02f194acd1b94320f9753d9aae7103f05588ff730c58337ee44f26cd43571b4e"
     }
    ],
-   "upgrades": [
-    "c898c3a9bc049f565bf284c4f0a8c202bf25be4bcf1ec7dfae65c94f14e26b43"
-   ],
    "delta": [
-    908,
-    105
+    1230,
+    153
+   ],
+   "upgrades": [
+    "c898c3a9bc049f565bf284c4f0a8c202bf25be4bcf1ec7dfae65c94f14e26b43",
+    "6277ec6e14db78131e8d11536e6cb7b16fd768eac8617690bc09fffd9557848c",
+    "3d715b0bdd66c140540b93636930231018f7aa8a2dc63671f91f83a2cdce7b13"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/emparammouthpositioning.user.3",
-   "sha": "37cb89486c764ecf2b39957297a3a580b9e97edfaffb09bdf8a68b656f729d39",
+   "sha": "fca0ab62211b580feef67bf0667487d4619aaaa3514461afbac6420ae655bab5",
    "sources": [
     {
      "game": "beta",
@@ -124,17 +132,19 @@
      "sha": "20fb0974db5c1a6854578edb25e86a24b745e831ecb4832113d9571eb6314cc5"
     }
    ],
-   "upgrades": [
-    "d3c4cfee4aedb8bf8df2f836cf6fd0fccfd43df1d7dc22dc104b9cf22f8c6089"
-   ],
    "delta": [
-    1013,
-    109
+    1383,
+    154
+   ],
+   "upgrades": [
+    "d3c4cfee4aedb8bf8df2f836cf6fd0fccfd43df1d7dc22dc104b9cf22f8c6089",
+    "37cb89486c764ecf2b39957297a3a580b9e97edfaffb09bdf8a68b656f729d39",
+    "04f262cb7ada82a04ac200d7e3e8ca29e9fda0e787565d4f51977a095e194142"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/emparamcombatemconditionpreset.user.3",
-   "sha": "0bf0a72a371b0e67b66089b4fbad271ab871ec5143d55d88836eb25c519fe08c",
+   "sha": "4a23b47fa784bc145ed46220ea9e89f8500c386b209977a4d6128469f6a8d1cc",
    "sources": [
     {
      "game": "beta",
@@ -149,17 +159,19 @@
      "sha": "6a0db9528a71b0bb13f99956036a48dba21284738988735ca69a7e76f2926c72"
     }
    ],
-   "upgrades": [
-    "23c9ef7ddea8cfa055c5ad590a9e35a2e4ed22ecc9a1626a2a53d018a9a32f81"
-   ],
    "delta": [
-    1122,
-    104
+    1537,
+    177
+   ],
+   "upgrades": [
+    "23c9ef7ddea8cfa055c5ad590a9e35a2e4ed22ecc9a1626a2a53d018a9a32f81",
+    "0bf0a72a371b0e67b66089b4fbad271ab871ec5143d55d88836eb25c519fe08c",
+    "0743edb7633cb11efbb1eb2f91706bf99353ae9aff4d635c05676d4f1bd01e9b"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/enemyindividualcommondata.user.3",
-   "sha": "dd2eb4b8f7798a87767a3999b186f4869ba5274ce0b81629641e5f3e979ca713",
+   "sha": "80bfb70387619d15c177d39b19f045321c47729b9230517a052fe8771d344a43",
    "sources": [
     {
      "game": "beta",
@@ -168,17 +180,20 @@
      "sha": "5657c456dea92c51a44805ec78ee09633ad963bb81581c6aa46556579a3e3482"
     }
    ],
-   "upgrades": [
-    "84112ca457f94f46e73dac85dd2c4643a85b28fae8c605bd508f4bbc262cbc23"
-   ],
    "delta": [
-    1226,
-    1029
+    1714,
+    1164
+   ],
+   "upgrades": [
+    "84112ca457f94f46e73dac85dd2c4643a85b28fae8c605bd508f4bbc262cbc23",
+    "dd2eb4b8f7798a87767a3999b186f4869ba5274ce0b81629641e5f3e979ca713",
+    "a77e81cff835dd2c89154976bf4197f995fa9b756f32e7bbadacbc5260c0fcbe",
+    "78010f393f2bff534f05ebb4ce89210ecb708792a0aa2b730ff5865ca60a7677"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/data/emparambadcondition2.user.3",
-   "sha": "8ff4c7aa8f9c1468541a1aa5d870ad7de2e94cb72ea71651d3e8f2e4996910e5",
+   "sha": "e7d30a88365a48971056d47df255ba6387195c9d0ffe43f0c31f98c0fb159b5d",
    "sources": [
     {
      "game": "beta",
@@ -193,17 +208,20 @@
      "sha": "30d7d23a3ca16e00668c4efb1f5f4c449e1b1e1026d7ed422fe6df30c5276a53"
     }
    ],
-   "upgrades": [
-    "ea43bbd5900797d98b00dcec1f65b886f8a87e9a68d0f5cb6d1573b7bfd4c595"
-   ],
    "delta": [
-    2255,
-    788
+    2878,
+    1140
+   ],
+   "upgrades": [
+    "ea43bbd5900797d98b00dcec1f65b886f8a87e9a68d0f5cb6d1573b7bfd4c595",
+    "8ff4c7aa8f9c1468541a1aa5d870ad7de2e94cb72ea71651d3e8f2e4996910e5",
+    "43a4c9a1683e17324e7a8dccf7545048acd9bad62064494805bfdfc80b8ff749",
+    "5d3a1c2974583fd45a753e18ee2f0619a6acaead66c898565d0f314ce18cbce6"
    ]
   },
   {
    "path": "natives/stm/gamedesign/common/enemy/enemyrewarddatasetting.user.3",
-   "sha": "c0ff4c3ffedb482621595acce09993f88acfff18a99d9f1380e2d550976d153a",
+   "sha": "b3d9c7d79a755353e0d27e42b59136921088f43999cf6231fbceb57761c1b25a",
    "sources": [
     {
      "game": "beta",
@@ -218,17 +236,19 @@
      "sha": "fa5b3393c0caf33a0c1a91df68dc81271a963020423f01aef631e7ca4f9392de"
     }
    ],
-   "upgrades": [
-    "019f18862dad1f8ea705eae1498b4e7737ff3e601b93b8b8af1e8482607dc258"
-   ],
    "delta": [
-    3043,
-    423
+    4018,
+    379
+   ],
+   "upgrades": [
+    "019f18862dad1f8ea705eae1498b4e7737ff3e601b93b8b8af1e8482607dc258",
+    "c0ff4c3ffedb482621595acce09993f88acfff18a99d9f1380e2d550976d153a",
+    "a225ba18ab2d0dd64512fcac150b3dc78d07a032c9b7cff22dce058139435bbf"
    ]
   },
   {
    "path": "natives/stm/gamedesign/catalog/trial_mr01/data/enemypackagelist_mr01.user.3",
-   "sha": "bceeb3c1883a009cb9f443c8f37c179f8b763316b9fc6d5b96e9d1f3ceaa8ce3",
+   "sha": "2de92e27eb3c5d858082009a4de88931a85caa7ec88a4b0227f33c2cc6278f91",
    "sources": [
     {
      "game": "beta",
@@ -237,17 +257,19 @@
      "sha": "88447bde7c4a234f0057d10c67f0b80bdcdd115a48ef93c509c397c075207d79"
     }
    ],
-   "upgrades": [
-    "8684d2a3ef9112a89810a047e506a82c4dc61c400aa4b8078ec80449909864f4"
-   ],
    "delta": [
-    3466,
-    819
+    4397,
+    1110
+   ],
+   "upgrades": [
+    "8684d2a3ef9112a89810a047e506a82c4dc61c400aa4b8078ec80449909864f4",
+    "bceeb3c1883a009cb9f443c8f37c179f8b763316b9fc6d5b96e9d1f3ceaa8ce3",
+    "05e6ef75200ab7c33fc5a04c8e43c899c0f06b1fa3dcc41f9ad9cdd149f84d38"
    ]
   },
   {
    "path": "natives/stm/gamedesign/enemy/commondata/stageresident/list/enemyappearancestagedata.user.3",
-   "sha": "a46117fa9a1853c3919c385a939ac6e55509461fa72a50d537e32b543e4a3421",
+   "sha": "4730d0bc42aa50bafa2cb76b099d65f230baee5569992fdbb31884bc80bfe0af",
    "sources": [
     {
      "game": "beta",
@@ -262,12 +284,15 @@
      "sha": "62afd1403c0d66465eae088b6808b91ec1ed1f9e25a4ed3a8b586b3376e69d8a"
     }
    ],
-   "upgrades": [
-    "d857923416fc961f039704c3238bc59d34f7a3b0d2a75dcc7236144cf74f215f"
-   ],
    "delta": [
-    4285,
-    72
+    5507,
+    102
+   ],
+   "upgrades": [
+    "d857923416fc961f039704c3238bc59d34f7a3b0d2a75dcc7236144cf74f215f",
+    "a46117fa9a1853c3919c385a939ac6e55509461fa72a50d537e32b543e4a3421",
+    "9869037a502c3a46dfe39a7ffac36e659cdfcda3a43f89fd480e8763fa627e28",
+    "728a25d40a0532f9a0edc5e65d1e1718fe089646cfbd456b3c96ac7aea6454ff"
    ]
   },
   {
@@ -282,15 +307,15 @@
     }
    ],
    "delta": [
-    4357,
+    5609,
     41
    ]
   },
   {
    "path": "natives/stm/sound/wwise/bgm_resident_ev.sbnk.1.x64",
-   "sha": "1dc3cc2ff66322b1c44c63214b6b13624c372bdd4021af8ad73ce71cce0af4df",
+   "sha": "f360adb6b436cef70bc847b8861bf3f3f08bd69eab47dfeb94055d9ee69a683e",
    "insert": {
-    "position": 1024,
+    "position": 1336,
     "pak": "re_chunk_000.pak",
     "ranges": [
      [
@@ -312,9 +337,29 @@
       "ccf49c4766a0bfb33d59f2135bcd01a000f4517c1aa634e225369812758ce8ad"
      ],
      [
+      11914246900,
+      10102565,
+      "e038e3078710fc316c415f706ec69a3b7af778882e3167214220f6677b3fa011"
+     ],
+     [
       11924455621,
       7010869,
       "03edb66722cfb75c7212dcd06b239ae4720734aa0b38d3bc7d2498468dc07a43"
+     ],
+     [
+      11944392437,
+      21175,
+      "6908ae6df6b8002cf99dbabe5131da123fe9d9176dc394de38329f19eb95b550"
+     ],
+     [
+      11945837745,
+      8921071,
+      "1f8a20ff6f203a08ca7deb2dc900daf4b327071099e3eb6e47542ba8b469a876"
+     ],
+     [
+      11955081102,
+      5020013,
+      "28eba68d4abe41e91b1a3a54269e852d51345cd6bf1484ba6ec1b6356678561b"
      ],
      [
       582799772,
@@ -351,9 +396,20 @@
       "re_chunk_000.pak.patch_012.pak"
      ],
      [
+      5042680976,
+      8327528,
+      "8d270086bb02885512d3389781819ebc24682298fe3d80dd93dbe2f09fd8d6b7",
+      "re_chunk_000.pak.patch_012.pak"
+     ],
+     [
       12122466344,
       9560837,
       "14b5323cf0e910b89cf10fb865b1aee0159503da47ffb2652c567af21134cb09"
+     ],
+     [
+      12154607186,
+      4461135,
+      "567ae34311f6895ae9ee7dd52318135c299b180a7e5c7ba41556b75e85185ed7"
      ],
      [
       12184640330,
@@ -361,14 +417,37 @@
       "ba776fd69951ff65d24ee30015c14c7bbe704493430f6502c2bf1785cb6d1695"
      ],
      [
+      5067562388,
+      503174,
+      "641ba48a52cae39d56c523dfdad8c97d42822149b8a0de1d2dcd6097f8ee17d7",
+      "re_chunk_000.pak.patch_012.pak"
+     ],
+     [
+      5068065562,
+      503,
+      "84995b76a7f1cdda69568fc9f6323c2cf2a5e91069cc6ade1165096792b8a0ab",
+      "re_chunk_000.pak.patch_012.pak"
+     ],
+     [
       12216500239,
       7804709,
       "00b93ad6dc856cfe902d50f61e2243cc0cf03495ffe03b0518f9321948b83cce"
      ],
      [
+      12274318983,
+      8601782,
+      "67205ec2f89f9ebc76f2b4df38cb0fd4a0a79b489c4bc511e6f27490cb7c1a64"
+     ],
+     [
       12288265551,
       8370429,
       "9fe6d4c76d3ecc785e07a4e4f8efcae6067e53dfd274e615c60f6fb45bc20701"
+     ],
+     [
+      5068066065,
+      887218,
+      "b13440d2136c1e8816ee98a4c6f4228cc31679c61a137e724632806a113a95f1",
+      "re_chunk_000.pak.patch_012.pak"
      ],
      [
       13757615,
@@ -385,6 +464,11 @@
       "re_chunk_000.pak.patch_012.pak"
      ],
      [
+      12372573448,
+      9611542,
+      "bff0095ffbcd65957d07522b259358bb2e0ed1f55b5b1f32b2fe118afdb4824f"
+     ],
+     [
       4524478458,
       9908534,
       "005798031f918e779e7d7798aa029f7a657bc9d47bdd089d6628ea4a6e4aa7e4",
@@ -394,6 +478,11 @@
       12411807614,
       10815602,
       "b1659ece80c453fda760cde10fe06e6e61046c3318ea4357fb2efe1d450fae8b"
+     ],
+     [
+      12430145650,
+      11400770,
+      "abb2f927ba551085d708e58942209154cc56a3716a13bad256020f92ce85d4a4"
      ],
      [
       12441777652,
@@ -409,6 +498,11 @@
       12529162400,
       9421104,
       "526461d08dd6fb0aa4183cf21f3fcc3056891624949360282a4176c94dd18713"
+     ],
+     [
+      12557800978,
+      9602826,
+      "fe2b417a949ab2c73f3b6d2be50d3ab9ceb2cb0b3da34881a2505b8b2a9dc627"
      ],
      [
       4561070812,
@@ -505,6 +599,11 @@
       "030e603f76744bb30be46e21492bcf0fd84a68c4f785b260080b457c4c3889fb"
      ],
      [
+      13034350188,
+      6910798,
+      "ca7e2c462eac3d7c76882f5bcd04f53fdcd3049094d7d3e3e0375e3457f2cc43"
+     ],
+     [
       13043508835,
       10289527,
       "59f3a6264af7b7cc4e568bb945096dbb13cfdc2bea94ac867d0a1f2edfa90b52"
@@ -524,6 +623,16 @@
       }
      ],
      [
+      13088333041,
+      6173499,
+      "08c56e69d73d27faa49735224da8bddc71b78389c33ba6ad6963264926f7f821"
+     ],
+     [
+      13114572140,
+      6980453,
+      "258229ef449110e19bd69c6a2f906ec40fb9c986e082c794d13c255a0b36be05"
+     ],
+     [
       13172872975,
       9448505,
       "ec5473ad6c672f4bb62b8caf55e4fbf189973a5af9d97207a5e3c8111d085594"
@@ -533,6 +642,17 @@
       8018354,
       "8d935e43a9bc944032afb67effcaaa36da78578b47e33370733761c46b99f03e",
       "re_chunk_000.pak.patch_010.pak"
+     ],
+     [
+      5113847682,
+      5914236,
+      "c2180e8407619df27d4cc4fc231e02b4898e50edf908eacee636af859f8974ed",
+      "re_chunk_000.pak.patch_012.pak"
+     ],
+     [
+      13268347745,
+      12002855,
+      "a318de1f41061ef992575ec8bafc06cfc8d16dc539967c5d84e7c492cd7f77ff"
      ],
      [
       13280350600,
@@ -554,9 +674,24 @@
       "re_chunk_000.pak.patch_010.pak"
      ],
      [
+      13319315014,
+      8942242,
+      "55616c5c3ba412239e3e89b049b5d2cb6cac1f0516b0ff2bd1f25a67681ee195"
+     ],
+     [
       13353951691,
       7796291,
       "2b54bfc4488fbd35b91f52d565e0b79fa110f87f27e1a221ade1d19be87b0010"
+     ],
+     [
+      13373482798,
+      13045310,
+      "4278863fbc28e633442ec41243c2f3d849a5f4f7f6b610558f1504998de7baf2"
+     ],
+     [
+      13411363020,
+      6637696,
+      "483d78a48259031e2a10899ec2815488f2961a18e4a07f1f4f61e3ec8214e574"
      ],
      [
       13418000716,
@@ -575,6 +710,12 @@
       13457698218,
       10707829,
       "a1981993c5b79fe726709ee8a5b4e1e5c84b71cd5cfe0d5cdb94bb99cd7196fd"
+     ],
+     [
+      5120320225,
+      3852295,
+      "ad64ef96b09284aa77086c7bbdc12518939fc1ec584861e7654a13e4dc3c7dc1",
+      "re_chunk_000.pak.patch_012.pak"
      ],
      [
       104033673,
@@ -612,6 +753,12 @@
       13580693188,
       6277761,
       "02be04dcb33bc222e330517aea7483c07da2abaa942db1e567b09ec821374342"
+     ],
+     [
+      5138081917,
+      1109320,
+      "60c45e3e70aa747b96cc93e09c8ec910223d22f97a8bb5f68754f73bcf360199",
+      "re_chunk_000.pak.patch_012.pak"
      ],
      [
       13619803885,
@@ -731,9 +878,19 @@
       }
      ],
      [
+      14016565304,
+      8839168,
+      "e9f2d405bb9f69522980fce5279b5bb30e539c5041cbc9c229c669b182659c68"
+     ],
+     [
       14025404472,
       3801660,
       "745f1d0048c38595ec3f41d92479ff6acd629a3d719f784edbfde83cbd087024"
+     ],
+     [
+      14079669671,
+      6250030,
+      "e81d7c5eb7dd70cbdc520fcf1296e6e6ebded409d1954115a7795799a5fb8ae4"
      ],
      [
       796608240,
@@ -761,6 +918,12 @@
       14174475885,
       6340225,
       "288fd962a1af15e286c5443351a5a13efad05de35bec481d0d7450559a4af61b"
+     ],
+     [
+      5164103967,
+      3111861,
+      "776f1eb58a3459abfc1edd6b65b94987714494d44bf97d84c23d9fa4b24ebf97",
+      "re_chunk_000.pak.patch_012.pak"
      ],
      [
       195288831,
@@ -812,12 +975,14 @@
      "sha": "3e32883cca814589b1228ab675e8de37d2064034813af13e439265cb7841905e"
     }
    ],
-   "upgrades": [
-    "55e2b0d001cc13d1811ccd186564262d65bcf9c7d10011bab3e91c549c78551c"
-   ],
    "delta": [
-    4398,
-    3857
+    5650,
+    9858
+   ],
+   "upgrades": [
+    "55e2b0d001cc13d1811ccd186564262d65bcf9c7d10011bab3e91c549c78551c",
+    "1dc3cc2ff66322b1c44c63214b6b13624c372bdd4021af8ad73ce71cce0af4df",
+    "d418591a7de9090c5bcf36e867aac8dbd0a4d0b0fd05e64c89f225c537c19908"
    ]
   },
   {
@@ -1036,7 +1201,7 @@
     }
    ],
    "delta": [
-    8255,
+    15508,
     33
    ]
   },
@@ -1052,7 +1217,7 @@
     }
    ],
    "delta": [
-    8255,
+    15508,
     33
    ]
   },
@@ -1068,7 +1233,7 @@
     }
    ],
    "delta": [
-    8288,
+    15541,
     29
    ]
   },
@@ -1084,7 +1249,7 @@
     }
    ],
    "delta": [
-    8317,
+    15570,
     228
    ]
   },
@@ -1100,7 +1265,7 @@
     }
    ],
    "delta": [
-    8545,
+    15798,
     213
    ]
   },
@@ -1193,7 +1358,7 @@
     }
    ],
    "delta": [
-    8758,
+    16011,
     31
    ]
   },
@@ -1360,7 +1525,7 @@
     }
    ],
    "delta": [
-    8789,
+    16042,
     65
    ]
   },
@@ -1376,7 +1541,7 @@
     }
    ],
    "delta": [
-    8854,
+    16107,
     28
    ]
   },
@@ -1392,7 +1557,7 @@
     }
    ],
    "delta": [
-    8882,
+    16135,
     66
    ]
   },
@@ -1614,7 +1779,7 @@
     }
    ],
    "delta": [
-    8948,
+    16201,
     164
    ]
   },
@@ -1642,7 +1807,7 @@
     }
    ],
    "delta": [
-    9112,
+    16365,
     61
    ]
   },
@@ -1658,7 +1823,7 @@
     }
    ],
    "delta": [
-    9173,
+    16426,
     92
    ]
   },
@@ -1674,7 +1839,7 @@
     }
    ],
    "delta": [
-    9265,
+    16518,
     113
    ]
   },
@@ -1690,7 +1855,7 @@
     }
    ],
    "delta": [
-    9378,
+    16631,
     54
    ]
   },
@@ -1706,13 +1871,13 @@
     }
    ],
    "delta": [
-    9432,
+    16685,
     102
    ]
   },
   {
    "path": "natives/stm/gamedesign/stage/st103/layout/loaded/enemy/pointgraph/st103_enemysleeplayoutlist.poglst.0",
-   "sha": "92aad048628aae40a1fd30f0bd2ac068ed0f87d94a6f17284eee1fc576bd1089",
+   "sha": "b5e9ffabe705fedafcf68159a287a9665ee03fe11b82c0a14e56f517c907a9ea",
    "sources": [
     {
      "game": "beta",
@@ -1722,13 +1887,16 @@
     }
    ],
    "delta": [
-    9534,
-    69
+    16787,
+    78
+   ],
+   "upgrades": [
+    "92aad048628aae40a1fd30f0bd2ac068ed0f87d94a6f17284eee1fc576bd1089"
    ]
   },
   {
    "path": "natives/stm/gamedesign/stage/st103/layout/loaded/enemy/pointgraph/st103_enemystrolllayoutlist.poglst.0",
-   "sha": "bc7b940a2edb1a09e495c4380118a0d047ed107d57502843a4e9fd33dfaf1c8e",
+   "sha": "26d970e7bb3fd607c46a0d7dab43624b295f2bcffdc8ebdb03f6b2d4326b5796",
    "sources": [
     {
      "game": "beta",
@@ -1738,13 +1906,16 @@
     }
    ],
    "delta": [
-    9603,
-    92
+    16865,
+    102
+   ],
+   "upgrades": [
+    "bc7b940a2edb1a09e495c4380118a0d047ed107d57502843a4e9fd33dfaf1c8e"
    ]
   },
   {
    "path": "natives/stm/gamedesign/stage/st103/layout/loaded/enemy/pointgraph/st103_enemyuniquelifelayoutlist.poglst.0",
-   "sha": "36d179f7bbdfce49c99c2030c4a1f119d7895e0149775698c595107b448d6faf",
+   "sha": "af0f2d67a8e38eba7f43c4bcf38800dc4f99b0126c68ee90103e08b16cbd214c",
    "sources": [
     {
      "game": "beta",
@@ -1754,8 +1925,519 @@
     }
    ],
    "delta": [
-    9695,
-    83
+    16967,
+    93
+   ],
+   "upgrades": [
+    "36d179f7bbdfce49c99c2030c4a1f119d7895e0149775698c595107b448d6faf"
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em0154/00/action/em0154_00_actionid.user.3",
+   "sha": "c837599137a9ba0930d1dd7aad0b6f8c319ac1818240e0d70945cdab2ada2f07",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em0154/00/action/em0154_00_actionid.user.3",
+     "sha": "c837599137a9ba0930d1dd7aad0b6f8c319ac1818240e0d70945cdab2ada2f07"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/stage/st103/layout/loaded/enemy/pointgraph/st103_enemycombatareamovelayoutlist.poglst.0",
+   "sha": "eede675c48126704e394b48b8eb8295f31a28f51c6490c3963365b6fb9fbf14c",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/stage/st103/layout/loaded/enemy/pointgraph/st103_enemycombatareamovelayoutlist.poglst.0",
+     "sha": "e1bb34d951106bad8db4b9f7e0411070f836172eedf777588cb38915e4ab9097"
+    }
+   ],
+   "delta": [
+    17060,
+    52
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/stage/st103/layout/loaded/enemy/pointgraph/st103_enemyroutecracklayoutlist.poglst.0",
+   "sha": "48f947e79c66ea1151dcc91a4c01ae66c19aa0d07430e9b5a23f97d7dea63497",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/stage/st103/layout/loaded/enemy/pointgraph/st103_enemyroutecracklayoutlist.poglst.0",
+     "sha": "a8c3272272318f8ac23d11ba11bc38c77eb4fe7b73b1ed7eb85cadff4302cefd"
+    }
+   ],
+   "delta": [
+    17112,
+    226
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/commondata/data/emparambadconditionpreset.user.3",
+   "sha": "9d3144064f697d6a94b70c90c5877a39ec084fdd3c9b15157a39b78814b694ad",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/data/emparambadconditionpreset.user.3",
+     "sha": "57440d2e0b70b02c548b4c0a0e667169f72ba7e8ba8a643993752b807ef9a187"
+    }
+   ],
+   "delta": [
+    17338,
+    668
+   ],
+   "upgrades": [
+    "06482d82199bad318ac38e7f53081caeb28c94f8dc3950fe4959c380d7a54b74"
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/gui/common/_userdata/updatenoticedata.user.3",
+   "sha": "ad916fc98c35dffe147463a1d6a67d88267bcdafc8d7c71a25710a8d589eb113",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/gui/common/_userdata/updatenoticedata.user.3",
+     "sha": "cf12103dadf5e358a164e2d3900292784a8f28861a74398ca65548027ae03d1e"
+    }
+   ],
+   "delta": [
+    18006,
+    25
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/text/enemynamehidedata.user.3",
+   "sha": "6fd95f701c0af83d5d5564a23b5c4a826b517eccd55caf181c394bf7dd3148dc",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/text/enemynamehidedata.user.3",
+     "sha": "045ca09cacf2193c7a787c645d8392e479fd9dc1c9c303bc80c06f6e3d3ea9de"
+    }
+   ],
+   "delta": [
+    18031,
+    46
+   ],
+   "upgrades": [
+    "19e87f1fffda5b634a1c676605e7b8be76d8f441fbb9c438ae80376cee70637b"
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/commondata/data/emcommondifficulty2.user.3",
+   "sha": "7b0d796c84558fa4be149f55c905014ed41ee1b6560b9a4f2cb1759e4d9162e3",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/data/emcommondifficulty2.user.3",
+     "sha": "1cceb2f25256f153334ce622c5192b34d8a87297529a7e74aced10236ae3f66b"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/data/emcommondifficulty2.user.3",
+     "sha": "c27d488d9135d0c12b38516785af23b4194af5d734f2114fc98e9c61c94f743c"
+    }
+   ],
+   "delta": [
+    18077,
+    1419
+   ],
+   "upgrades": [
+    "bf58c267d43de9ea8dc1acbb8cd2f5aa6954bec13eb2693a72a32b4e0b3f1aa3"
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/text/mission/mission903000.msg.23",
+   "sha": "3754c397bca7f8cb79a9e2592d82dd070cfd632a1fa991adec58721971e016ae",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/text/mission/mission903000.msg.23",
+     "sha": "3988c096c8007f31623527004b3456231f6046d2217d9b8a27a533307f85a050"
+    }
+   ],
+   "delta": [
+    19496,
+    15321
+   ],
+   "upgrades": [
+    "c9f6c49ec55c4696dd7296feeb6a36a61930b3d0d2593ff019cd82856f9ae651"
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/commondata/data/emcommondifficultyzako.user.3",
+   "sha": "0fbb51869f873add13dba4d76021bacb24accdb1fe5a8a590001665564677031",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/data/emcommondifficultyzako.user.3",
+     "sha": "0100d7bd48ea49c10475639a18a7ef9e0500dd09a36a0243a8f25d261eec3af6"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/data/emcommondifficultyzako.user.3",
+     "sha": "89287e1fb681652cb17e91b1f27924141b9a07830d82e65a17827a08842fa1ca"
+    }
+   ],
+   "delta": [
+    34817,
+    65
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/stage/st101/layout/loaded/animal/pointgraph/st101_animalcontextlayoutlist.poglst.0",
+   "sha": "d29a8f78c09f9362d0ecc8c0fba7f476585dc2fc45b5d957b5e89b1fac80424d",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/stage/st101/layout/loaded/animal/pointgraph/st101_animalcontextlayoutlist.poglst.0",
+     "sha": "a33c908506689a71e0b1a7d449a668c7961f4a88e86f48dddd8f89f03c22cfea"
+    }
+   ],
+   "delta": [
+    34882,
+    70
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/stage/st101/layout/loaded/animal/pointgraph/st101_animalbasecamplayoutlist.poglst.0",
+   "sha": "b46a688cb0d23f2c38a3e434dd7572020104766d44c18f79b51a6abc6e732532",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/stage/st101/layout/loaded/animal/pointgraph/st101_animalbasecamplayoutlist.poglst.0",
+     "sha": "6dec24bdbf19b776f0247447505b6030580d6b32e986ff04a7712e160e7298b7"
+    }
+   ],
+   "delta": [
+    34952,
+    216
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/catalog/trial_mr01/data/npcemcommonpackages_mr01.user.3",
+   "sha": "30f23b1bb8617af11359b0cb4a26dda75f4e004bce8e8385d55634b9c4981d02",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/catalog/trial_mr01/data/npcemcommonpackages_mr01.user.3",
+     "sha": "a3ad903269c47fa63cf7505b7601dd741071d00c4e7d4a611259bcf828456d3f"
+    }
+   ],
+   "delta": [
+    35168,
+    290
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em0162/00/data/em0162_00_param_parts.user.3",
+   "sha": "c79bca51770ac51e7e76afeb526b5836a73b3065ea3a4221e5823bb3efe914be",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em0162/00/data/em0162_00_param_parts.user.3",
+     "sha": "f37a8c7562e2735f4c477324b54c1ad80b7a59b29d3097a9e6573f1c588d7d36"
+    }
+   ],
+   "delta": [
+    35458,
+    600
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0162_00_emcommondata.user.3",
+   "sha": "2b524aa1f182d2279852ee1e2de6fb288bc75b4ce6fd0f30c3641f1dc48cb194",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0162_00_emcommondata.user.3",
+     "sha": "8c17bee6f369cb3470e059e3c1a5702cd0f7bd9e381a29a058108c2c96e35be3"
+    }
+   ],
+   "delta": [
+    36058,
+    49
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0162_00_empartsdata.user.3",
+   "sha": "b48bbed05b164789c47f7ffc1daea22b1a4421bddad8e6c49ee6e00396083d20",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0162_00_empartsdata.user.3",
+     "sha": "b032aad26af60403eb34bc3b5cc9303fbe134537aafd2f50e0a853e62e5a8183"
+    }
+   ],
+   "delta": [
+    36107,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0162_00_partnerlotterytable.user.3",
+   "sha": "c0dbf52a642bdd7155cf0275c54d660a6e87c0dc3a008b35d4a5e67c8cecbb18",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0162_00_partnerlotterytable.user.3",
+     "sha": "a411df09a87a4375eb648ae5d57e624015e7610aeb3cb155689a106704f5bcf7"
+    }
+   ],
+   "delta": [
+    36147,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em0161/00/data/em0161_00_param_parts.user.3",
+   "sha": "caf34583f2f935fceeffac768deae55fe2a3e347e9c4883a5759e426a132a201",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em0161/00/data/em0161_00_param_parts.user.3",
+     "sha": "f82585a5aa09b077c8cb2f84743d48a063f8b67aa175f2f40e9a475f3165928c"
+    }
+   ],
+   "delta": [
+    36187,
+    427
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0161_00_emcommondata.user.3",
+   "sha": "f8bd3cd35188f99da7eb97f332699ce490292b11b729e453d86dd3d93cdd3371",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0161_00_emcommondata.user.3",
+     "sha": "020accf3b2d2e3db6ae81e8ac99790a9dab325b61e74a3c113b971f5bc3922bf"
+    }
+   ],
+   "delta": [
+    36614,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0161_00_empartsdata.user.3",
+   "sha": "6401d1e51bb257f4dc8be0acacc89f8ea7d4d15097c49dc7f2bdc5ea76626ad9",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0161_00_empartsdata.user.3",
+     "sha": "f04eec637e96bcc6df66319b707ef2cd95d4d90fcf4d37c1946dafd382547c56"
+    }
+   ],
+   "delta": [
+    36654,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0161_00_partnerlotterytable.user.3",
+   "sha": "5786c30b6c681acfb86b80422768eddfb4b38375644abb810f265473776fe9f2",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0161_00_partnerlotterytable.user.3",
+     "sha": "b4d25131d9d4a4abd95f956ac82fb0baeb0d556f519c70412f8cc06e1a91da18"
+    }
+   ],
+   "delta": [
+    36147,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em0166/00/data/em0166_00_param_parts.user.3",
+   "sha": "fcc8bf76b398c9c6069cb98c6b758cb500534020e7c3d54e6fb7a13a41af6301",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em0166/00/data/em0166_00_param_parts.user.3",
+     "sha": "4f5bb6c57927ac09567c5db27b1b5e907559410e03bbb7124c0accfeb5026418"
+    }
+   ],
+   "delta": [
+    36694,
+    453
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0166_00_emcommondata.user.3",
+   "sha": "5135f7cf37a646da1a5d9c76132f7f0747d9635d384cd7255eec017b4d044799",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0166_00_emcommondata.user.3",
+     "sha": "b8850a57d805f520703e47a46477535d63f08076cb07a6ff38a3923d297d744f"
+    }
+   ],
+   "delta": [
+    37147,
+    55
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0166_00_empartsdata.user.3",
+   "sha": "2771c002c434f7f0f76aec5b0f0b3446259e2ae8c5a3ed3a8d8640bfb39bfd50",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0166_00_empartsdata.user.3",
+     "sha": "5af4426fc1bd6266027bcb47b875699f80f456f885dc592100d41d54dcc8cfaa"
+    }
+   ],
+   "delta": [
+    37202,
+    41
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0166_00_partnerlotterytable.user.3",
+   "sha": "dc5bce2fcbfda3fe7a322ac2c25c28ddac82f8b407b017710ab24c3d9e8656e1",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0166_00_partnerlotterytable.user.3",
+     "sha": "187ca35981a965b492ff5b99b11a7e4fa8f0a34e4e2b2e22370a6e7eb070c118"
+    }
+   ],
+   "delta": [
+    36147,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/commondata/data/emcameraparampacklist.user.3",
+   "sha": "43420bed1e0eae938d402f85b434a461dd7b863afb5b4ada83018f4791f5f666",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/data/emcameraparampacklist.user.3",
+     "sha": "872ffb51d92125ddb8b67f179823be5823e564be9417f6dce0aa42bf19434a4b"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/commondata/data/emcameraparampacklist.user.3",
+     "sha": "844dc0c8cef8f2a2838516d38b8cddae87d2bb0089afdc8e65119656fc6a6a4d"
+    }
+   ],
+   "delta": [
+    37243,
+    292
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/enemy/em1164/50/action/em1164_50_actionid.user.3",
+   "sha": "fdd97cee5dc6414b81c0e34cac115e9c2c9724fb3f69be7c718ff344ca548e1b",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/enemy/em1164/50/action/em1164_50_actionid.user.3",
+     "sha": "fdd97cee5dc6414b81c0e34cac115e9c2c9724fb3f69be7c718ff344ca548e1b"
+    }
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/text/mission/mission903001.msg.23",
+   "sha": "94621ce4cda5112403164b98e048cef0651ddcf0068ef7f4d6f3db6ad3a39487",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/text/mission/mission903001.msg.23",
+     "sha": "3988c096c8007f31623527004b3456231f6046d2217d9b8a27a533307f85a050"
+    }
+   ],
+   "delta": [
+    37535,
+    6303
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/_userdata/_reward/commonrewarddata.user.3",
+   "sha": "69aaf5d2ffc7ceaf929f8495bf87a0b0b450000b474562243c328fbe4925c8cb",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/_userdata/_reward/commonrewarddata.user.3",
+     "sha": "d54256013a851ba91555ad26832db2f6629dee5fcb061ae0657f60bb4a2ea8b6"
+    },
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/mission/_userdata/_reward/commonrewarddata.user.3",
+     "sha": "66e227d590022a6667b993e3a9003bc17770352e46ddd79b556606ed8b677a76"
+    }
+   ],
+   "delta": [
+    43838,
+    286
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/mission/_userdata/_reward/questrewardsetting.user.3",
+   "sha": "975d58e001f981b4a2e7d4bfae906820b79965fe77ca79e8ce221ec5984a8e45",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/mission/_userdata/_reward/questrewardsetting.user.3",
+     "sha": "b044b74c82d1e2e98d5c0868062508953d3985508c3667d949e4aad979aca3c0"
+    }
+   ],
+   "delta": [
+    44124,
+    82
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/common/enemy/enemydata.user.3",
+   "sha": "2bff3768187bb55563f5d26f10984c9fc3669e2d1f71e9331401630435a7d875",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/common/enemy/enemydata.user.3",
+     "sha": "faa0d813a632cfdeffc9d60128665965cda722912b64f123a91b82cdcdd7e78f"
+    }
+   ],
+   "delta": [
+    44206,
+    33
    ]
   },
   {
@@ -1769,9 +2451,12 @@
     }
    ],
    "catalog": true,
-   "sha": "22c5ed50991b597557273975ed6cdbd7fac87bef6f0302d4b3a4673dd83220d0",
+   "sha": "bcd189dde4d39d8e01802257a3a0179b984d141552133fdbd27e2b93e0ccf639",
    "upgrades": [
-    "a4973107fa182e9c9843f9277d758daf011401088534cf97df1fee12adfbc284"
+    "a4973107fa182e9c9843f9277d758daf011401088534cf97df1fee12adfbc284",
+    "22c5ed50991b597557273975ed6cdbd7fac87bef6f0302d4b3a4673dd83220d0",
+    "990af14dad23e615f5a2a088d5b5813946a2b50f6773011cf0c55e60724768ce",
+    "5b36a9e5bf8cb233b4635eb1a1a1da4f04c1948f85bb798616d2775579918021"
    ]
   },
   {
@@ -1785,9 +2470,12 @@
     }
    ],
    "catalog": true,
-   "sha": "8e9b20a5ca4ec96a4b82e9f1009440da407f7a32cd30fc132f49b44b0aad0f1c",
+   "sha": "05dc2e9abda93e5d1c4d40064ce36db0fac30372bb2b7708aea40a2800f6975b",
    "upgrades": [
-    "c7e7fee1fc80cea140235e35fc1efa015176c21f54ee3084d1487b3ea55fa9e0"
+    "c7e7fee1fc80cea140235e35fc1efa015176c21f54ee3084d1487b3ea55fa9e0",
+    "8e9b20a5ca4ec96a4b82e9f1009440da407f7a32cd30fc132f49b44b0aad0f1c",
+    "d718451ee98eea1e0f6bc63016b869daa976098f1c1e05adad8f0e6d806b2410",
+    "9bba97dc4bb4366e9c3cdf06d222d0e4390e44dff2ed1cbd5d1599a638ac64a9"
    ]
   }
  ],
@@ -1806,8 +2494,16 @@
   },
   {
    "path": "reframework/plugins/offline_lab_f62.dll",
-   "sha": "ab1930f6f271fb75ec85681e1c6b943924199f88e55d7b5a44782728e0457cc0"
+   "sha": "9ce0032d29cc592466b473f4ea934455c1cdea9d71eab01368e83203d70ab9cd"
+  },
+  {
+   "path": "reframework/autorun/OfflineLabQuestOrder.lua",
+   "sha": "0ca59a9a329c69a9a4cc11e4145e97204f3670a2eb82df343687b7c808c078a5"
+  },
+  {
+   "path": "reframework/autorun/OfflineLabMapOpen.lua",
+   "sha": "0d5aa2c4bfa75e1c591d015a3cf19c70767930dcf690e09987c8df7b0ce50a5d"
   }
  ],
- "delta_sha": "8a27b81262187b782b58c629f3313f8699ceaa0f5a8f92db0ca5b1ec96eb7b72"
+ "delta_sha": "18561b50b71e333228ed909a9151e0fa4de96bd6c0dc37c25b970f65b3a778fb"
 }

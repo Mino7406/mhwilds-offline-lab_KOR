@@ -1,4 +1,4 @@
-﻿# 낱개 텍스처를 닫을 때 튕기는 문제(F62)를 막는 REFramework 플러그인 빌드 (개발용. 배포 ZIP 에는 빌드된 DLL 이 _b\content 에 들어 있다)
+﻿# 추가 몬스터에 필요한 고침 여덟 가지를 담은 REFramework 플러그인 빌드. 고침마다 소스와 설명은 parts 폴더에 있다 (개발용. 배포 ZIP 에는 빌드된 DLL 이 _b\content 에 들어 있다)
 # 필요: MinGW-w64 gcc (x86_64). 같은 gcc 로 빌드하면 바이트가 늘 같다 (_b\content\monster_common.json 의 SHA-256 과 비교)
 # 사용: powershell -ExecutionPolicy Bypass -File _b\texture_close_fix\build.ps1
 $ErrorActionPreference = "Stop"

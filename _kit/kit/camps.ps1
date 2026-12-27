@@ -15,7 +15,7 @@ function Stop-IfGameRunning {
     }
 }
 
-Write-Head (Tr "임시 캠프 (모래평원 / 기름솟는 계곡 / 운거의 유적군)" "Temporary camps (Windward Plains / Oilwell Basin / Skybound Eyrie)")
+Write-Head (Tr "임시 캠프 (모래 평원 / 기름 솟는 계곡 / 운거의 유적군)" "Temporary camps (Windward Plains / Oilwell Basin / Skybound Eyrie)")
 Stop-IfGameRunning
 $game = Get-GameDir -Interactive
 if (-not $game) { exit 1 }
@@ -27,7 +27,7 @@ if (-not $py) {
 & $py -B -u $camp --game $game --status
 $code = $LASTEXITCODE
 if ($code -eq 2) {
-    Write-Warn2 (Tr "아직 키트 세이브나 캐릭터가 없습니다. [2] 시작으로 게임을 켜서 캐릭터를 만든 뒤 다시 하세요." "No kit save or character yet. Start the game with [2], make a character, then try again.")
+    Write-Warn2 (Tr "아직 키트 세이브나 캐릭터가 없습니다. [4]로 베타 캐릭터를 가져오거나 [2] 시작으로 게임을 켜서 캐릭터를 만든 뒤 다시 하세요." "No kit save or character yet. Import the beta character with [4], or start the game with [2] and make one, then try again.")
     exit 0
 }
 if ($code -ne 0) {
@@ -35,7 +35,7 @@ if ($code -ne 0) {
     exit 1
 }
 Write-Info ""
-Write-Info (Tr "[1]  모두 설치   모든 임시 캠프 자리에 캠프를 놓고, 캠프 상한을 13 / 8 / 10으로 올림" "[1]  Set up all   a camp at every temporary camp spot, camp limits raised to 13 / 8 / 10")
+Write-Info (Tr "[1]  모두 설치   모든 임시 캠프 자리(13 / 8 / 4곳)에 캠프를 놓고, 캠프 상한도 올림" "[1]  Set up all   a camp at every temporary camp spot (13 / 8 / 4), camp limits raised too")
 Write-Info (Tr "[2]  모두 철거   지금 놓인 임시 캠프를 모두 걷고, 캠프 상한을 베타 기본값으로 되돌림" "[2]  Remove all   take down every temporary camp, camp limits back to the beta default")
 Write-Info (Tr "[0]  뒤로" "[0]  Back")
 Write-Info (Tr "키트 캐릭터 세이브만 바꾸며, 바꾸기 전에 백업합니다. 본편 세이브는 건드리지 않습니다." "Only the kit character's save is changed, after a backup. The main game's save is not touched.")

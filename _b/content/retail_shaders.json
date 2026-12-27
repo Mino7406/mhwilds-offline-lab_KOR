@@ -25,7 +25,7 @@
     "b87df3197d19062f218ae6136bc92ef23c09020076e597bf24297678e09106f5"
    ],
    "delta": [
-    147404,
+    0,
     2518
    ]
   },
@@ -46,7 +46,7 @@
     "52ef30ae5c6bc66ac376ac73df2bc6229c21842265d3ca6ebacca75eec7a3579"
    ],
    "delta": [
-    149922,
+    2518,
     2710
    ]
   },
@@ -84,7 +84,7 @@
     }
    ],
    "delta": [
-    5164,
+    5228,
     686
    ]
   },
@@ -106,7 +106,7 @@
     }
    ],
    "delta": [
-    5850,
+    5914,
     8945
    ]
   },
@@ -128,7 +128,7 @@
     }
    ],
    "delta": [
-    14795,
+    14859,
     677
    ]
   },
@@ -148,7 +148,7 @@
     "ba5f31e156f1dbc2312f1aada83c2e66667925c33b0adb02964e4e9c0ed8a54e"
    ],
    "delta": [
-    15472,
+    15536,
     31
    ]
   },
@@ -186,7 +186,7 @@
     }
    ],
    "delta": [
-    15503,
+    15567,
     8902
    ]
   },
@@ -208,7 +208,7 @@
     }
    ],
    "delta": [
-    24405,
+    24469,
     672
    ]
   },
@@ -230,7 +230,7 @@
     }
    ],
    "delta": [
-    25077,
+    25141,
     458
    ]
   },
@@ -251,7 +251,7 @@
     "fc212a901a9df0cff4395b2881c6b297b0a3689d3c5570f2ddadd410f857d885"
    ],
    "delta": [
-    134702,
+    25599,
     3364
    ]
   },
@@ -272,7 +272,7 @@
     "39e1497ca8bcee794a515f0910a2ed9caf631f51ffb36afddd033a4a28cfc8a8"
    ],
    "delta": [
-    138066,
+    28963,
     3103
    ]
   },
@@ -310,7 +310,7 @@
     }
    ],
    "delta": [
-    31570,
+    32066,
     455
    ]
   },
@@ -332,7 +332,7 @@
     }
    ],
    "delta": [
-    32025,
+    32521,
     665
    ]
   },
@@ -354,7 +354,7 @@
     }
    ],
    "delta": [
-    32690,
+    33186,
     673
    ]
   },
@@ -376,7 +376,7 @@
     }
    ],
    "delta": [
-    32690,
+    33186,
     673
    ]
   },
@@ -398,7 +398,7 @@
     }
    ],
    "delta": [
-    33363,
+    33859,
     677
    ]
   },
@@ -419,7 +419,7 @@
     "90016345cb69a2a36351af88205c97420e948104c68e85bc98d439264feba0b4"
    ],
    "delta": [
-    141169,
+    34536,
     2648
    ]
   },
@@ -457,7 +457,7 @@
     }
    ],
    "delta": [
-    36380,
+    37184,
     11293
    ]
   },
@@ -479,7 +479,7 @@
     }
    ],
    "delta": [
-    47673,
+    48477,
     8432
    ]
   },
@@ -501,7 +501,7 @@
     }
    ],
    "delta": [
-    56105,
+    56909,
     7024
    ]
   },
@@ -522,7 +522,7 @@
     "a508b8ff95128fadf1f256e34b196f889f189261218ed4ed9201a25ee34f0458"
    ],
    "delta": [
-    124390,
+    63933,
     1436
    ]
   },
@@ -543,7 +543,7 @@
     "2d698d6c58cabcedede9b3762f44728b8ac42f0777352f9e69ca91f34a8590aa"
    ],
    "delta": [
-    125826,
+    65369,
     1084
    ]
   },
@@ -565,7 +565,7 @@
     }
    ],
    "delta": [
-    63463,
+    66453,
     684
    ]
   },
@@ -587,7 +587,7 @@
     }
    ],
    "delta": [
-    64147,
+    67137,
     9062
    ]
   },
@@ -608,7 +608,7 @@
     "8a80d304312d8cf092c7cff69f6462a7089ab0bb52b4d25736ae1e3f7be282ec"
    ],
    "delta": [
-    130246,
+    76199,
     2806
    ]
   },
@@ -629,7 +629,7 @@
     "3419710f3492d27ce719adc074e1050e67bb8fd3e34221e0f50c7849a3ec5013"
    ],
    "delta": [
-    133052,
+    79005,
     1650
    ]
   },
@@ -651,7 +651,7 @@
     }
    ],
    "delta": [
-    76276,
+    80655,
     33350
    ]
   },
@@ -673,7 +673,7 @@
     }
    ],
    "delta": [
-    109626,
+    114005,
     8456
    ]
   },
@@ -694,7 +694,7 @@
     "6d5e38171b82a76a97fd85c3a7fde21a3c6b62a8501872bd3d5568a6403a4dbb"
    ],
    "delta": [
-    122168,
+    122461,
     2222
    ]
   },
@@ -732,7 +732,7 @@
     }
    ],
    "delta": [
-    120328,
+    124683,
     685
    ]
   },
@@ -752,7 +752,7 @@
     "5ac6cb0cf9fcdad874bb4c41d1a06c79550e501950c66f4971c723dfd2f0313d"
    ],
    "delta": [
-    121013,
+    125368,
     576
    ]
   },
@@ -772,7 +772,7 @@
     "f6b241b95ae6dbe4ac5e00e64e0294763b68b4c8c33af979f0ac6f3d0ed104be"
    ],
    "delta": [
-    121589,
+    125944,
     579
    ]
   },
@@ -792,7 +792,7 @@
     "b83a9ca6cce040c8bcba70b7c3f35bceab46de196517d699d4d45b1c001b08fc"
    ],
    "delta": [
-    126910,
+    126523,
     2103
    ]
   },
@@ -812,7 +812,7 @@
     "bd205ef2d05d6e8e0a10435af1a9842fbe69d8302383d5f513c6757844e3aba5"
    ],
    "delta": [
-    129013,
+    128626,
     1233
    ]
   },
@@ -832,7 +832,7 @@
     "6f19d6fc19734bf260afc759ca36b3ef15a59ad8bc59c174635133f13b45c025"
    ],
    "delta": [
-    143817,
+    129859,
     2310
    ]
   },
@@ -852,11 +852,331 @@
     "015cb922e479b4d9552e3cd5847b40daf938962de7bb59a7557b129625c0e1af"
    ],
    "delta": [
-    146127,
+    132169,
     1277
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/150/0000/ch90_150_0000.mdf2.45",
+   "sha": "a467f991c93d90f1fc23ec7a108f3e5a4bf63173a92392ff7421db4aa57198b5",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/150/0000/ch90_150_0000.mdf2.45",
+     "sha": "e18ee17f2949f4ae32ef35b0093779f81e900b2b66e00c87e8fda298ba4415b9"
+    }
+   ],
+   "replaces": "e7f5c03b1cf86fb45afb07f6156e4276f73dd4a26b45ec13d33020c76633c13d",
+   "upgrades": [
+    "e7f5c03b1cf86fb45afb07f6156e4276f73dd4a26b45ec13d33020c76633c13d"
+   ],
+   "delta": [
+    133446,
+    2175
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/150/0000/ch90_150_0000_low.mdf2.45",
+   "sha": "d8a20db3d4c5e0c6a4669e914cf32217370c3b70dd8f6fb0e774044e52fc8b4a",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/150/0000/ch90_150_0000_low.mdf2.45",
+     "sha": "2c200593a6166e284aa818f163ff8b418fbeb76f27818791127338a670973a3e"
+    }
+   ],
+   "replaces": "3e29067d81068d525e43e73ff3b0a905ac9c3a2882a9f6ab579acdb6a188356f",
+   "upgrades": [
+    "3e29067d81068d525e43e73ff3b0a905ac9c3a2882a9f6ab579acdb6a188356f"
+   ],
+   "delta": [
+    135621,
+    2095
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/base_atos_emit_fur_rt_ripple_multiblend.mmtr.240906211",
+   "sha": "69c166af7b30a5e2868208a4b3b320f7d9d25aca4cb1f3bcab2afa8f589d07f6",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fur_rt_ripple_multiblend.mmtr.240906211",
+     "sha": "718b38d75b45ae03267880c467dc458e7d645165df53ddc59295412681d82afb"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_equip_fur_nomultiblend.mmtr.240906211",
+     "sha": "88c14bc5bd112cb4ece19fff67736148aa54f67e671ddd647afde2e763a2b68c"
+    }
+   ],
+   "delta": [
+    137716,
+    43917
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_collayer_rt_ripple_multiblend.mmtr.240906211",
+   "sha": "6584ab8e9b5e99663a359ef21bfd86d51f9d35b6bb284eec98f24e9367791c5f",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_collayer_rt_ripple_multiblend.mmtr.240906211",
+     "sha": "d0392138dd31175af40bf92e815f2981bb2c617b4d7ba0821c218e9d401aedff"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer.mmtr.240906211",
+     "sha": "228772792f3390f4575c340022fe7222b1685e24a8b8c59ca2e57c6e1693d7d3"
+    }
+   ],
+   "delta": [
+    181633,
+    680
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/base_atos_fx_hairnopdo_ripple_standhair_cirdiss.mmtr.240906211",
+   "sha": "fc8360c58d52822e18e9a5023eb1dbab5ecdfd28dfce7b3adce6fb7dbc1d107d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_fx_hairnopdo_ripple_standhair_cirdiss.mmtr.240906211",
+     "sha": "4b2368a3c7afa463d987ee624dd99453351e7bef9c12596a4f8eadea8dddf94e"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_rt_multiblend.mmtr.240906211",
+     "sha": "345467aefe638e2fd34db2512bf4251aef8400cdf9cfdab355c607982dce359d"
+    }
+   ],
+   "delta": [
+    182313,
+    8948
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_fur_low_nomultiblend.mmtr.240906211",
+   "sha": "491789cc7e47a4e0a180c85d36d673105934d8c538ae360bedc413e0d537d425",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_fur_low_nomultiblend.mmtr.240906211",
+     "sha": "253c82147c9f1dc4b253055cd635deadf72027cd77a739770e6cf22c4f39931a"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_equip_fur_nomultiblend.mmtr.240906211",
+     "sha": "88c14bc5bd112cb4ece19fff67736148aa54f67e671ddd647afde2e763a2b68c"
+    }
+   ],
+   "delta": [
+    191261,
+    43932
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_hair_low.mmtr.240906211",
+   "sha": "fc8360c58d52822e18e9a5023eb1dbab5ecdfd28dfce7b3adce6fb7dbc1d107d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_hair_low.mmtr.240906211",
+     "sha": "4b2368a3c7afa463d987ee624dd99453351e7bef9c12596a4f8eadea8dddf94e"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_rt_multiblend.mmtr.240906211",
+     "sha": "345467aefe638e2fd34db2512bf4251aef8400cdf9cfdab355c607982dce359d"
+    }
+   ],
+   "delta": [
+    182313,
+    8948
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_low.mmtr.240906211",
+   "sha": "ec30780f24ce376b2434bc42edfcb7fc3cdc3948cb9febcba883c91978ced36a",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_low.mmtr.240906211",
+     "sha": "0dac796a187e85a092b82eef309e7c29db36c56f314876cff86fb2c1dd09846a"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_rt_multiblend.mmtr.240906211",
+     "sha": "345467aefe638e2fd34db2512bf4251aef8400cdf9cfdab355c607982dce359d"
+    }
+   ],
+   "delta": [
+    235193,
+    688
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_low_nomultiblend.mmtr.240906211",
+   "sha": "7a46b7115147e729af5b40023b7e0cee70ca4f5e2e59043f841b4d5bbcafc534",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/dynamic_ch90_150_0000_low_nomultiblend.mmtr.240906211",
+     "sha": "7b0de20107e7cdb28d8b86c6f848eef4c7afdc5adcf480faa52d8e733007681d"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer.mmtr.240906211",
+     "sha": "228772792f3390f4575c340022fe7222b1685e24a8b8c59ca2e57c6e1693d7d3"
+    }
+   ],
+   "delta": [
+    14859,
+    677
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/155/0000/ch90_155_0000.mdf2.45",
+   "sha": "de5b4c09fa1a2272338aabd56ff94ddb7af227e6b2f8ba3040afa0ac0010d64d",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/155/0000/ch90_155_0000.mdf2.45",
+     "sha": "f5f585800bf43f4480d162bf14492f97e56f8cb56f06f3cc12b5e267f863b04e"
+    }
+   ],
+   "replaces": "02107d9d83ebd6ce46dcf92c3ac2a45766ad62b57246d079da956fe6808b8544",
+   "upgrades": [
+    "02107d9d83ebd6ce46dcf92c3ac2a45766ad62b57246d079da956fe6808b8544"
+   ],
+   "delta": [
+    235881,
+    1808
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_rt_multiblend_ch90_155.mmtr.240906211",
+   "sha": "18f376f5eb907f7f4409025a2d3a28806b1eb97f0a6f6e29444dea151dbe7c89",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_rt_multiblend_ch90_155.mmtr.240906211",
+     "sha": "5bb0ff0530daa5877ee9f4cb7c9ab0df4122c2c6d44f3cc25553cb0da77476e2"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_rt_multiblend.mmtr.240906211",
+     "sha": "345467aefe638e2fd34db2512bf4251aef8400cdf9cfdab355c607982dce359d"
+    }
+   ],
+   "delta": [
+    237689,
+    687
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch90/163/0000/ch90_163_0000.mdf2.45",
+   "sha": "0faa9d7cdd9051c6267e79ba28d9d7c2fd59e70a76bac579d6af24644b127772",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch90/163/0000/ch90_163_0000.mdf2.45",
+     "sha": "d1ebed8558bf9a5992c327692abe13f88d3af19f07db91019dc561c809bbb337"
+    }
+   ],
+   "replaces": "fe326c4811c9bb4e6e7c01caf11a299d4c8438bab7488573602351dd042d876f",
+   "upgrades": [
+    "fe326c4811c9bb4e6e7c01caf11a299d4c8438bab7488573602351dd042d876f"
+   ],
+   "delta": [
+    238376,
+    2172
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/base_atos_emit_fx_voltex_detail_detailcollayer_rt_multiblend.mmtr.240906211",
+   "sha": "9cfb9545d25ca61d9c9284fa7ceb1adcc730ec2c20fab1f30a11199770aeb4fe",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_voltex_detail_detailcollayer_rt_multiblend.mmtr.240906211",
+     "sha": "2a7a6675cfa471fb2aa61f2796fab29f146be3b421a87328eaf65753a915cea8"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer.mmtr.240906211",
+     "sha": "228772792f3390f4575c340022fe7222b1685e24a8b8c59ca2e57c6e1693d7d3"
+    }
+   ],
+   "delta": [
+    240548,
+    9070
+   ]
+  },
+  {
+   "path": "natives/stm/art/model/character/ch91/165/0000/ch91_165_0000.mdf2.45",
+   "sha": "ea30d3715e8aa873adab42b4a1e84e43f7c3fd66d89c03269478aa7eec7238fd",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/art/model/character/ch91/165/0000/ch91_165_0000.mdf2.45",
+     "sha": "fa1ce53fb8a336d0138bafee8a9981e4d82a74ed15d47698a30e6dc7482464c6"
+    }
+   ],
+   "replaces": "8759c65d12268361da4d4c8fcbe962352ded2ee07dda9a90d19ad2fb1aafd0aa",
+   "upgrades": [
+    "8759c65d12268361da4d4c8fcbe962352ded2ee07dda9a90d19ad2fb1aafd0aa"
+   ],
+   "delta": [
+    249618,
+    657
+   ]
+  },
+  {
+   "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_over_rottenripple_vfx.mmtr.240906211",
+   "sha": "6aa479d520033ae13905b242876a31a62ac5422d4dbe71af5ea8e3cf08794093",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/materialshader/variation/base_atos_emit_fx_detail_detailcollayer_over_rottenripple_vfx.mmtr.240906211",
+     "sha": "619384170d022dfbf716ba05dafcd5f3c1e67498b202091a91bde4fa2641e807"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/materialshader/variation/base_equip_vectoremit_nomultiblend.mmtr.240906211",
+     "sha": "7cfbed61956ef42c3c14e49220496c34f784e4deb5d688d17c7ea42b99604d73"
+    }
+   ],
+   "delta": [
+    250275,
+    11022
    ]
   }
  ],
  "scripts": [],
- "delta_sha": "326cfdca7971286ca810cb2c97b935693ccf8b028e677c65580a29cdb4fbea11"
+ "delta_sha": "837b8f4a8a9b9e242b976a2ed8dcf58bef81c6a6d7e0b5510daeb97fb0939154"
 }

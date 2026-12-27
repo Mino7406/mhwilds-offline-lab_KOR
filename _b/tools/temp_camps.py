@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-키트 캐릭터 세이브의 임시 캠프를 한꺼번에 놓거나(모래평원 / 기름솟는 계곡 / 운거의 유적군) 모두 걷는다. 메뉴 [C](camps.ps1)가 부름.
+키트 캐릭터 세이브의 임시 캠프를 한꺼번에 놓거나(모래 평원 / 기름 솟는 계곡 / 운거의 유적군) 모두 걷는다. 메뉴 [C](camps.ps1)가 부름.
 
   python -B -u _b/tools/temp_camps.py --game "<베타 게임 폴더>"             # 설치 (기본)
   python -B -u _b/tools/temp_camps.py --game "<베타 게임 폴더>" --remove    # 모두 철거: 모든 지역의 임시 캠프
@@ -18,25 +18,28 @@ save_crypto 는 main_save 와 같이 cryptography 를 쓴다). 묻는 것이 없
 
 세이브 형식 (베타 app.savedata.cCampSaveDataParam, 캐릭터 파일 최상위 클래스의 필드 하나):
   SetInfo / IsBrokenInfo / IsFindInfo / SetHistoryInfo : Int16[6]
-      칸 = 맵 (0 ST101 모래평원, 1 ST102, 2 ST103 기름솟는 계곡, 3 ST104, 4 ST105, 5 ST106 운거의 유적군), 비트 = 자리 번호
+      칸 = 맵 (0 ST101 모래 평원, 1 ST102, 2 ST103 기름 솟는 계곡, 3 ST104, 4 ST105, 5 ST106 운거의 유적군), 비트 = 자리 번호
   RepopTime : Int16[90], 칸 = 맵칸 * 15 + 자리 번호 (ST106 은 75 + 자리 번호)
   캠프를 놓으면 게임(cCampSaveDataParam.writeSetInfo)이 SetInfo·IsFindInfo 비트를 켜고 SetHistoryInfo 도 같이 켜진다
   (실제 키트 세이브에서 세 값이 함께 켜진 것을 확인).
   불러올 때(cCampManager.isEnableCampViaSaveData)는 SetInfo 비트가 있고 IsBrokenInfo 비트가 없으면 캠프가 선다. 여기에는 상한 검사가 없다.
 
 상한: 새 캠프를 놓을 때만 검사한다 (cCampManager.isEnableSetMaxNum: 그 맵의 설치 수 < getCampSetMaxNum).
-  베타 상한 = ShowCampUserData_SHOW_MR._CampPlacementLimitNum: 모래평원 3, 기름솟는 계곡 6, 운거의 유적군 5
-  본편 상한(진행 끝) = 모래평원 8, 기름솟는 계곡 6 (운거의 유적군은 본편에 없음). 본편 세이브도 상한까지만 놓여 있다.
+  베타 상한 = ShowCampUserData_SHOW_MR._CampPlacementLimitNum: 모래 평원 3, 기름 솟는 계곡 6, 운거의 유적군 5
+  본편 상한(진행 끝) = 모래 평원 8, 기름 솟는 계곡 6 (운거의 유적군은 본편에 없음). 본편 세이브도 상한까지만 놓여 있다.
 
 자리 (임시 캠프 기믹 GM800_xxx_50~ 중 고유 파라미터가 있고 _IsEnableCampSet=1 이며 위치가 따로 있는 것):
-  모래평원        ST101 GM800_000_50~62 = 13자리 (63·64 는 _IsEnableCampSet=0)
-  기름솟는 계곡    ST103 GM800_002_50~57 = 8자리  (58~64 는 50 과 같은 위치의 복사본. 본편 세이브도 0~7 비트만 발견)
-  운거의 유적군    ST106 GM800_012_50~59 = 10자리 (60~62 는 베타에 파라미터 파일이 없음)
+  모래 평원        ST101 GM800_000_50~62 = 13자리 (63·64 는 _IsEnableCampSet=0)
+  기름 솟는 계곡    ST103 GM800_002_50~57 = 8자리  (58~64 는 50 과 같은 위치의 복사본. 본편 세이브도 0~7 비트만 발견)
+  운거의 유적군    ST106 GM800_012_51·55·56·57(구역 5·3·3·8) = 4자리. 50·52·53·54·58·59(구역 13·12·15·18·9·16)는 자료만 있고
+                 게임에서는 쓸 수 없는 캠프라 놓지 않는다 (사용자 실게임 확인 2026-12-26). 옛 판이 놓은 것은 설치할 때 걷고
+                 발견 표시도 지운다 (GHOST_SPOTS)
 
 --policy cap       : 이미 놓인 캠프는 그대로 두고, 빈 자리를 번호 순서로 채워 베타 상한까지만 놓는다.
                      (본편 규칙: 상한을 넘겨 놓을 수 없다. 상한에 닿으면 하나를 걷어야 새로 놓을 수 있다)
 --policy all (기본): 위 자리를 모두 놓는다. 베타 원래 상한은 넘으므로, 상한을 13/8/10 으로 올린 선택 팩
                      (showcampuserdata_show_mr.user.3)과 함께 쓴다. 팩 없이도 불러오기는 되지만 새 캠프를 못 놓는다.
+                     유적군은 4자리만 놓지만 상한은 10 그대로 둔다 (이미 10개를 놓은 세이브의 남은 수가 음수로 보이지 않게).
 고르게 된 자리는 IsBrokenInfo 를 끄고 RepopTime 을 0 으로 둔다 (부서진 캠프도 다시 선 상태로).
 
 --remove : 게임에서 캠프를 하나씩 걷었을 때와 같은 세이브 상태로 만든다. 누가 놓았는지, 부서졌는지는 가리지 않는다.
@@ -68,7 +71,7 @@ except ImportError:
             "[FAIL] Python package (cryptography) is missing. Run [1] Install first (the save was not changed)"))
     sys.exit(1)
 import rsz_save as rz     # noqa: E402
-from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE,  # noqa: E402
+from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE, has_kit_save,  # noqa: E402
                        KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
                        check_system)
 
@@ -89,10 +92,12 @@ class NoSave(Fail):
 
 # (칸, 한국어 이름, 영어 이름, 자리 비트들, 베타 상한)
 MAPS = [
-    (0, "모래평원", "Windward Plains", tuple(range(13)), 3),
-    (2, "기름솟는 계곡", "Oilwell Basin", tuple(range(8)), 6),
-    (5, "운거의 유적군", "Skybound Eyrie", tuple(range(10)), 5),
+    (0, "모래 평원", "Windward Plains", tuple(range(13)), 3),
+    (2, "기름 솟는 계곡", "Oilwell Basin", tuple(range(8)), 6),
+    (5, "운거의 유적군", "Skybound Eyrie", (1, 5, 6, 7), 5),
 ]
+# 자료만 있고 게임에서는 쓸 수 없는 캠프 (칸: 자리 비트). ST106 구역 13, 12, 15, 18, 9, 16
+GHOST_SPOTS = {5: (0, 2, 3, 4, 8, 9)}
 # 철거와 상태 표시는 세이브의 모든 지역(칸)을 본다. 이름은 베타 문구(RefEnvironment_0000)와 같다
 OTHER_MAPS = [(1, "주홍빛 숲", "Scarlet Forest"), (3, "빙무의 절벽", "Iceshard Cliffs"), (4, "용도의 폐허", "Ruins of Wyveria")]
 ALL_MAPS = sorted([m[:3] for m in MAPS] + OTHER_MAPS)
@@ -153,10 +158,25 @@ def write_arrays(c, vals):
         rz.set_arr_ints(c.arr(name), v)
 
 
+def drop_ghosts(new, cur):
+    """쓸 수 없는 캠프를 걷고 발견 표시를 지운다 (new 를 바꾼다). 놓아 본 이력은 그대로. -> {칸: 걷은 수}"""
+    out = {}
+    for slot, bits in GHOST_SPOTS.items():
+        m = sum(1 << b for b in bits) & ~facility_bits(cur, slot)
+        out[slot] = popcount(new["SetInfo"][slot] & m)
+        for f in ("SetInfo", "IsBrokenInfo", "IsFindInfo"):
+            new[f][slot] &= ~m & 0xFFFF
+        for b in bits:
+            if m >> b & 1:
+                new["RepopTime"][repop_index(slot, b)] = 0
+    return out
+
+
 def plan(cur, policy):
     """바꿀 값과 보고 줄을 만든다. cur 는 그대로 두고 새 dict 를 돌려준다."""
     new = {k: list(v) for k, v in cur.items()}
     rep = []
+    ghosts = drop_ghosts(new, cur)
     for slot, ko, en, spots, cap in MAPS:
         set_now = new["SetInfo"][slot]
         before = popcount(set_now & ~new["IsBrokenInfo"][slot])
@@ -185,6 +205,8 @@ def plan(cur, policy):
             over = T("  ← 상한 초과", "  <- over the limit") if after > cap else ""
             rep.append(T("%s: 놓인 캠프 %d → %d (베타 상한 %d, 자리 %d)%s", "%s: camps set %d -> %d (beta limit %d, spots %d)%s")
                        % (T(ko, en), before, after, cap, len(spots), over))
+        if ghosts.get(slot):
+            rep.append(T("%s: 게임에서 쓸 수 없는 캠프 %d개를 걷음", "%s: camps that cannot be used in the game, removed: %d") % (T(ko, en), ghosts[slot]))
     return new, rep
 
 
@@ -205,8 +227,23 @@ def plan_remove(cur):
                        % (T(ko, en), popcount(camps), T(" (부서진 것 %d개 포함)", " (broken: %d)") % broken if broken else ""))
         if fac:
             rep.append(T("%s: 사냥 시설 %d개는 캠프가 아니어서 그대로 둠", "%s: hunting facilities kept (not camps): %d") % (T(ko, en), popcount(fac)))
+    drop_ghosts(new, cur)
     if not any(camp_bits(cur, m[0]) for m in ALL_MAPS):
         rep.append(T("놓인 임시 캠프가 없습니다", "No temporary camps are set"))
+    return new, rep
+
+
+def plan_ghosts(cur):
+    """[2] 시작이 세이브마다 한 번만 한다 (save_sync.py): 옛 판의 [C] 가 놓은, 게임에서 쓸 수 없는 캠프만 걷는다.
+    다른 자리는 더 놓지도 걷지도 않는다 (게임에서 직접 걷은 캠프를 되살리지 않게)."""
+    new = {k: list(v) for k, v in cur.items()}
+    gone = drop_ghosts(new, cur)
+    rep = []
+    for slot, ko, en in ALL_MAPS:
+        if gone.get(slot):
+            rep.append(T("%s: 게임에서 쓸 수 없는 캠프 %d개를 걷음", "%s: camps that cannot be used in the game, removed: %d") % (T(ko, en), gone[slot]))
+        elif new["IsFindInfo"][slot] != cur["IsFindInfo"][slot]:
+            rep.append(T("%s: 게임에서 쓸 수 없는 캠프의 발견 표시를 지움", "%s: discovery marks of unusable camps cleared") % T(ko, en))
     return new, rep
 
 
@@ -347,10 +384,10 @@ def choose(title, items):
 def pick_kit_account(root, appid, ask=True):
     """ask=False(상태 표시): 계정을 정할 수 없으면 묻지 않고 실패로 끝낸다."""
     cands = [d.split(os.sep)[-4] for d in glob.glob(os.path.join(root, "userdata", "*", appid, SAVE_SUB))
-             if os.path.exists(os.path.join(d, SYSTEM_FILE))]
+             if has_kit_save(d)]
     cands = [c for c in cands if c.isdigit()]
     if not cands:
-        raise NoSave(T("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 캐릭터를 만든 뒤 다시 하세요.", "No kit save yet. Start the game once with [2] Start and make a character, then try again."))
+        raise NoSave(T("키트 캐릭터가 아직 없습니다. [4]로 베타 캐릭터를 가져오거나 [2] 시작으로 게임을 켜서 캐릭터를 만든 뒤 다시 하세요.", "No kit character yet. Import the beta character with [4], or start the game with [2] Start and make one, then try again."))
     if len(cands) == 1:
         return cands[0]
     recent = most_recent_account(root)
@@ -448,7 +485,7 @@ def main():
     if a.remove:
         print(T("임시 캠프 모두 철거 (모든 지역)", "Remove all temporary camps (every region)"))
     elif not a.status:
-        print(T("임시 캠프 설치 (모래평원 / 기름솟는 계곡 / 운거의 유적군)", "Set up temporary camps (Windward Plains / Oilwell Basin / Skybound Eyrie)"))
+        print(T("임시 캠프 설치 (모래 평원 / 기름 솟는 계곡 / 운거의 유적군)", "Set up temporary camps (Windward Plains / Oilwell Basin / Skybound Eyrie)"))
 
     ensure_game_closed()   # 게임이 켜져 있으면 세이브를 읽지도 않는다
     root = a.steam_root or steam_root()
@@ -463,8 +500,8 @@ def main():
         kit_dir, kit_sid = os.path.join(root, "userdata", acc, appid, SAVE_SUB), STEAMID64_BASE + int(acc)
     if not a.status:
         print(T("키트 세이브    : %s%s", "Kit save      : %s%s") % (kit_dir, T("  (스팀으로 실행: 정식 베타 세이브)", "  (Run via Steam: official beta save)") if steam_mode else ""))
-    if not os.path.exists(os.path.join(kit_dir, SYSTEM_FILE)):
-        raise NoSave(T("키트 세이브가 아직 없습니다. [2] 시작으로 게임을 한 번 켜서 캐릭터를 만든 뒤 다시 하세요.", "No kit save yet. Start the game once with [2] Start and make a character, then try again."))
+    if not has_kit_save(kit_dir):
+        raise NoSave(T("키트 캐릭터가 아직 없습니다. [4]로 베타 캐릭터를 가져오거나 [2] 시작으로 게임을 켜서 캐릭터를 만든 뒤 다시 하세요.", "No kit character yet. Import the beta character with [4], or start the game with [2] Start and make one, then try again."))
     check_system(kit_dir, kit_sid)
     if a.status:
         return show_status(kit_dir, kit_sid, a.over_limit)

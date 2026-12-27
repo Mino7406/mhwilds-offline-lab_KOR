@@ -86,8 +86,13 @@ while ($true) {
     while ($retailArg.Count -eq 0) {
         $raw = (Read-Host (Tr "  본편 폴더 (그냥 엔터 = 취소)" "  Main game folder (just Enter = cancel)")).Trim().Trim('"')
         if (-not $raw) { break }
-        if ((Test-Path -LiteralPath (Join-Path $raw "MonsterHunterWilds.exe") -PathType Leaf) -and
-            (Test-Path -LiteralPath (Join-Path $raw "re_chunk_000.pak") -PathType Leaf)) {
+        # a drive that is not there or letters a path cannot have: ask again instead of stopping (F65)
+        $isMain = $false
+        try {
+            $isMain = (Test-Path -LiteralPath (Join-Path $raw "MonsterHunterWilds.exe") -PathType Leaf) -and
+                      (Test-Path -LiteralPath (Join-Path $raw "re_chunk_000.pak") -PathType Leaf)
+        } catch { }
+        if ($isMain) {
             $retailArg = @("--retail", $raw)
         } else {
             Write-Warn2 ((Tr "이 폴더에는 MonsterHunterWilds.exe와 re_chunk_000.pak이 없습니다: " "MonsterHunterWilds.exe and re_chunk_000.pak are not in this folder: ") + $raw)

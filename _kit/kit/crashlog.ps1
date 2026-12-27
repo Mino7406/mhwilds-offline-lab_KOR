@@ -338,6 +338,11 @@ function New-CrashZip([string]$game, [string]$Dir, [switch]$NoDumps) {
             $f = Join-Path $game $nm
             if (Test-Path -LiteralPath $f) { Copy-Text $f (Join-Path $stage $nm) }
         }
+        # 게임 화면에 노란 글로 뜬 없는 파일의 경로 (1.3.0). REFramework 가 적고 게임을 켤 때 비운다. 비어 있으면 넣지 않는다
+        try {
+            $f = Join-Path $game "reframework_faulty_files.txt"
+            if ((Test-Path -LiteralPath $f) -and (Get-Item -LiteralPath $f).Length -gt 0) { Copy-Text $f (Join-Path $stage "reframework_faulty_files.txt") }
+        } catch { }                                          # 게임이 쓰는 중이라 못 읽어도 로그는 보낸다
         $dmp = Join-Path $game "reframework_crash.dmp"
         if (-not $NoDumps -and (Test-Path -LiteralPath $dmp)) { Copy-Item -LiteralPath $dmp -Destination $stage }
         $info = Get-CrashInfo $game $log
@@ -371,6 +376,16 @@ function New-CrashZip([string]$game, [string]$Dir, [switch]$NoDumps) {
             $hit = Select-String -LiteralPath $log -Pattern '\[OfflineLabF62\] (result=.*)$' -Encoding UTF8 | Select-Object -Last 1
             if ($hit) { $fix = $hit.Matches[0].Groups[1].Value.Trim() }
         }
+        # 같은 플러그인의 다른 고침들(F100, F103, F104, F105, 역전왕 지도 아이콘, 0식 체력 감소, F86 끝나지 않는 로딩)이 남긴 한 줄씩: "[OfflineLabPrevRandom] result=1 changed"
+        $parts = @()
+        foreach ($pf in @(@("attack draw fix", "PrevRandom"), @("monster health fix", "EmHealth"), @("guide line fix", "ListIndex"), @("monster rank fix", "MrId"), @("icon frame fix", "IconFrame"), @("health cut fix", "HpCut"), @("texture file fix", "FileKey"))) {
+            $said = "no line in the crash log"
+            if ($log) {
+                $hit = Select-String -LiteralPath $log -Pattern ('\[OfflineLab' + $pf[1] + '\] (result=.*)$') -Encoding UTF8 | Select-Object -Last 1
+                if ($hit) { $said = $hit.Matches[0].Groups[1].Value.Trim() }
+            }
+            $parts += ($pf[0] + ": " + $said)
+        }
         $opt = "?"
         try { $opt = (@(([IO.File]::ReadAllText((Join-Path $state "options.json")) | ConvertFrom-Json).optional) -join ",") } catch { }
         if (-not $opt) { $opt = "none" }
@@ -384,9 +399,8 @@ function New-CrashZip([string]$game, [string]$Dir, [switch]$NoDumps) {
             ("crash log: " + $(if ($log) { Split-Path $log -Leaf } else { "none" })),
             ("crash report: " + $crNote),
             ("optional packs: " + $opt),
-            ("texture close fix: " + $fix),
-            (Get-ShaderLine $game)
-        ) + @(Get-SystemLines) + @(Get-ContentSummary $game)
+            ("texture close fix: " + $fix)
+        ) + $parts + @(Get-ShaderLine $game) + @(Get-SystemLines) + @(Get-ContentSummary $game)
         [IO.File]::WriteAllText((Join-Path $stage "summary.txt"), (Hide-Personal (($sum -join "`r`n") + "`r`n")), $Utf8)
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
