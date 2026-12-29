@@ -14,17 +14,20 @@ try {
 function Tr([string]$ko, [string]$en) { if ($script:KitLang -eq "en") { $en } else { $ko } }
 
 
-$certs = Get-ChildItem Cert:\CurrentUser\Root | Where-Object { $_.Subject -like "*MHWilds Beta Offline*" }
-if (-not $certs) {
+# Cert: 드라이브는 PowerShell 7 에서 띄운 5.1 에서 안 될 수 있어 저장소를 직접 연다
+$store = New-Object System.Security.Cryptography.X509Certificates.X509Store("Root", "CurrentUser")
+$store.Open("ReadWrite")
+$certs = @($store.Certificates | Where-Object { $_.Subject -like "*MHWilds Beta Offline*" })
+if ($certs.Count -eq 0) {
     Write-Host (Tr "이 도구의 인증서가 없습니다." "This tool's certificate is not installed.") -ForegroundColor Yellow
     exit 0
 }
 
 foreach ($c in $certs) {
     Write-Host ((Tr "지우기 {0}  {1}" "Removing {0}  {1}") -f $c.Thumbprint, $c.Subject)
-    $store = New-Object System.Security.Cryptography.X509Certificates.X509Store("Root", "CurrentUser")
-    $store.Open("ReadWrite")
-    $store.Remove($c)
-    $store.Close()
+    # 확인 창에서 '아니요' 를 누르면 오류가 난다. 나머지 인증서는 계속 지운다
+    try { $store.Remove($c) } catch { $bad = $true; Write-Host ("  " + $_.Exception.Message) -ForegroundColor Red }
 }
+$store.Close()
+if ($bad) { exit 1 }
 Write-Host (Tr "완료." "Done.") -ForegroundColor Green

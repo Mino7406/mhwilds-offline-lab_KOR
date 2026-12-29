@@ -1,5 +1,6 @@
--- OfflineLabCombatRange (2026-12-27). In the five ST402 quests, em0161, em0162 and em0166 do not break off a fight
--- only because every hunter is 100 m away. Every other quest and every other enemy keeps the value it has.
+-- OfflineLabCombatRange (2026-12-29). In the five ST402 quests em0161, em0162 and em0166, and in 104008 em0156, em0157,
+-- em0158 and em0160, do not break off a fight only because every hunter is 100 m away. Every other quest and every
+-- other enemy keeps the value it has, also these enemies in their other quests.
 --
 -- Beta exe: cEmAIStateCombat.onUpdate (0x1406b3f50) ends the fight at once and sends the enemy back to the centre
 -- when cEmModuleCombat.isOutRangeAll (0x1406b4950) is true: every hunter it fights is _DamageHateDistanceLimit or
@@ -12,8 +13,11 @@
 -- nothing is written and one line is logged.
 local TAG = "[CombatRange] "
 local FILE, FAR = 100.0, 1000000.0
-local ENEMIES = {"EM0161_00_0", "EM0162_00_0", "EM0166_00_0"}
-local QUESTS = {"MISSION_107001", "MISSION_107002", "MISSION_630007", "MISSION_110018", "MISSION_110019"}
+local PAIRS = {                                                        -- quests, and the enemies changed in them
+    {{"MISSION_107001", "MISSION_107002", "MISSION_630007", "MISSION_110018", "MISSION_110019"},
+        {"EM0161_00_0", "EM0162_00_0", "EM0166_00_0"}},
+    {{"MISSION_104008"}, {"EM0156_00_0", "EM0157_00_0", "EM0158_00_0", "EM0160_00_0"}},
+}
 local seen = {}
 local function note(s) log.info(TAG .. s) end
 local function once(s) if not seen[s] then seen[s] = true note(s) end end
@@ -25,34 +29,37 @@ local function field(type_name, field_name)
     return td and td:get_field(field_name)
 end
 
--- enum value -> name, for the names this game has
-local function values(type_name, names)
-    local out, n = {}, 0
-    for _, name in ipairs(names) do
-        local f = field(type_name, name)
-        local v = f and f:get_data(nil)
-        if v then out[v] = name n = n + 1 end
-    end
-    return out, n
+-- number of one enum name in this game
+local function value(type_name, name)
+    local f = field(type_name, name)
+    return f and f:get_data(nil)
 end
 
-local enemies, enemy_count = values("app.EnemyDef.ID", ENEMIES)
-local quests, quest_count = values("app.MissionIDList.ID", QUESTS)
+local quests, enemies, complete = {}, {}, true                         -- quest -> group, enemy -> {group, name}
+for group, pair in ipairs(PAIRS) do
+    for _, name in ipairs(pair[1]) do
+        local v = value("app.MissionIDList.ID", name)
+        if v then quests[v] = group else complete = false end
+    end
+    for _, name in ipairs(pair[2]) do
+        local v = value("app.EnemyDef.ID", name)
+        if v then enemies[v] = {group, name} else complete = false end
+    end
+end
 local limit = field("app.cEmModuleCombat", "_DamageHateDistanceLimit")
 local LIMIT = limit and limit:get_offset_from_base()
 local td = sdk.find_type_definition("app.EnemyCharacter")
 local target = td and td:get_method("doStartEnd")
 
 -- the active quest is asked first; the accepted one covers an enemy that starts before the quest is active
-local function in_quest()
+local function quest_group()
     local mm = sdk.get_managed_singleton("app.MissionManager")
-    if not mm then return false end
+    if not mm then return nil end
     local qd = mm:get_field("_QuestDirector")
     local id = qd and qd:call("getActiveMissionID")
-    if id ~= nil and quests[id] then return true end
-    if id ~= nil and id ~= -1 then return false end                      -- -1 when there is no quest
+    if id ~= nil and id ~= -1 then return quests[id] end                -- -1 when there is no quest
     local v = mm:call("get_AcceptedQuestID")
-    return v ~= nil and quests[v] ~= nil
+    return v ~= nil and quests[v] or nil
 end
 
 local function on_start(em, name)
@@ -64,7 +71,7 @@ local function on_start(em, name)
     once("limit removed for " .. name)
 end
 
-if not (target and LIMIT and enemy_count == #ENEMIES and quest_count == #QUESTS) then
+if not (target and LIMIT and complete) then
     note("not found, nothing changed")
 else
     sdk.hook(target, function(args)
@@ -72,8 +79,8 @@ else
             local ch = sdk.to_managed_object(args[2])
             local holder = ch and ch:get_field("_Context")
             local em = holder and holder:get_field("_Em")
-            local name = em and enemies[em:call("get_EmID")]
-            if name and in_quest() then on_start(em, name) end
+            local enemy = em and enemies[em:call("get_EmID")]
+            if enemy and quest_group() == enemy[1] then on_start(em, enemy[2]) end
         end)
         if not ok then once("left alone: " .. tostring(err)) end
     end)

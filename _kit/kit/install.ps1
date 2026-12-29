@@ -24,10 +24,7 @@ Write-Ok ("Python " + $ver + "  " + $py + $(if ($bundled) { (Tr "  (키트 전�
 $depsOk = Test-PythonImport "import msgpack, h2, cryptography"
 if (-not $depsOk) {
     Write-Warn2 (Tr "부품(msgpack / h2 / cryptography)이 없어서 설치합니다 ..." "Packages (msgpack / h2 / cryptography) missing, installing ...")
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    & $py -m pip install --quiet msgpack h2 cryptography 2>&1 | Out-Null
-    $ErrorActionPreference = $prevEap
+    [void](Install-KitPackages $py @("msgpack", "h2", "cryptography"))
     $depsOk = Test-PythonImport "import msgpack, h2, cryptography"
     if (-not $depsOk -and -not $bundled) {
         # PC의 파이썬이 오래됐거나 pip 이 망가진 경우: 키트 전용 파이썬으로 다시 시도
@@ -36,9 +33,7 @@ if (-not $depsOk) {
             $py = Get-PythonExe
             $bundled = $true
             Write-Ok ("Python " + $KIT_PY_VERSION + "  " + $py + (Tr "  (키트 전용 파이썬)" "  (kit's own Python)"))
-            $ErrorActionPreference = "Continue"
-            & $py -m pip install --quiet --disable-pip-version-check --no-warn-script-location msgpack h2 cryptography 2>&1 | Out-Null
-            $ErrorActionPreference = $prevEap
+            [void](Install-KitPackages $py @("msgpack", "h2", "cryptography"))
             $depsOk = Test-PythonImport "import msgpack, h2, cryptography"
         }
     }

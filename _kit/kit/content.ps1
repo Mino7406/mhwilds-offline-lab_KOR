@@ -44,6 +44,7 @@ if (-not $py) {
 }
 Write-Info (Tr "베타 폴더에만 적용합니다. 본편과 세이브는 변경하지 않습니다." "Only the beta will be modified. No changes to the main game or saves.")
 Write-Info (Tr "필요한 경우 공식 추출기와 REFramework를 자동으로 받습니다." "The official extractor and REFramework will be downloaded if needed.")
+Write-Info (Tr "진행 숫자가 계속 바뀝니다. 끝났다고 나올 때까지 창을 닫지 마세요. (닫아도 다음 [+] 때 되돌리고 다시 합니다)" "The numbers keep moving while it works. Please keep this window open until it says done. (If it is closed, the next [+] undoes it and starts again.)")
 Write-Info ("  " + $game)
 # Optional packs (tests, off by default): show each with its state and let one be switched.
 $extra = @()

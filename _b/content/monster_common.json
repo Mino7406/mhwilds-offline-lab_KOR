@@ -313,9 +313,9 @@
   },
   {
    "path": "natives/stm/sound/wwise/bgm_resident_ev.sbnk.1.x64",
-   "sha": "f360adb6b436cef70bc847b8861bf3f3f08bd69eab47dfeb94055d9ee69a683e",
+   "sha": "a3acfb67c5b5701045f91eea5a88c5f385b20713e2d5a67a6fe33ff14a6a838b",
    "insert": {
-    "position": 1336,
+    "position": 1348,
     "pak": "re_chunk_000.pak",
     "ranges": [
      [
@@ -366,6 +366,12 @@
       7293073,
       "55879d7f0d3d67e62e6ac63fd6585f2783e3d14c4a5898b7bd11b2695d7ecee0",
       "re_chunk_000.pak.patch_010.pak"
+     ],
+     [
+      4493104240,
+      6276522,
+      "2d64ac7401e382a516239ceff4eaa8103af378028d90da1af2fe28dd6b8769ff",
+      "re_chunk_000.pak.patch_012.pak"
      ],
      [
       1769039,
@@ -975,14 +981,15 @@
      "sha": "3e32883cca814589b1228ab675e8de37d2064034813af13e439265cb7841905e"
     }
    ],
-   "delta": [
-    5650,
-    9858
-   ],
    "upgrades": [
     "55e2b0d001cc13d1811ccd186564262d65bcf9c7d10011bab3e91c549c78551c",
     "1dc3cc2ff66322b1c44c63214b6b13624c372bdd4021af8ad73ce71cce0af4df",
-    "d418591a7de9090c5bcf36e867aac8dbd0a4d0b0fd05e64c89f225c537c19908"
+    "d418591a7de9090c5bcf36e867aac8dbd0a4d0b0fd05e64c89f225c537c19908",
+    "f360adb6b436cef70bc847b8861bf3f3f08bd69eab47dfeb94055d9ee69a683e"
+   ],
+   "delta": [
+    5650,
+    9910
    ]
   },
   {
@@ -1201,7 +1208,7 @@
     }
    ],
    "delta": [
-    15508,
+    15560,
     33
    ]
   },
@@ -1217,7 +1224,7 @@
     }
    ],
    "delta": [
-    15508,
+    15560,
     33
    ]
   },
@@ -1233,7 +1240,7 @@
     }
    ],
    "delta": [
-    15541,
+    15593,
     29
    ]
   },
@@ -1249,7 +1256,7 @@
     }
    ],
    "delta": [
-    15570,
+    15622,
     228
    ]
   },
@@ -1265,7 +1272,7 @@
     }
    ],
    "delta": [
-    15798,
+    15850,
     213
    ]
   },
@@ -1358,7 +1365,7 @@
     }
    ],
    "delta": [
-    16011,
+    16063,
     31
    ]
   },
@@ -1525,7 +1532,7 @@
     }
    ],
    "delta": [
-    16042,
+    16094,
     65
    ]
   },
@@ -1541,7 +1548,7 @@
     }
    ],
    "delta": [
-    16107,
+    16159,
     28
    ]
   },
@@ -1557,7 +1564,7 @@
     }
    ],
    "delta": [
-    16135,
+    16187,
     66
    ]
   },
@@ -1779,7 +1786,7 @@
     }
    ],
    "delta": [
-    16201,
+    16253,
     164
    ]
   },
@@ -1807,7 +1814,7 @@
     }
    ],
    "delta": [
-    16365,
+    16417,
     61
    ]
   },
@@ -1823,7 +1830,7 @@
     }
    ],
    "delta": [
-    16426,
+    16478,
     92
    ]
   },
@@ -1839,7 +1846,7 @@
     }
    ],
    "delta": [
-    16518,
+    16570,
     113
    ]
   },
@@ -1855,7 +1862,7 @@
     }
    ],
    "delta": [
-    16631,
+    16683,
     54
    ]
   },
@@ -1871,7 +1878,7 @@
     }
    ],
    "delta": [
-    16685,
+    16737,
     102
    ]
   },
@@ -1887,7 +1894,7 @@
     }
    ],
    "delta": [
-    16787,
+    16839,
     78
    ],
    "upgrades": [
@@ -1906,7 +1913,7 @@
     }
    ],
    "delta": [
-    16865,
+    16917,
     102
    ],
    "upgrades": [
@@ -1925,7 +1932,7 @@
     }
    ],
    "delta": [
-    16967,
+    17019,
     93
    ],
    "upgrades": [
@@ -1956,7 +1963,7 @@
     }
    ],
    "delta": [
-    17060,
+    17112,
     52
    ]
   },
@@ -1972,7 +1979,7 @@
     }
    ],
    "delta": [
-    17112,
+    17164,
     226
    ]
   },
@@ -1988,7 +1995,7 @@
     }
    ],
    "delta": [
-    17338,
+    17390,
     668
    ],
    "upgrades": [
@@ -2007,7 +2014,7 @@
     }
    ],
    "delta": [
-    18006,
+    18058,
     25
    ]
   },
@@ -2023,7 +2030,7 @@
     }
    ],
    "delta": [
-    18031,
+    18083,
     46
    ],
    "upgrades": [
@@ -2048,7 +2055,7 @@
     }
    ],
    "delta": [
-    18077,
+    18129,
     1419
    ],
    "upgrades": [
@@ -2057,7 +2064,7 @@
   },
   {
    "path": "natives/stm/gamedesign/text/mission/mission903000.msg.23",
-   "sha": "3754c397bca7f8cb79a9e2592d82dd070cfd632a1fa991adec58721971e016ae",
+   "sha": "e8ce3776b02c3f742b60726d9260e5eb9fdf0dd39f84817ad50c12ce5f70fa91",
    "sources": [
     {
      "game": "beta",
@@ -2066,12 +2073,13 @@
      "sha": "3988c096c8007f31623527004b3456231f6046d2217d9b8a27a533307f85a050"
     }
    ],
-   "delta": [
-    19496,
-    15321
-   ],
    "upgrades": [
-    "c9f6c49ec55c4696dd7296feeb6a36a61930b3d0d2593ff019cd82856f9ae651"
+    "c9f6c49ec55c4696dd7296feeb6a36a61930b3d0d2593ff019cd82856f9ae651",
+    "3754c397bca7f8cb79a9e2592d82dd070cfd632a1fa991adec58721971e016ae"
+   ],
+   "delta": [
+    19548,
+    21145
    ]
   },
   {
@@ -2092,7 +2100,7 @@
     }
    ],
    "delta": [
-    34817,
+    40693,
     65
    ]
   },
@@ -2108,7 +2116,7 @@
     }
    ],
    "delta": [
-    34882,
+    40758,
     70
    ]
   },
@@ -2124,13 +2132,13 @@
     }
    ],
    "delta": [
-    34952,
+    40828,
     216
    ]
   },
   {
    "path": "natives/stm/gamedesign/catalog/trial_mr01/data/npcemcommonpackages_mr01.user.3",
-   "sha": "30f23b1bb8617af11359b0cb4a26dda75f4e004bce8e8385d55634b9c4981d02",
+   "sha": "75a340d5ea03cc9a35a3ff871eab97466ed875b83da27e8bfc11aff7608d5eec",
    "sources": [
     {
      "game": "beta",
@@ -2139,9 +2147,12 @@
      "sha": "a3ad903269c47fa63cf7505b7601dd741071d00c4e7d4a611259bcf828456d3f"
     }
    ],
+   "upgrades": [
+    "30f23b1bb8617af11359b0cb4a26dda75f4e004bce8e8385d55634b9c4981d02"
+   ],
    "delta": [
-    35168,
-    290
+    41044,
+    690
    ]
   },
   {
@@ -2156,7 +2167,7 @@
     }
    ],
    "delta": [
-    35458,
+    41734,
     600
    ]
   },
@@ -2172,7 +2183,7 @@
     }
    ],
    "delta": [
-    36058,
+    42334,
     49
    ]
   },
@@ -2188,7 +2199,7 @@
     }
    ],
    "delta": [
-    36107,
+    42383,
     40
    ]
   },
@@ -2204,7 +2215,7 @@
     }
    ],
    "delta": [
-    36147,
+    42423,
     40
    ]
   },
@@ -2220,7 +2231,7 @@
     }
    ],
    "delta": [
-    36187,
+    42463,
     427
    ]
   },
@@ -2236,7 +2247,7 @@
     }
    ],
    "delta": [
-    36614,
+    42890,
     40
    ]
   },
@@ -2252,7 +2263,7 @@
     }
    ],
    "delta": [
-    36654,
+    42930,
     40
    ]
   },
@@ -2268,7 +2279,7 @@
     }
    ],
    "delta": [
-    36147,
+    42423,
     40
    ]
   },
@@ -2284,7 +2295,7 @@
     }
    ],
    "delta": [
-    36694,
+    42970,
     453
    ]
   },
@@ -2300,7 +2311,7 @@
     }
    ],
    "delta": [
-    37147,
+    43423,
     55
    ]
   },
@@ -2316,7 +2327,7 @@
     }
    ],
    "delta": [
-    37202,
+    43478,
     41
    ]
   },
@@ -2332,7 +2343,7 @@
     }
    ],
    "delta": [
-    36147,
+    42423,
     40
    ]
   },
@@ -2354,7 +2365,7 @@
     }
    ],
    "delta": [
-    37243,
+    43519,
     292
    ]
   },
@@ -2382,13 +2393,13 @@
     }
    ],
    "delta": [
-    37535,
+    43811,
     6303
    ]
   },
   {
    "path": "natives/stm/gamedesign/mission/_userdata/_reward/commonrewarddata.user.3",
-   "sha": "69aaf5d2ffc7ceaf929f8495bf87a0b0b450000b474562243c328fbe4925c8cb",
+   "sha": "7bdf0d5bab15aa0d1606b1a638175a40de71652d68b7dcca89f20ad8f091f6c2",
    "sources": [
     {
      "game": "beta",
@@ -2403,14 +2414,17 @@
      "sha": "66e227d590022a6667b993e3a9003bc17770352e46ddd79b556606ed8b677a76"
     }
    ],
+   "upgrades": [
+    "69aaf5d2ffc7ceaf929f8495bf87a0b0b450000b474562243c328fbe4925c8cb"
+   ],
    "delta": [
-    43838,
-    286
+    50114,
+    2149
    ]
   },
   {
    "path": "natives/stm/gamedesign/mission/_userdata/_reward/questrewardsetting.user.3",
-   "sha": "975d58e001f981b4a2e7d4bfae906820b79965fe77ca79e8ce221ec5984a8e45",
+   "sha": "f2636283b588187f341fbc6256052006acc85abeb0e608e359708a38074b5fa3",
    "sources": [
     {
      "game": "beta",
@@ -2419,9 +2433,12 @@
      "sha": "b044b74c82d1e2e98d5c0868062508953d3985508c3667d949e4aad979aca3c0"
     }
    ],
+   "upgrades": [
+    "975d58e001f981b4a2e7d4bfae906820b79965fe77ca79e8ce221ec5984a8e45"
+   ],
    "delta": [
-    44124,
-    82
+    52263,
+    419
    ]
   },
   {
@@ -2436,8 +2453,40 @@
     }
    ],
    "delta": [
-    44206,
+    52682,
     33
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/hunterprofile/userdata/nameplatedata.user.3",
+   "sha": "0e6f15d35ce41730527522100b74bbe915ab09bfe4d97d1ce15ca4c365a3c91f",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/hunterprofile/userdata/nameplatedata.user.3",
+     "sha": "d720861f8052d02f17ed018e7563d0cc5ac15101b94d607db7be405639b53bb1"
+    }
+   ],
+   "delta": [
+    52715,
+    47
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/text/excel_data/nameplate.msg.23",
+   "sha": "94f32cacbf31d731482bb9f672805075c46a40e02bc77af796acd282c7b85d8c",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/text/excel_data/nameplate.msg.23",
+     "sha": "909650b13e0813570cff4e43bf2c5911fe5541575416fc5a036cd32bc6ba6276"
+    }
+   ],
+   "delta": [
+    52762,
+    6153
    ]
   },
   {
@@ -2451,12 +2500,13 @@
     }
    ],
    "catalog": true,
-   "sha": "bcd189dde4d39d8e01802257a3a0179b984d141552133fdbd27e2b93e0ccf639",
+   "sha": "d1ea6c5ba71d99a2d607a7bdeb1a1a496729059b612441277d92a8af48876934",
    "upgrades": [
     "a4973107fa182e9c9843f9277d758daf011401088534cf97df1fee12adfbc284",
     "22c5ed50991b597557273975ed6cdbd7fac87bef6f0302d4b3a4673dd83220d0",
     "990af14dad23e615f5a2a088d5b5813946a2b50f6773011cf0c55e60724768ce",
-    "5b36a9e5bf8cb233b4635eb1a1a1da4f04c1948f85bb798616d2775579918021"
+    "5b36a9e5bf8cb233b4635eb1a1a1da4f04c1948f85bb798616d2775579918021",
+    "bcd189dde4d39d8e01802257a3a0179b984d141552133fdbd27e2b93e0ccf639"
    ]
   },
   {
@@ -2470,12 +2520,13 @@
     }
    ],
    "catalog": true,
-   "sha": "05dc2e9abda93e5d1c4d40064ce36db0fac30372bb2b7708aea40a2800f6975b",
+   "sha": "3e146094af6d7bf0d667b9c719148ea81bd118d198a562a08d26f0c36717118f",
    "upgrades": [
     "c7e7fee1fc80cea140235e35fc1efa015176c21f54ee3084d1487b3ea55fa9e0",
     "8e9b20a5ca4ec96a4b82e9f1009440da407f7a32cd30fc132f49b44b0aad0f1c",
     "d718451ee98eea1e0f6bc63016b869daa976098f1c1e05adad8f0e6d806b2410",
-    "9bba97dc4bb4366e9c3cdf06d222d0e4390e44dff2ed1cbd5d1599a638ac64a9"
+    "9bba97dc4bb4366e9c3cdf06d222d0e4390e44dff2ed1cbd5d1599a638ac64a9",
+    "05dc2e9abda93e5d1c4d40064ce36db0fac30372bb2b7708aea40a2800f6975b"
    ]
   }
  ],
@@ -2494,7 +2545,7 @@
   },
   {
    "path": "reframework/plugins/offline_lab_f62.dll",
-   "sha": "9ce0032d29cc592466b473f4ea934455c1cdea9d71eab01368e83203d70ab9cd"
+   "sha": "7acb8d3e1e8641140a8edeebd0d052585ad5a0e10ada74adfa696e8537fea724"
   },
   {
    "path": "reframework/autorun/OfflineLabQuestOrder.lua",
@@ -2505,5 +2556,5 @@
    "sha": "0d5aa2c4bfa75e1c591d015a3cf19c70767930dcf690e09987c8df7b0ce50a5d"
   }
  ],
- "delta_sha": "18561b50b71e333228ed909a9151e0fa4de96bd6c0dc37c25b970f65b3a778fb"
+ "delta_sha": "53797fce795a652e5003a911b30106b500c38ae6c6a21d12433f93c6716f64c2"
 }

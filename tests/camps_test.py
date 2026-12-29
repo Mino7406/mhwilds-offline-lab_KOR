@@ -178,7 +178,8 @@ def differ(a, b, sid):
 
 
 def one_save(name, acc, files, appid, main):
-    done = {"level": 1, "merged": True, "mantles": True, "gouki": True}       # 1.2.1·1.2.2 가 적은 기록 (캠프 칸 없음)
+    # 1.2.1·1.2.2 가 적은 기록 (캠프 칸 없음). 숏컷은 이미 가져온 것으로 둔다: 그 시험은 settings_test.py 가 한다
+    done = {"level": 1, "merged": True, "mantles": True, "gouki": True, "shortcuts": save_sync.SETTINGS}
     c = Copy(acc, files, appid, main)
     f = c.active()[0]
     old = min(ll.OLD_FEMALE)

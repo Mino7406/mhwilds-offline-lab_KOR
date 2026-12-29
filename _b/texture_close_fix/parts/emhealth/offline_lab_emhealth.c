@@ -1,11 +1,11 @@
-// offline_lab_emhealth : REFramework plugin part (reframework\plugins). In the five new quests a monster that is hit only by monsters loses health
+// offline_lab_emhealth : REFramework plugin part (reframework\plugins). In the six new quests a monster that is hit only by monsters loses health
 // like in the retail game. Works in the memory of the running beta exe; no game file is changed.
 //
 // app.cEnemyApplyDamageEntity.subHealth, the hit came only from monsters:
 //   retail : the health does not go below _MinHealthRateByEm 40 % of the maximum, 10 % when the reward rank is 9 or 10 (_MinHealthRateByEmHighRank);
 //            a monster that is already lower loses nothing
 //   beta   : all damage from monsters since the monster appeared may not be more than _DamageMaxRate 40 % of the maximum, the health may go to 1
-// Only while the running quest is 110018, 110019, 107002, 630007 or 107001. In every other quest and outside of quests the beta's own code runs on unchanged.
+// Only while the running quest is 110018, 110019, 107002, 630007, 107001 or 104008. In every other quest and outside of quests the beta's own code runs on unchanged.
 // One jump of 5 bytes at exe+0x90d942 (inside one aligned qword) to a small page next to the exe, from there to emhealth_stub.
 //
 // Results: 1 changed now, 2 was already changed, 0 bytes differ (nothing written), -1 could not write, -2 not the beta exe (nothing read or written)
@@ -18,7 +18,7 @@
 #define FN_SIZE 0x27e
 #define SITE 0x90d942               // mov rax,[rdi+0xa0], first instruction after the maximum health is in xmm0
 #define QUEST 0x90cf15              // isLimit: how the game itself asks for the running quest
-#define QUEST_SIZE 0x55
+#define QUEST_SIZE 0x46             // up to the place parts/heroproof writes to
 #define RATE 0x550d450              // cEnemyContext.get_DifficultyRate
 #define RATE_SIZE 0x4a
 static const unsigned char k_old[5] = {0x48,0x8b,0x87,0xa0,0x00};
@@ -38,6 +38,7 @@ __asm__(
 "  mov eax, [rax+0x38]\n"                                                         // _MissionId (app.MissionIDList.ID)
 "  cmp eax, 448\n  je 1f\n  cmp eax, 449\n  je 1f\n"                              // MISSION_110018, MISSION_110019
 "  cmp eax, 582\n  je 1f\n"                                                      // MISSION_107001 (custom, Omega 10 stars)
+"  cmp eax, 108\n  je 1f\n"                                                      // MISSION_104008 (Proof of a Hero)
 "  cmp eax, 583\n  je 1f\n  cmp eax, 554\n  jne 9f\n"                             // MISSION_107002, MISSION_630007
 "1:\n  mov rax, [rdi+0xc0]\n  mov rax, [rax+0x68]\n  mov rdx, [rax+0x40]\n"       // cEnemyContext
 "  cmp byte ptr [rdx+0x3d8], 0\n  je 2f\n"                                        // NotDecHealthRate of 1 % or more takes the place of the floor

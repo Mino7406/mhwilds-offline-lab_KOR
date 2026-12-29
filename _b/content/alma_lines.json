@@ -9,7 +9,7 @@
  "files": [
   {
    "path": "natives/stm/gamedesign/npc/partner/character/npc102_00_001/npc102_00_001_speechdialoguepackages_mr_obt.user.3",
-   "sha": "ba68375dfaf43a5d04b061e762123b8a4fc9ee4365e1b08670d2d339c0ab1bbb",
+   "sha": "83ba2e53a009ede2716216d2f406b0dc79bd542b670d3f37b5a523b2fe55a404",
    "sources": [
     {
      "game": "beta",
@@ -18,14 +18,17 @@
      "sha": "ec2bd6c5778e9ab778f65a014801f1c9c7e6c4243f98dbb8a9707230b937c9a1"
     }
    ],
+   "upgrades": [
+    "ba68375dfaf43a5d04b061e762123b8a4fc9ee4365e1b08670d2d339c0ab1bbb"
+   ],
    "delta": [
     0,
-    2451
+    4052
    ]
   },
   {
    "path": "natives/stm/gamedesign/npc/partner/commondata/situationspeech/advisor_speechconditionpkgst402.user.3",
-   "sha": "8ff240510c5acd9fb05a915d24726ff6d883bd3cf98cf87db2af381e2ae37a07",
+   "sha": "4be94bd9a9f6c79a64435d1d67f949c6200eeec2c5239ea4b01edfc9a1a1b4d3",
    "sources": [
     {
      "game": "beta",
@@ -40,12 +43,15 @@
      "sha": "c1596b8033940a7d887efc55f6c9bc6b508e4098b341ce375a6ed08deffb8637"
     }
    ],
+   "upgrades": [
+    "8ff240510c5acd9fb05a915d24726ff6d883bd3cf98cf87db2af381e2ae37a07"
+   ],
    "delta": [
-    2451,
-    3526
+    4052,
+    11128
    ]
   }
  ],
  "scripts": [],
- "delta_sha": "a6b68531f0329e9246c01c5eece3d336ee57ff75061a21a084bedecc15e72196"
+ "delta_sha": "904910411973fff7e647dbdfdc4a10c4eb64822477729e2d7ef978b297b36a83"
 }

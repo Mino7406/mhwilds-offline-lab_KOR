@@ -27,7 +27,7 @@
  "scripts": [
   {
    "path": "reframework/autorun/OfflineLabQuestTab.lua",
-   "sha": "0907b615dc457c59a4a00f09fd979bb75848abab3d14b827a4d604782ccdbf81"
+   "sha": "d303c4f3923fbbea94c61d08014f2ed73ab4a420ca1570f9218d9e55a65fac70"
   }
  ],
  "delta_sha": "90a43b6e5b1ceb6f9297d7a82d4ada60a09bc85cd143567b871d51fd3ab5ad45"

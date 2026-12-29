@@ -1,0 +1,644 @@
+{
+ "version": 1,
+ "id": "ticket_npc",
+ "name": {
+  "ko": "\uc2dd\uc0ac\uad8c\uc744 \uc8fc\ub294 \uc544\uc774\ub8e8",
+  "en": "Palico with meal vouchers"
+ },
+ "missions": [],
+ "files": [
+  {
+   "path": "natives/stm/gamedesign/catalog/trial_mr01/data/dialoguelistcatalog_mr01.user.3",
+   "sha": "7c07bd531f9087c09661bfac635a76f996d8798926127260d1d08aa9cf6d965b",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/catalog/trial_mr01/data/dialoguelistcatalog_mr01.user.3",
+     "sha": "73ddad2f70b2cf37e88aba5d9007b46519580863fcb2cb818a62501bcb90600e"
+    }
+   ],
+   "delta": [
+    0,
+    73
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/commondata/dialoguelist/dialoguelist_npc310_21_026.dlglist.30007",
+   "sha": "1a47f9eb2e2b74a29c2923aabf84e732896b620534f0f73985fbe1cbd18c7cc5",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/commondata/dialoguelist/dialoguelist_npc310_21_057.dlglist.30007",
+     "sha": "df91e29c10ad48c1718c71ea3899ba7bbc3ba969ffb06990d8e02899cf4d4c69"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/commondata/dialoguelist/dialoguelist_npc102_00_001.dlglist.30007",
+     "sha": "8bf74ac226dbe0c5e4bbaa2e6d949aa0422dd573093c09bceb4cc586ceb7c6bf"
+    }
+   ],
+   "delta": [
+    73,
+    731
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/commondata/prefab/dynamicload/dialoguelist_npc310_21_026.pfb.18",
+   "sha": "3f20292d3342a1f3a44c7026f34b89495beba80f4d69b9afd82875e733428517",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/commondata/prefab/dynamicload/dialoguelist_npc310_01_001.pfb.18",
+     "sha": "ad2ee04b6bf4099f6e6727706efb27fd7ef4fb111da924fd731f570d6dd70976"
+    }
+   ],
+   "delta": [
+    804,
+    59
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_001/dia_npc310_21_026_conversation_001.dlg.30012",
+   "sha": "e4311880cb3535fd8cb697f39b6bb4e30d44d21bf6b152adc64e313d1520a9c1",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/showobt_general/001/dia_showobt_general_001_0025/dia_showobt_general_001_0025.dlg.30012",
+     "sha": "5c0ce16e5a1bbf81e1ba95e83488fd512b81586d787b58f710035b851490f207"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.dlg.30012",
+     "sha": "e53a5bfeb8e5fcda173163a1f95277485597971fad3f6f841770242968932e2d"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.dlg.30012",
+     "sha": "f36abbff916c06b7fe436f6135fbeaa4d9564f34eff47b24a44896418653f15a"
+    }
+   ],
+   "delta": [
+    863,
+    359
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_001/dia_npc310_21_026_conversation_001.user.3",
+   "sha": "cabae67157e9b8c37ff21ccce179d6bf905110602402a5c09092868ce1358256",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.user.3",
+     "sha": "b80bfb324a6baf7289d4ed21d76dcf8c52a87c2b994a5bde86746dd8a6aed252"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.user.3",
+     "sha": "755f6cd7411f27a1c48917a990ee56ce21bd473af9292033ce86903e23078d0c"
+    }
+   ],
+   "delta": [
+    1222,
+    89
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_001/dia_npc310_21_026_conversation_001_dt00.dlgtml.95002",
+   "sha": "a516057d39a3b42e8a26accb9b3cf9d0e4114c194af6642061be16f272b0e3da",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031_dt00.dlgtml.95002",
+     "sha": "e1c46f679f3fcb512a6c40657fa5128ff79f833c8d62277d2a4ad0467275555d"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_001/dia_npc310_21_026_conversation_001_dt01.dlgtml.95002",
+   "sha": "bd42addddb038744387e5fbf834a2e0a0a1800a14dd8d3e439b349450774f4fa",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001_dt00.dlgtml.95002",
+     "sha": "c055c2bf3136f45a4f5db9c93c1721e257a51fbc8e742d23f3a0d1ac825ba952"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_002/dia_npc310_21_026_conversation_002.dlg.30012",
+   "sha": "fb59fa1b1112a607b150f9ba6efceee1726faa1dc6979b55bb40fb7a748974d0",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/showobt_general/001/dia_showobt_general_001_0025/dia_showobt_general_001_0025.dlg.30012",
+     "sha": "5c0ce16e5a1bbf81e1ba95e83488fd512b81586d787b58f710035b851490f207"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.dlg.30012",
+     "sha": "e53a5bfeb8e5fcda173163a1f95277485597971fad3f6f841770242968932e2d"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.dlg.30012",
+     "sha": "f36abbff916c06b7fe436f6135fbeaa4d9564f34eff47b24a44896418653f15a"
+    }
+   ],
+   "delta": [
+    1354,
+    361
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_002/dia_npc310_21_026_conversation_002.user.3",
+   "sha": "f9185831be8e528b4ea4a0124fd4b7a13c746ba804388fed87259fa84dcea966",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.user.3",
+     "sha": "b80bfb324a6baf7289d4ed21d76dcf8c52a87c2b994a5bde86746dd8a6aed252"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.user.3",
+     "sha": "755f6cd7411f27a1c48917a990ee56ce21bd473af9292033ce86903e23078d0c"
+    }
+   ],
+   "delta": [
+    1715,
+    89
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_002/dia_npc310_21_026_conversation_002_dt00.dlgtml.95002",
+   "sha": "a516057d39a3b42e8a26accb9b3cf9d0e4114c194af6642061be16f272b0e3da",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031_dt00.dlgtml.95002",
+     "sha": "e1c46f679f3fcb512a6c40657fa5128ff79f833c8d62277d2a4ad0467275555d"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_002/dia_npc310_21_026_conversation_002_dt01.dlgtml.95002",
+   "sha": "bd42addddb038744387e5fbf834a2e0a0a1800a14dd8d3e439b349450774f4fa",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001_dt00.dlgtml.95002",
+     "sha": "c055c2bf3136f45a4f5db9c93c1721e257a51fbc8e742d23f3a0d1ac825ba952"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_003/dia_npc310_21_026_conversation_003.dlg.30012",
+   "sha": "526fe645db39a05680433db1057dabb19c65a39c2d9f6807072f3a9d89b973de",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/showobt_general/001/dia_showobt_general_001_0025/dia_showobt_general_001_0025.dlg.30012",
+     "sha": "5c0ce16e5a1bbf81e1ba95e83488fd512b81586d787b58f710035b851490f207"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.dlg.30012",
+     "sha": "e53a5bfeb8e5fcda173163a1f95277485597971fad3f6f841770242968932e2d"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.dlg.30012",
+     "sha": "f36abbff916c06b7fe436f6135fbeaa4d9564f34eff47b24a44896418653f15a"
+    }
+   ],
+   "delta": [
+    1804,
+    362
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_003/dia_npc310_21_026_conversation_003.user.3",
+   "sha": "68b69b98424931d76c691484c259ca7badaa86038aaa06ab5816d93c24b17412",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.user.3",
+     "sha": "b80bfb324a6baf7289d4ed21d76dcf8c52a87c2b994a5bde86746dd8a6aed252"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.user.3",
+     "sha": "755f6cd7411f27a1c48917a990ee56ce21bd473af9292033ce86903e23078d0c"
+    }
+   ],
+   "delta": [
+    2166,
+    89
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_003/dia_npc310_21_026_conversation_003_dt00.dlgtml.95002",
+   "sha": "a516057d39a3b42e8a26accb9b3cf9d0e4114c194af6642061be16f272b0e3da",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031_dt00.dlgtml.95002",
+     "sha": "e1c46f679f3fcb512a6c40657fa5128ff79f833c8d62277d2a4ad0467275555d"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_003/dia_npc310_21_026_conversation_003_dt01.dlgtml.95002",
+   "sha": "bd42addddb038744387e5fbf834a2e0a0a1800a14dd8d3e439b349450774f4fa",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001_dt00.dlgtml.95002",
+     "sha": "c055c2bf3136f45a4f5db9c93c1721e257a51fbc8e742d23f3a0d1ac825ba952"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_004/dia_npc310_21_026_conversation_004.dlg.30012",
+   "sha": "bf03ec3bf944c4117719b1baa790fe39e1755e1dacc091f0a87ecf1f31d318af",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/showobt_general/001/dia_showobt_general_001_0025/dia_showobt_general_001_0025.dlg.30012",
+     "sha": "5c0ce16e5a1bbf81e1ba95e83488fd512b81586d787b58f710035b851490f207"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.dlg.30012",
+     "sha": "e53a5bfeb8e5fcda173163a1f95277485597971fad3f6f841770242968932e2d"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.dlg.30012",
+     "sha": "f36abbff916c06b7fe436f6135fbeaa4d9564f34eff47b24a44896418653f15a"
+    }
+   ],
+   "delta": [
+    2255,
+    217
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_004/dia_npc310_21_026_conversation_004.user.3",
+   "sha": "d31b8168de17f64975a9c2ada85ed7602017d05039cf15f04c2c171d9ff86bcf",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.user.3",
+     "sha": "b80bfb324a6baf7289d4ed21d76dcf8c52a87c2b994a5bde86746dd8a6aed252"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.user.3",
+     "sha": "755f6cd7411f27a1c48917a990ee56ce21bd473af9292033ce86903e23078d0c"
+    }
+   ],
+   "delta": [
+    2472,
+    46
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_004/dia_npc310_21_026_conversation_004_dt00.dlgtml.95002",
+   "sha": "a516057d39a3b42e8a26accb9b3cf9d0e4114c194af6642061be16f272b0e3da",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031_dt00.dlgtml.95002",
+     "sha": "e1c46f679f3fcb512a6c40657fa5128ff79f833c8d62277d2a4ad0467275555d"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_005/dia_npc310_21_026_conversation_005.dlg.30012",
+   "sha": "20371e4df413bf0680ae68532adb3d710e86ac9f4052d58ce824d055864abab4",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/showobt_general/001/dia_showobt_general_001_0025/dia_showobt_general_001_0025.dlg.30012",
+     "sha": "5c0ce16e5a1bbf81e1ba95e83488fd512b81586d787b58f710035b851490f207"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.dlg.30012",
+     "sha": "e53a5bfeb8e5fcda173163a1f95277485597971fad3f6f841770242968932e2d"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.dlg.30012",
+     "sha": "f36abbff916c06b7fe436f6135fbeaa4d9564f34eff47b24a44896418653f15a"
+    }
+   ],
+   "delta": [
+    2518,
+    217
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_005/dia_npc310_21_026_conversation_005.user.3",
+   "sha": "d31b8168de17f64975a9c2ada85ed7602017d05039cf15f04c2c171d9ff86bcf",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.user.3",
+     "sha": "b80bfb324a6baf7289d4ed21d76dcf8c52a87c2b994a5bde86746dd8a6aed252"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.user.3",
+     "sha": "755f6cd7411f27a1c48917a990ee56ce21bd473af9292033ce86903e23078d0c"
+    }
+   ],
+   "delta": [
+    2472,
+    46
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_005/dia_npc310_21_026_conversation_005_dt00.dlgtml.95002",
+   "sha": "a516057d39a3b42e8a26accb9b3cf9d0e4114c194af6642061be16f272b0e3da",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031_dt00.dlgtml.95002",
+     "sha": "e1c46f679f3fcb512a6c40657fa5128ff79f833c8d62277d2a4ad0467275555d"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_006/dia_npc310_21_026_conversation_006.dlg.30012",
+   "sha": "928b74bddaeedae74a38d77da1bb4b049508a83ab7da3c7fad588ceaea3e8b3c",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/showobt_general/001/dia_showobt_general_001_0025/dia_showobt_general_001_0025.dlg.30012",
+     "sha": "5c0ce16e5a1bbf81e1ba95e83488fd512b81586d787b58f710035b851490f207"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.dlg.30012",
+     "sha": "e53a5bfeb8e5fcda173163a1f95277485597971fad3f6f841770242968932e2d"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.dlg.30012",
+     "sha": "f36abbff916c06b7fe436f6135fbeaa4d9564f34eff47b24a44896418653f15a"
+    }
+   ],
+   "delta": [
+    2735,
+    217
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_006/dia_npc310_21_026_conversation_006.user.3",
+   "sha": "d31b8168de17f64975a9c2ada85ed7602017d05039cf15f04c2c171d9ff86bcf",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031.user.3",
+     "sha": "b80bfb324a6baf7289d4ed21d76dcf8c52a87c2b994a5bde86746dd8a6aed252"
+    },
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_001/dia_npc310_21_057_conversation_001.user.3",
+     "sha": "755f6cd7411f27a1c48917a990ee56ce21bd473af9292033ce86903e23078d0c"
+    }
+   ],
+   "delta": [
+    2472,
+    46
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_026/conversation/dia_npc310_21_026_conversation_006/dia_npc310_21_026_conversation_006_dt00.dlgtml.95002",
+   "sha": "a516057d39a3b42e8a26accb9b3cf9d0e4114c194af6642061be16f272b0e3da",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/dialogue/dia/npc310_21_057/conversation/dia_npc310_21_057_conversation_031/dia_npc310_21_057_conversation_031_dt00.dlgtml.95002",
+     "sha": "e1c46f679f3fcb512a6c40657fa5128ff79f833c8d62277d2a4ad0467275555d"
+    }
+   ],
+   "delta": [
+    1311,
+    43
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/commondata/layout/npccontextlayoutdata.user.3",
+   "sha": "75350ac9b39c87a27ad9bdc487077cd1f6f24fcfe914297fe448c83d677cc11b",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/npc/commondata/layout/npccontextlayoutdata.user.3",
+     "sha": "4374554f649bfc198098495afaafe41270f163849dd882a14dfb20d27b14cbc4"
+    }
+   ],
+   "delta": [
+    2952,
+    305
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/data/casting/_packagelist/npccastingpackagelist_st502.user.3",
+   "sha": "1dd8754cd387b93907e372a413c467701ad45f8d371e888e8e07c5c96f71aed0",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/npc/data/casting/_packagelist/npccastingpackagelist_st502.user.3",
+     "sha": "eadf94fc8ac846556495e359f13a1f8ba813c6d30875adc85d7c74c68fb73ff5"
+    }
+   ],
+   "delta": [
+    3257,
+    272
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/data/casting/_packagelist_mr/npccastingpackagelist_st502_mr.user.3",
+   "sha": "0fb69e85595e885e74db6323996f80cd599a71a08db9451ec19d6f5ec2aceec4",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/npc/data/casting/_packagelist_mr/npccastingpackagelist_st502_mr.user.3",
+     "sha": "4fff2fe0500d5b9477fb156e8da516701caf6003749b139856ab5f8948c69256"
+    }
+   ],
+   "delta": [
+    3529,
+    277
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/data/casting/st502/_package/st502_ticket_npc_pkg.user.3",
+   "sha": "e097efaef51097b225943c8b86be88dd3c74e6efa81e015a556ac1ebf83b9dae",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/npc/data/casting/st502/_package/st502_support_leader_pkg.user.3",
+     "sha": "5fc4337a07a1e01d340f0145a825d82f689dcc3de5e16649ec565b93e5c9f820"
+    }
+   ],
+   "delta": [
+    3806,
+    76
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/data/casting/st502/ticket_npc/jyuaru_st502_ticket_npc_stand.user.3",
+   "sha": "e1aad6e89e327fa407b9e742950e02c8e4caa6717e9d1cf09448c3daa3e85569",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/npc/data/casting/mission/ms514000/01/jyuaru_st502_ramencat_idle.user.3",
+     "sha": "0b3e686a158c473ac4b4d2d06b6c3118f188b8a4a54bb05019f839fc73394a36"
+    }
+   ],
+   "delta": [
+    3882,
+    44
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/text/dialogue/dia_npc310_21_026_conversation.msg.23",
+   "sha": "8f0b029d9f56848f7342b447f02a0c3d2ff5651cc072daecaae99466d3b7a2c3",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/text/dialogue/dia_npc310_21_057_conversation.msg.23",
+     "sha": "091e0d595562b2be7e8347c0a4340e2ee5331ac20bb1444c448fde701e3d9fe6"
+    }
+   ],
+   "delta": [
+    3926,
+    964
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/text/dialogue/dia_npc310_21_026_facility.msg.23",
+   "sha": "0298b9eebdf5211cbed7a37d4527c0f0b5d52daf47ca350947c2e0c09c5b3eaf",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/text/dialogue/dia_npc310_21_057_facility.msg.23",
+     "sha": "173397566b24a1649fa0ef381118b1b0d9d445897ff6789bd1c8d415f9cfb8b3"
+    }
+   ],
+   "delta": [
+    4890,
+    607
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/text/excel_data/npcname.msg.23",
+   "sha": "dae551049595b56c63ee4a7d20347bcb7a636e6003ada2f8a2faed7af8c7a465",
+   "sources": [
+    {
+     "game": "beta",
+     "pak": "re_chunk_000.pak",
+     "path": "natives/stm/gamedesign/text/excel_data/npcname.msg.23",
+     "sha": "2eedf5f06d15d684f65b46fa958104ef2f0f91909e48c3c05e8d3c03c3c6744c"
+    }
+   ],
+   "delta": [
+    5497,
+    109
+   ]
+  }
+ ],
+ "scripts": [
+  {
+   "path": "reframework/autorun/OfflineLabMealTicket.lua",
+   "sha": "a59fda96ca77ddac2f3dbdd7b3b9ab5b07b5a0392d948413ee0775cd0989ad42"
+  }
+ ],
+ "delta_sha": "4db4b644e5684a9578198406373ed0b192623cc8dba6fa4e22d6e91af4ec97f8"
+}

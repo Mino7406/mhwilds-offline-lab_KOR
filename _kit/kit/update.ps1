@@ -84,7 +84,6 @@ if ($isGit) {
     try {
         $zip = Join-Path $tmp "update.zip"
         Write-Info ((Tr "받는 중: " "Downloading: ") + $upd.Asset)
-        $ProgressPreference = "SilentlyContinue"
         try { Save-Download $upd.Asset $zip } catch {
             Write-Err2 ((Tr "받지 못했습니다: " "Could not download: ") + $_.Exception.Message)
             Write-Info (Tr "  직접 받아서 업데이트할 수 있습니다:" "  You can update by hand:")
@@ -101,7 +100,9 @@ if ($isGit) {
         }
         Unblock-File -LiteralPath $zip
         $ex = Join-Path $tmp "x"
-        Expand-Archive -LiteralPath $zip -DestinationPath $ex -Force
+        Write-Info (Tr "압축 푸는 중 ..." "Unpacking ...")
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip, $ex)
         $src = Get-ChildItem -LiteralPath $ex -Recurse -Filter "Start.cmd" -File |
                Where-Object { Test-Path -LiteralPath (Join-Path $_.DirectoryName "_kit\kit\common.ps1") } |
                Select-Object -First 1
@@ -110,8 +111,14 @@ if ($isGit) {
 
         $keep = @("_b\certs\ca", "_b\certs\leaf", "_b\logs", "_b\launch_mode.txt", "_b\game_dir.txt", "_b\stub\bind.conf",
                   "_backup_save", "_backup_game", "_runtime")
-        $n = 0
-        foreach ($f in (Get-ChildItem -LiteralPath $src -Recurse -File)) {
+        $n = 0; $seen = 0
+        # VERSION 은 맨 마지막에: 바꾸다가 끊기면 예전 버전으로 남아 있어야 [8] 이 업데이트를 다시 권한다
+        $ver = Join-Path $src "VERSION"
+        $all = @(Get-ChildItem -LiteralPath $src -Recurse -File)
+        $files = @($all | Where-Object { $_.FullName -ne $ver }) + @($all | Where-Object { $_.FullName -eq $ver })
+        foreach ($f in $files) {
+            $seen++
+            if ($seen % 10 -eq 0) { Write-Live ("    " + (Tr "새 파일로 바꾸는 중  " "Replacing files  ") + $seen + "/" + $files.Count) }
             $rel = $f.FullName.Substring($src.Length).TrimStart('\')
             if ($keep | Where-Object { $rel -eq $_ -or $rel.StartsWith($_ + "\") }) { continue }
             $dst = Join-Path $root $rel
@@ -121,6 +128,7 @@ if ($isGit) {
             Unblock-File -LiteralPath $dst -ErrorAction SilentlyContinue
             $n++
         }
+        Write-Live ("    " + (Tr "새 파일로 바꾸기  " "Replacing files  ") + $files.Count + "/" + $files.Count) -End
         Write-Ok ((Tr "파일 " "Replaced ") + $n + (Tr "개를 새 버전으로 바꿨습니다" " files with the new version"))
         # 새 버전에서 없어진 파일 지우기 (_b\removed_files.txt 에 적힌 것만)
         $rmList = Join-Path $src "_b\removed_files.txt"
@@ -150,6 +158,10 @@ if ($isGit) {
 Remove-Item -LiteralPath (Join-Path $P.Logs "update_check.json") -Force -ErrorAction SilentlyContinue
 Write-Ok ((Tr "업데이트 완료: 지금 버전 " "Update done: now version ") + (Get-KitVersion))
 Write-Info (Tr "  게임 파일 수정 방식이 바뀌었을 수 있으니 [1] 설치를 한 번 다시 해 두면 안전합니다." "  The game patch may have changed, so running [1] Install once more is the safe choice.")
+if ((Get-ContentState (Get-GameDir)) -in @("old", "cut", "gone")) {
+    Write-Info (Tr "  본편 몬스터는 아직 예전 버전입니다. 다음에 [2] 시작을 누르면 자동으로 맞추고, [+] 로 지금 받을 수도 있습니다." "  The main-game monsters are still the older version. [2] Start brings them up to date, or get them now with [+].")
+    Start-Sleep -Seconds 3
+}
 Start-Sleep -Seconds 2
 $menu = $Relaunch
 if (-not $menu -or -not (Test-Path -LiteralPath $menu)) { $menu = Join-Path $root "_kit\Start.cmd" }

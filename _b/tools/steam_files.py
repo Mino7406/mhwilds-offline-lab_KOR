@@ -50,6 +50,9 @@ def read(api, disk, name):
 
 
 def put(path, steamid, files):
+    for name, _data in files:       # 본편 세이브도 같은 저장소에 있다. 키트 파일 이름만 받는다
+        if not name.split(b"/")[-1].startswith(b"SS4_"):
+            return no("name", name.decode("ascii", "replace"))
     try:
         api = load(path)
     except (OSError, AttributeError) as e:

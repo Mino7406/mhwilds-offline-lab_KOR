@@ -13,7 +13,7 @@ try {
 } catch { }
 function Tr([string]$ko, [string]$en) { if ($script:KitLang -eq "en") { $en } else { $ko } }
 
-. (Join-Path $PSScriptRoot "hosts_file.ps1")   # $hostsPath, $marker, Remove-HostsBlock, Write-HostsFile ...
+. (Join-Path $PSScriptRoot "hosts_file.ps1")   # $hostsPath, Undo-HostsFile ...
 $backup    = Join-Path $PSScriptRoot "hosts.bak_offline"
 
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -24,14 +24,10 @@ if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 }
 
 Clear-HostsWriteError
-$lines = Get-Content $hostsPath
-if (-not ($lines -match [regex]::Escape($marker))) {
-    Write-Host (Tr "이 도구의 hosts 설정이 없습니다 (원래 상태)." "This tool's hosts entries are not there (original state).") -ForegroundColor Yellow
-} else {
-    try { Write-HostsFile (Remove-HostsBlock $lines) }
-    catch { Write-HostsWriteError $_; exit 1 }
-    Write-Host (Tr "hosts 설정을 지웠습니다." "hosts entries removed.") -ForegroundColor Green
-}
+try { $undone = Undo-HostsFile }
+catch { Write-HostsWriteError $_; exit 1 }
+if ($undone) { Write-Host (Tr "hosts 설정을 지웠습니다." "hosts entries removed.") -ForegroundColor Green }
+else { Write-Host (Tr "이 도구의 hosts 설정이 없습니다 (원래 상태)." "This tool's hosts entries are not there (original state).") -ForegroundColor Yellow }
 
 if (Test-Path $backup) {
     Write-Host ((Tr "원래 hosts 백업: " "Original hosts backup: ") + $backup)

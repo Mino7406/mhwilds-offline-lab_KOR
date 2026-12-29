@@ -44,6 +44,7 @@ KIT_APPID = "2246340"
 SAVE_SUB = os.path.join("remote", "win64_save")
 SYSTEM_FILE = "SS4_data00-1.bin"
 SLOT_FILES = ["SS4_data002Slot.bin", "SS4_data003Slot.bin", "SS4_data004Slot.bin"]
+KIT_FILES = [SYSTEM_FILE] + SLOT_FILES      # 세이브 폴더에서 이 도구들이 쓰는 파일은 이것뿐이다 (write_kit_files)
 STEAMID64_BASE = 76561197960265728
 
 # 키트 가짜 서버가 모든 사용자에게 주는 헌터 ID (_b/stub/routes.json)
@@ -173,10 +174,13 @@ def backup_kit(backup_root, kit_dir):
     while os.path.exists(bdir):
         n += 1
         bdir = "%s_%d" % (base, n)
-    os.makedirs(bdir)
-    for p in glob.glob(os.path.join(kit_dir, "SS4_*")):
-        if not p.endswith(".tmp"):
-            shutil.copy2(p, bdir)
+    try:
+        os.makedirs(bdir)
+        for p in glob.glob(os.path.join(kit_dir, "SS4_*")):
+            if not p.endswith(".tmp"):
+                shutil.copy2(p, bdir)
+    except OSError as e:
+        raise Fail(T("키트 세이브를 백업하지 못해 그만둡니다: %s", "Could not back up the kit save, stopping: %s") % disk_reason(e))
     return bdir
 
 
@@ -293,33 +297,54 @@ def disk_reason(e):
     return str(e)
 
 
-def write_slots(kit_dir, files):
-    """캐릭터 파일들을 바꾼다. 하나라도 못 쓰면 모두 바꾸기 전으로 되돌린다."""
-    old, name = [], ""
+def write_kit_files(kit_dir, files):
+    """세이브 폴더에 쓰는 유일한 자리. [(이름, 바이트)] 를 모두 바꾸거나 하나도 바꾸지 않는다.
+    기본 실행 방식에서는 본편 세이브가 같은 폴더에 있다. 키트 파일 이름이 아닌 것이 하나라도 섞이면 아무것도 쓰지 않는다."""
+    for name, _data in files:
+        if name not in KIT_FILES or not name.startswith("SS4_"):
+            raise Fail(T("안전장치: 키트 세이브가 아닌 %s 에는 쓰지 않습니다", "Safety check: will not write to %s, which is not a kit save file") % (name or "?"))
+    path = lambda n: os.path.join(kit_dir, n)      # noqa: E731
+
+    def draft(n, data):                 # 임시 파일은 늘 새로 만든다 (그 이름이 다른 파일을 가리키고 있어도 덮지 않게)
+        if os.path.lexists(path(n) + ".tmp"):
+            os.remove(path(n) + ".tmp")
+        with open(path(n) + ".tmp", "xb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+
+    before, name = {}, ""
     try:
         os.makedirs(kit_dir, exist_ok=True)
+        for name, data in files:        # 디스크가 차면 여기서, 아직 아무것도 바꾸지 않았을 때 멈춘다
+            draft(name, data)
         for name, data in files:
-            dst, tmp = os.path.join(kit_dir, name), os.path.join(kit_dir, name + ".tmp")
-            before = None
-            if os.path.exists(dst):
-                with open(dst, "rb") as fh:
-                    before = fh.read()
-            with open(tmp, "wb") as fh:
-                fh.write(data)
-            os.replace(tmp, dst)
-            old.append((dst, before))
-    except OSError as e:
-        for dst, before in old:
-            if before is None:
-                os.remove(dst)
-            else:
-                with open(dst, "wb") as fh:
-                    fh.write(before)
+            was = None
+            if os.path.exists(path(name)):
+                with open(path(name), "rb") as fh:
+                    was = fh.read()
+            os.replace(path(name) + ".tmp", path(name))
+            before[name] = was
+    except BaseException as e:
         try:
-            os.remove(os.path.join(kit_dir, name + ".tmp"))
-        except OSError:
-            pass
-        raise Fail(T("키트 세이브 %s 를 쓰지 못했습니다: %s", "Could not write the kit save %s: %s") % (name, disk_reason(e)))
+            for n, was in before.items():
+                if was is None:
+                    os.remove(path(n))
+                else:
+                    draft(n, was)
+                    os.replace(path(n) + ".tmp", path(n))
+        except OSError as e2:
+            raise Fail(T("키트 세이브 %s 를 쓰지 못했고 되돌리지도 못했습니다 (%s / %s). 백업 폴더의 SS4_ 파일을 키트 세이브 폴더에 다시 넣으세요",
+                         "Could not write the kit save %s, and could not undo it either (%s / %s). Copy the SS4_ files from the backup folder back into the kit save folder") % (name, e, e2))
+        if isinstance(e, OSError):
+            raise Fail(T("키트 세이브 %s 를 쓰지 못했습니다: %s", "Could not write the kit save %s: %s") % (name, disk_reason(e)))
+        raise
+    finally:
+        for name, _data in files:
+            try:
+                os.remove(path(name) + ".tmp")
+            except OSError:
+                pass
 
 
 def once_by_hand():
@@ -506,17 +531,14 @@ def main():
     ensure_game_closed()
     bdir = None
     if has_kit_save(kit_dir):
-        try:
-            bdir = backup_kit(a.backup_root, kit_dir)
-        except OSError as e:
-            raise Fail(T("키트 세이브를 백업하지 못해 그만둡니다: %s", "Could not back up the kit save, stopping: %s") % disk_reason(e))
+        bdir = backup_kit(a.backup_root, kit_dir)
         print(T("키트 세이브 백업: %s", "Kit save backup: %s") % bdir)
 
     # 3) 교체. 스팀이 아직 모르는 파일은 스팀에게 시켜 만든다 (에뮬은 폴더를 바로 읽는다)
     fresh = [] if emu else [x for x in out if not os.path.exists(os.path.join(kit_dir, x[0]))]
     if fresh:
         write_by_steam(a.game, sid, acc, kit_dir, fresh, a.steam_wait)
-    write_slots(kit_dir, [x for x in out if x not in fresh])
+    write_kit_files(kit_dir, [x for x in out if x not in fresh])
     for f, _ in out:
         save_sync.mark(a.backup_root, kit_dir, f, False, False, False)      # 방금 이 판으로 고쳐 넣었고, [5] 는 아직 안 한 캐릭터
         print(T("넣음           : %s", "Written to    : %s") % f)

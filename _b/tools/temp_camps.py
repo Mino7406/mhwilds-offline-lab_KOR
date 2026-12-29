@@ -72,7 +72,7 @@ except ImportError:
     sys.exit(1)
 import rsz_save as rz     # noqa: E402
 from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE, has_kit_save,  # noqa: E402
-                       KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
+                       KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit, write_kit_files,
                        check_system)
 
 POLICY_DEFAULT = "all"   # 사용자 결정(12-22 19:1x): 모든 자리 + 상한 올림(선택 팩 showcampuserdata_show_mr 13/8/10). cap = 베타 상한까지만
@@ -346,17 +346,6 @@ def read_slot(path, sid):
         raise Fail(T("%s 를 풀지 못했습니다: %s", "Could not decrypt %s: %s") % (name, e))
 
 
-def write_kit_slot(kit_dir, fname, data):
-    """키트 캐릭터 파일만 쓴다. 본편 파일 이름이면 절대 쓰지 않는다."""
-    if fname not in SLOT_FILES or not fname.startswith("SS4_"):
-        raise Fail(T("안전장치: 키트 캐릭터 파일이 아닌 %s 에는 쓰지 않습니다", "Safety check: will not write to %s, which is not a kit character file") % fname)
-    dst = os.path.join(kit_dir, fname)
-    tmp = dst + ".tmp"
-    with open(tmp, "wb") as fh:
-        fh.write(data)
-    os.replace(tmp, dst)
-
-
 def describe(plain):
     """(캐릭터가 있는지, 이름 표시). 한 번만 읽는다."""
     top = rz.parse_file(plain)[0][0][1]
@@ -551,7 +540,7 @@ def main():
         for f, out, enc in todo:
             with open(os.path.join(kit_dir, f), "rb") as fh:
                 done.append((f, fh.read()))
-            write_kit_slot(kit_dir, f, enc)
+            write_kit_files(kit_dir, [(f, enc)])
             with open(os.path.join(kit_dir, f), "rb") as fh:
                 back, _ = sc.decrypt_file(fh.read(), kit_sid)
             if back != out:
@@ -560,7 +549,7 @@ def main():
     except BaseException as e:
         try:
             for f, raw in done:
-                write_kit_slot(kit_dir, f, raw)
+                write_kit_files(kit_dir, [(f, raw)])
         except Exception as e2:
             raise Fail(T("쓰는 중 오류가 났고 되돌리지도 못했습니다 (%s / %s). 백업(%s)에서 되돌리세요", "Writing failed and could not be undone (%s / %s). Restore the save from the backup (%s)") % (e, e2, bdir))
         raise Fail(T("쓰는 중 오류가 나서 원래 세이브로 되돌렸습니다: %s", "Writing failed, so the original save was put back: %s") % e)

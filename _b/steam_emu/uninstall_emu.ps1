@@ -37,8 +37,19 @@ if (-not (Test-Path $bak)) {
     exit 3
 }
 
-Copy-Item $bak $dll -Force
-Write-Host ((Tr "  원본 DLL 복원 -> " "  Restoring original DLL -> ") + $dll) -ForegroundColor Green
+# 지금 DLL 이 밸브가 서명한 것이면 스팀이 이미 새 판이나 원본을 넣은 것이다. 옛 백업으로 덮지 않는다.
+$sig = Get-AuthenticodeSignature -LiteralPath $dll -ErrorAction SilentlyContinue
+if ($sig -and $sig.SignerCertificate -and $sig.SignerCertificate.Subject -like "*Valve*") {
+    Write-Host (Tr "  지금 steam_api64.dll 이 이미 스팀의 것이라 그대로 둡니다" "  The current steam_api64.dll is already Steam's own, leaving it") -ForegroundColor Green
+} else {
+    Copy-Item -LiteralPath $bak -Destination $dll -Force
+    Write-Host ((Tr "  원본 DLL 복원 -> " "  Restoring original DLL -> ") + $dll) -ForegroundColor Green
+}
+Remove-Item -LiteralPath $bak -Force      # 남겨 두면 다음에 또 덮어쓴다
+# 에뮬레이터 설치가 만든 steam_appid.txt (3065170)
+$appid = Join-Path $GameDir "steam_appid.txt"
+if ((Test-Path -LiteralPath $appid) -and ([IO.File]::ReadAllText($appid)).Trim() -eq "3065170") { Remove-Item -LiteralPath $appid -Force }
+Remove-Item -LiteralPath (Join-Path $here "install_manifest.json") -Force -ErrorAction SilentlyContinue
 
 if (-not $KeepSettings) {
     $settings = Join-Path $GameDir "steam_settings"

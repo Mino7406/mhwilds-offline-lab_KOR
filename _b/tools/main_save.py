@@ -3,9 +3,9 @@
 """
 본편 와일즈 캐릭터의 장비·아이템·돈을 키트(베타) 캐릭터에 합친다.
 
-★ 본편 세이브(data001Slot.bin 등)는 읽기만 한다. 이 스크립트가 쓰는 파일은
-  키트 캐릭터 파일(SS4_data002~004Slot.bin) 하나뿐이고, 쓰기 함수가 그 밖의
-  이름을 받으면 그대로 멈춘다.
+★ 본편 세이브(data001Slot.bin, data00-1.bin 등)는 읽기만 한다. 이 스크립트가 쓰는 파일은
+  키트 캐릭터 파일(SS4_data002~004Slot.bin) 하나와 키트 설정 파일(SS4_data00-1.bin)뿐이고,
+  쓰기 함수가 그 밖의 이름을 받으면 그대로 멈춘다.
 
 합치는 것 (키트 캐릭터에 이미 있는 것은 그대로 두고, 없는 것만 더함)
   - 아이템 상자      : 아이템마다 두 쪽 중 많은 개수 (베타에 없는 아이템 번호는 뺌)
@@ -19,6 +19,7 @@
   - 덧입기 장비 해금      : 방어구·무기 외형 해금 (방어구는 여성 외형의 비트 자리가 본편과 베타가 달라 바꿔서 넣음)
   - 베타에만 있는 덧입기   : EX시엘 세트(남·여)와 가진 사냥벌레의 외형
   - 소지금·포인트    : 두 쪽 중 큰 값
+  - 숏컷·키 설정·옵션   : 본편 것으로 덮어씀 (main_settings.py. 화면·그래픽·언어는 뺌)
 건드리지 않는 것: 착용 중인 장비, 진행도, 외형, 오트모(아이루) 장비, 이름·헌터 ID
 
   python main_save.py --backup-root <폴더> [--game <게임 폴더>] [--check]
@@ -43,8 +44,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import save_crypto as sc   # noqa: E402
 import rsz_save as rz      # noqa: E402
 import save_sync           # noqa: E402
+import main_settings       # noqa: E402
 from beta_save import (Fail, ensure_game_closed, STEAMID64_BASE, SAVE_SUB, SLOT_FILES, SYSTEM_FILE, has_kit_save,  # noqa: E402
-                       KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit,
+                       KIT_APPID, BETA_APPID, steam_root, most_recent_account, emu_target, backup_kit, write_kit_files,
                        check_system, fix_glaive_links)
 from layered_looks import (move_old_female_looks, merge_outer_armor, drop_gouki_looks, is_gouki_gear,  # noqa: E402
                            unlock_ex_ciel, unlock_kinsect_looks, flag_bits, put_flag_bits, GOUKI,
@@ -75,17 +77,6 @@ EQUIP_KEY = ["Category_Gender", "FreeVal0", "FreeVal1", "FreeVal2",
 
 
 # ---------------------------------------------------------------- 파일 다루기
-def write_kit_slot(kit_dir, fname, data):
-    """키트 캐릭터 파일만 쓴다. 본편 파일 이름이면 절대 쓰지 않는다."""
-    if fname not in SLOT_FILES or not fname.startswith("SS4_"):
-        raise Fail(T("안전장치: 키트 캐릭터 파일이 아닌 %s 에는 쓰지 않습니다", "Safety check: will not write to %s, which is not a kit character file") % fname)
-    dst = os.path.join(kit_dir, fname)
-    tmp = dst + ".tmp"
-    with open(tmp, "wb") as fh:
-        fh.write(data)
-    os.replace(tmp, dst)
-
-
 def read_save(path, sid):
     try:
         with open(path, "rb") as fh:          # 읽기 전용
@@ -893,7 +884,12 @@ def merge_hunter(src, dst, mantles=False, gouki_ok=False):
         open_mantles(dst)
     merge_mysets(se, de, moved, rep, mantles, gouki_ok)     # 조충곤 연결까지 고친 뒤에
     merge_item_sets(src, dst, rep)
+    merge_shortcuts(src, dst, rep)
     return rep
+
+
+def merge_shortcuts(src, dst, rep):
+    main_settings.merge_shortcuts(src, dst, rep, same_shape)
 
 
 def merge_looks(se, de, rep, gouki_ok=False):
@@ -1022,12 +1018,19 @@ def main():
     packs = pack_installed(a.game, *MANTLE_PACK), pack_installed(a.game, *GOUKI_PACK)
     rep = merge_hunter(src, dst, *packs)
     out_plain = rz.write_file(tops, tail)
+    system = main_settings.merge_system(main_dir, sid, kit_dir, kit_sid, rep)     # 키·옵션. None 이면 못 옮김, 빈 값이면 이미 같음
     for line in rep:
         print("  - " + line)
     if a.check:
         return 0
-    if out_plain == plain:
+
+    def mark():                 # [2] 가 같은 일을 다시 하지 않게
         save_sync.mark(a.backup_root, kit_dir, f, True, *packs)
+        if system is not None:
+            save_sync.mark_settings(a.backup_root, kit_dir)
+
+    if out_plain == plain and not system:
+        mark()
         print(T("바뀐 것이 없어 저장하지 않습니다 (이미 다 합쳐져 있음)", "Nothing changed, not saving (everything is already merged)"))
         return 0
 
@@ -1040,9 +1043,11 @@ def main():
     ensure_game_closed()
     bdir = backup_kit(a.backup_root, kit_dir)
     print(T("키트 세이브 백업: %s", "Kit save backup: %s") % bdir)
-    write_kit_slot(kit_dir, f, enc)
-    save_sync.mark(a.backup_root, kit_dir, f, True, *packs)     # [2] 가 같은 일을 다시 하지 않게
+    write_kit_files(kit_dir, [(f, enc)] + ([(SYSTEM_FILE, system)] if system else []))
+    mark()
     print(T("넣음           : %s", "Written to    : %s") % f)
+    if system:
+        print(main_settings.undo_note(kit_dir))
     return 0
 
 

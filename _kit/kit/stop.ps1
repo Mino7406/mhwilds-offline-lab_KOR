@@ -2,11 +2,15 @@
 $P = Get-KitPaths
 
 Write-Head (Tr "가짜 서버 끄기" "Stop fake server")
-$sp = Get-StubPid
-if ($sp) {
+# 서버가 둘 이상 떠 있을 수 있다 (창을 두 개 열었거나 옛 키트의 서버가 남은 경우)
+$n = 0
+while ($n -lt 10 -and ($sp = Get-StubPid)) {
     Stop-Process -Id $sp -Force -ErrorAction SilentlyContinue
     Write-Ok ((Tr "껐습니다 PID " "Stopped PID ") + $sp)
-} else {
+    $n++
+    Start-Sleep -Milliseconds 300
+}
+if ($n -eq 0) {
     Write-Info (Tr "서버가 원래 꺼져 있습니다" "The server was already off")
 }
 

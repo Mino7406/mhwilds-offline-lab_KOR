@@ -1,12 +1,15 @@
-// offline_lab_f62.dll : the kit's one REFramework plugin (reframework\plugins). It holds eight fixes that know nothing of each other:
+// offline_lab_f62.dll : the kit's one REFramework plugin (reframework\plugins). It holds eleven fixes that know nothing of each other:
 //   F62   a loose texture's file is closed twice (crash), see parts/f62/offline_lab_f62.c
 //   F100  the draw "not the same as last time" of the new monsters' behaviour tables, see parts/prevrandom/offline_lab_prevrandom.c
-//   F103  the least health a monster keeps when only monsters hit it, in the five new quests, see parts/emhealth/offline_lab_emhealth.c
+//   F103  the least health a monster keeps when only monsters hit it, in the six new quests, see parts/emhealth/offline_lab_emhealth.c
 //   F104  the chosen line of the large monster guide stays out of the save, see parts/listindex/offline_lab_listindex.c
 //   F105  em0166, em1165, em5010 and em5011 are no master rank monsters, see parts/mrid/offline_lab_mrid.c
 //         the map icon of an arch-tempered monster that is no champion has the red frame, see parts/iconframe/offline_lab_iconframe.c
 //         107001 cuts the hunter's maximum health like 630007, see parts/hpcut/offline_lab_hpcut.c
 //   F86   a loose texture never starts with the open file of somebody else (loading for ever), see parts/filekey/offline_lab_filekey.c
+//         the armor by series screen always has its tabs and shows the rank of the pressed one, see parts/armortab/offline_lab_armortab.c
+//         104008 follows the rules the game ties to the number 109005, and 109000 to 109005 no longer follow rules of other quests, see parts/heroproof/offline_lab_heroproof.c
+//         the canteen chairs of the grand hub can be used, see parts/hubmeal/offline_lab_hubmeal.c
 // One file under the old name, because the installers up to 1.2.2 accept no other name in reframework\plugins: a player who goes back to
 // an older kit can still install and remove everything.
 // The sources are taken as they are. Only the names they share are kept apart here. Build: build.ps1
@@ -178,6 +181,69 @@
 #undef SITE
 #undef SITE_SIZE
 #undef H_FN
+#define DllMain tab_main
+#define reframework_plugin_initialize tab_initialize
+#define InitParam tab_param
+#define text tab_text
+#define g_result tab_result
+#define k_old tab_old
+#define k_new tab_new
+#include "parts/armortab/offline_lab_armortab.c"
+#undef DllMain
+#undef reframework_plugin_initialize
+#undef InitParam
+#undef text
+#undef g_result
+#undef k_old
+#undef k_new
+#undef BETA_IMAGE_SIZE
+#undef FN
+#undef FN_SIZE
+#undef SITE
+#undef SITE_SIZE
+#undef H_FN
+#define DllMain hero_main
+#define reframework_plugin_initialize hero_initialize
+#define InitParam hero_param
+#define text hero_text
+#define g_result hero_result
+#define k_old hero_old
+#define k_new hero_new
+#include "parts/heroproof/offline_lab_heroproof.c"
+#undef DllMain
+#undef reframework_plugin_initialize
+#undef InitParam
+#undef text
+#undef g_result
+#undef k_old
+#undef k_new
+#undef BETA_IMAGE_SIZE
+#undef FN
+#undef FN_SIZE
+#undef SITE
+#undef SITE_SIZE
+#undef H_FN
+#define DllMain chair_main
+#define reframework_plugin_initialize chair_initialize
+#define InitParam chair_param
+#define text chair_text
+#define g_result chair_result
+#define k_old chair_old
+#define k_new chair_new
+#include "parts/hubmeal/offline_lab_hubmeal.c"
+#undef DllMain
+#undef reframework_plugin_initialize
+#undef InitParam
+#undef text
+#undef g_result
+#undef k_old
+#undef k_new
+#undef BETA_IMAGE_SIZE
+#undef FN
+#undef FN_SIZE
+#undef SITE
+#undef SITE_SIZE
+#undef H_FN
 
 __declspec(dllexport) unsigned char reframework_plugin_initialize(const f62_param* p) {
     f62_initialize((const f62_param*)p);
@@ -188,6 +254,9 @@ __declspec(dllexport) unsigned char reframework_plugin_initialize(const f62_para
     icon_initialize((const icon_param*)p);
     hpcut_initialize((const hpcut_param*)p);
     key_initialize((const key_param*)p);
+    tab_initialize((const tab_param*)p);
+    hero_initialize((const hero_param*)p);
+    chair_initialize((const chair_param*)p);
     return 1;
 }
 
@@ -200,5 +269,8 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID r) {
     icon_main(h, why, r);
     hpcut_main(h, why, r);
     key_main(h, why, r);
+    tab_main(h, why, r);
+    hero_main(h, why, r);
+    chair_main(h, why, r);
     return TRUE;
 }

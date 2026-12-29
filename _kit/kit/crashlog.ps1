@@ -213,6 +213,13 @@ function Get-CrashInfo([string]$game, [string]$log) {
     return $info
 }
 
+# 까닭을 아는 크래시 자리 (베타 1.110.2.0). 모르면 빈 글.
+#   +0xe79eca3: 패드를 찾는 시작 코드가 비어 있는 SteamInput() 을 부름 = 스팀이 꺼져 있거나 게임이 스팀에 닿지 못함 (켠 지 9초, 12-26·12-28)
+function Get-KnownCause([string]$crash) {
+    if ($crash -eq "MonsterHunterWilds.exe+0xe79eca3") { return "스팀 연결 실패 (Steam connection failed)" }
+    return ""
+}
+
 # 본편 셰이더 팩(retail_shaders, 15l부터 필수)의 파일을 이 키트의 목록과 SHA-256으로 대조: "retail shaders: 35/35"
 function Get-ShaderLine([string]$game) {
     $pk = Join-Path (Split-Path $P.Tools -Parent) "content\retail_shaders.json"
@@ -376,9 +383,9 @@ function New-CrashZip([string]$game, [string]$Dir, [switch]$NoDumps) {
             $hit = Select-String -LiteralPath $log -Pattern '\[OfflineLabF62\] (result=.*)$' -Encoding UTF8 | Select-Object -Last 1
             if ($hit) { $fix = $hit.Matches[0].Groups[1].Value.Trim() }
         }
-        # 같은 플러그인의 다른 고침들(F100, F103, F104, F105, 역전왕 지도 아이콘, 0식 체력 감소, F86 끝나지 않는 로딩)이 남긴 한 줄씩: "[OfflineLabPrevRandom] result=1 changed"
+        # 같은 플러그인의 다른 고침들(F100, F103, F104, F105, 역전왕 지도 아이콘, 0식 체력 감소, F86 끝나지 않는 로딩, 방어구 시리즈 탭)이 남긴 한 줄씩: "[OfflineLabPrevRandom] result=1 changed"
         $parts = @()
-        foreach ($pf in @(@("attack draw fix", "PrevRandom"), @("monster health fix", "EmHealth"), @("guide line fix", "ListIndex"), @("monster rank fix", "MrId"), @("icon frame fix", "IconFrame"), @("health cut fix", "HpCut"), @("texture file fix", "FileKey"))) {
+        foreach ($pf in @(@("attack draw fix", "PrevRandom"), @("monster health fix", "EmHealth"), @("guide line fix", "ListIndex"), @("monster rank fix", "MrId"), @("icon frame fix", "IconFrame"), @("health cut fix", "HpCut"), @("texture file fix", "FileKey"), @("armor tab fix", "ArmorTab"), @("hero proof fix", "HeroProof"), @("hub meal fix", "HubMeal"))) {
             $said = "no line in the crash log"
             if ($log) {
                 $hit = Select-String -LiteralPath $log -Pattern ('\[OfflineLab' + $pf[1] + '\] (result=.*)$') -Encoding UTF8 | Select-Object -Last 1
@@ -393,7 +400,8 @@ function New-CrashZip([string]$game, [string]$Dir, [switch]$NoDumps) {
         $sum = @(
             ("kit: " + (Get-KitVersion)),
             ("collected: " + (Get-Date -Format "yyyy-MM-dd HH:mm:ss")),
-            ("crash: " + $info.Crash),
+            ("crash: " + $info.Crash)
+        ) + @(Get-KnownCause $info.Crash | Where-Object { $_ } | ForEach-Object { "cause: " + $_ }) + @(
             ("mission: " + $info.Mission),
             ("monster: " + $info.Monster),
             ("crash log: " + $(if ($log) { Split-Path $log -Leaf } else { "none" })),
@@ -485,6 +493,7 @@ function Invoke-Collect([string]$game) {
     Write-Info ((Tr "만든 파일: " "Created: ") + $r.Zip)
     foreach ($f in $r.Files) { Write-Info ("  " + $f.Name + "  " + [math]::Ceiling($f.Length / 1KB) + " KB") }
     Write-Info ((Tr "크래시 위치: " "Crash: ") + $r.Info.Crash + "   " + (Tr "퀘스트: " "Quest: ") + $r.Info.Mission + "   " + (Tr "몬스터: " "Monster: ") + $r.Info.Monster)
+    if (Get-KnownCause $r.Info.Crash) { Write-Warn2 (Tr "까닭: 스팀 연결 실패. 스팀을 켜고 로그인한 뒤 [2] 를 하세요. 그래도 꺼지면 스팀과 키트를 같은 권한으로 켜거나 메뉴 [6] → 2 를 써 보세요." "Cause: Steam connection failed. Start Steam, log in, then use [2]. If it still closes, run Steam and the kit with the same rights, or use menu [6] -> 2.") }
     Write-Info (Tr "텍스트 파일의 사용자 이름은 <USER> 로 바꿨습니다. 덤프(.dmp)는 그대로입니다." "User names in text files were replaced with <USER>. Dump files (.dmp) are as they are.")
     $url = Get-RelayUrl
     if (-not $url) { Show-Manual $r.Zip; return }

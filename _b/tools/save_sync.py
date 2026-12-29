@@ -6,6 +6,7 @@
   - 모든 키트 캐릭터 : 예전 판이 남긴 문제를 그 자리에서 고친다 (여성 덧입기 자리, 고우키 외형, 조충곤의 사냥벌레 연결).
                        [4] 를 다시 하면 캐릭터가 통째로 바뀌므로 다시 가져오지는 않는다.
   - [5] 를 했던 캐릭터 : 새 판에서 더 가져오는 것만 더한다 (main_save.sync_hunter). 아이템·돈은 다시 채우지 않는다.
+                         키 설정·옵션·숏컷은 딱 한 번만 본편 것으로 바꾼다. 그 뒤 베타에서 바꾼 것은 덮지 않는다.
   - [C] 로 캠프를 놓은 캐릭터 : 예전 판이 놓은, 게임에서 쓸 수 없는 캠프만 걷는다 (temp_camps.plan_ghosts).
 
 한 번 맞춘 슬롯은 <키트>/_backup_save/sync.json 에 적어 두고 다시 하지 않는다. [4]·[5] 도 끝나면 여기에 적는다.
@@ -25,6 +26,7 @@ import json
 import os
 
 LEVEL = 1       # [4]·[5] 가 세이브에 새로 하는 일이 생긴 판에서 1 올린다. 그러면 [2] 가 예전 세이브를 한 번 더 맞춘다
+SETTINGS = 1    # 본편 키 설정·옵션(세이브 폴더에 하나)과 숏컷(캐릭터마다)을 가져왔다는 표시. 올리면 베타에서 바꾼 설정을 다시 덮으니 올리지 않는다
 CAMPS = 2       # 쓸 수 없는 캠프 목록(temp_camps.GHOST_SPOTS)이 바뀐 판에서 1 올린다. 장비 쪽은 다시 하지 않는다
 
 
@@ -49,7 +51,12 @@ def slot_key(kit_dir, name):
 
 def mark(root, kit_dir, name, merged, mantles, gouki):
     """이 슬롯은 이 판에 맞다. merged = [5] 로 본편 장비를 합친 캐릭터인지"""
-    store(root, kit_dir, name, {"level": LEVEL, "merged": bool(merged), "mantles": bool(mantles), "gouki": bool(gouki)})
+    store(root, kit_dir, name, {"level": LEVEL, "merged": bool(merged), "mantles": bool(mantles), "gouki": bool(gouki), "shortcuts": SETTINGS})
+
+
+def mark_settings(root, kit_dir):
+    """이 세이브 폴더에는 본편 키 설정과 옵션을 이미 넣었다"""
+    store(root, kit_dir, "settings", {"settings": SETTINGS})
 
 
 def store(root, kit_dir, name, state):
@@ -72,6 +79,31 @@ def need(state, mantles, gouki):
     if state.get("merged") and (mantles and not state.get("mantles") or gouki and not state.get("gouki")):
         return "fill"
     return None
+
+
+def need_shortcuts(state, acc):
+    """예전 판에서 [5] 를 했고 숏컷은 아직인 캐릭터인지. 읽을 본편 세이브가 없으면 생길 때까지 미룬다"""
+    return bool(acc and state and state.get("merged") and state.get("shortcuts", 0) < SETTINGS)
+
+
+def need_tell(state, acc):
+    """1.3.0 까지의 [2] 가 「[5] 안 한 캐릭터」로 적어 둔 것. 1.1.6 까지의 [5] 는 표시가 없어 그렇게 적혔을 수 있으니 한 번만 다시 본다"""
+    return bool(acc and state and state.get("merged") is False and "shortcuts" not in state)
+
+
+def take_settings(ms, root, backup_root, place, states, rep):
+    """[5] 를 했던 캐릭터가 있는 세이브 폴더에 한 번만 넣을 본편 키 설정과 옵션 (키트 시스템 파일의 바이트).
+    이미 같으면 b"", 할 일이 없거나 지금은 못 하면 None"""
+    kit_dir, kit_sid, acc = place
+    if not acc or load(backup_root).get(slot_key(kit_dir, "settings"), {}).get("settings", 0) >= SETTINGS:
+        return None
+    if not any(state and state.get("merged") for state in states):
+        return None
+    import main_settings as mt
+    main_dir = os.path.join(root, "userdata", acc, ms.MAIN_APPID, ms.SAVE_SUB)
+    if not all(os.path.exists(p) for p in (os.path.join(main_dir, mt.MAIN_SYSTEM), os.path.join(kit_dir, mt.SYSTEM_FILE))):
+        return None         # 게임이 만들면 그때 한다. 시작할 때마다 말하지 않는다
+    return mt.merge_system(main_dir, ms.STEAMID64_BASE + int(acc), kit_dir, kit_sid, rep)
 
 
 def clean_camps(plain, rep):
@@ -127,6 +159,18 @@ def was_merged(ms, state, sources, dst):
     return sources[best[0][1]]
 
 
+def maybe_merged(ms, state, sources, dst):
+    """was_merged 가 못 고른 캐릭터가 [5] 를 했을 수도 있는지. 본편 장비가 거의 없으면 안 한 것이 분명하다"""
+    de = dst.cls("_Equip")
+    best = max([gear_share(ms, s.cls("_Equip"), de) for s in sources], default=0.0)
+    return best >= 0.8 or bool(sources) and bool(state and state.get("merged") or has_ex_ciel(de))
+
+
+def not_sure():
+    return T("본편 장비·마이 세트·키 설정·옵션·숏컷: 이 캐릭터로 가져온 적이 있는지 알 수 없어 그대로 둡니다. 가져오려면 메뉴 [5]를 한 번 하세요",
+             "Main-game gear, loadouts, keys, options and shortcuts: left as they are, could not tell whether they were imported for this character before. Run menu [5] once to import them")
+
+
 # ---------------------------------------------------------------- 실행
 def places(ms, root, game, steam_mode):
     """맞춰 볼 세이브 폴더들 [(폴더, SteamID64, 본편 세이브를 읽을 계정)]. [5] 는 늘 같은 계정끼리 합친다"""
@@ -148,18 +192,23 @@ def sync_place(ms, root, backup_root, place, mantles, gouki):
     kit_dir, kit_sid, acc = place
     done = load(backup_root)
     todo = [(f, done.get(slot_key(kit_dir, f))) for f in ms.SLOT_FILES if os.path.exists(os.path.join(kit_dir, f))]
+    states = dict(todo)
     todo = [(f, state, need(state, mantles, gouki)) for f, state in todo]
-    todo = [x for x in todo if x[2] or x[1].get("camps", 0) < CAMPS]
-    if not todo:
-        return
-    gear = any(how for _f, _state, how in todo)     # 캠프만 볼 때는 바꿀 것이 있을 때만 말한다
+    todo = [x for x in todo if x[2] or x[1].get("camps", 0) < CAMPS or need_shortcuts(x[1], acc) or need_tell(x[1], acc)]
+    gear = any(how or need_shortcuts(state, acc) for _f, state, how in todo)     # 캠프만 볼 때는 바꿀 것이 있을 때만 말한다
     if gear:
         ms.check_system(kit_dir, kit_sid)
         print(T("예전에 만든 키트 세이브를 이 버전에 맞추는 중 (한 번만 합니다) ...", "Bringing the existing kit save up to this version (once only) ..."), flush=True)
+    def read_main():
+        mplain, _ = ms.read_save(os.path.join(root, "userdata", acc, ms.MAIN_APPID, ms.SAVE_SUB, ms.MAIN_FILE),
+                                 ms.STEAMID64_BASE + int(acc))
+        return [h for _i, h in ms.hunters(mplain)[2] if ms.is_active(h)]
+
     sources, out, marks = None, [], []
     for f, state, how in todo:
         plain, flavor = ms.read_save(os.path.join(kit_dir, f), kit_sid)
-        rep, new = [], plain
+        rep, new, tell = [], plain, False
+        keys = need_shortcuts(state, acc)
         if how:
             tops, tail, hs = ms.hunters(plain)
             dst = hs[0][1]
@@ -170,21 +219,54 @@ def sync_place(ms, root, backup_root, place, mantles, gouki):
                     ms.drop_gouki_looks(de, rep)
                 ms.fix_glaives(de, rep)
                 if sources is None:
-                    sources = []
-                    if acc:
-                        mplain, _ = ms.read_save(os.path.join(root, "userdata", acc, ms.MAIN_APPID, ms.SAVE_SUB, ms.MAIN_FILE),
-                                                 ms.STEAMID64_BASE + int(acc))
-                        sources = [h for _i, h in ms.hunters(mplain)[2] if ms.is_active(h)]
+                    sources = read_main() if acc else []
                 src = was_merged(ms, state, sources, dst)
                 if src is not None:
                     rep += ms.sync_hunter(src, dst, mantles, gouki, how == "fill")
+                    if not (state or {}).get("shortcuts"):
+                        ms.merge_shortcuts(src, dst, rep)
+                elif maybe_merged(ms, state, sources, dst):
+                    rep.append(not_sure())
+                    tell = True
                 merged = src is not None or bool(state and state.get("merged"))
                 new = ms.rz.write_file(tops, tail)
                 if new != plain:
                     ms.rz.parse_file(new)
             else:
                 merged = False
-            state = {"level": LEVEL, "merged": merged, "mantles": bool(mantles), "gouki": bool(gouki)}
+            had = (state or {}).get("shortcuts", 0)
+            state = {"level": LEVEL, "merged": merged, "mantles": bool(mantles), "gouki": bool(gouki),
+                     "shortcuts": had or (SETTINGS if acc or not merged else 0)}
+        elif keys:                  # 장비는 이미 맞고 숏컷만 아직이다
+            try:
+                tops, tail, hs = ms.hunters(plain)
+                dst = hs[0][1]
+                if sources is None:
+                    sources = read_main()
+                src = was_merged(ms, state, sources, dst) if ms.is_active(dst) and dst.has("_Equip") else None
+                if src is not None:
+                    ms.merge_shortcuts(src, dst, rep)
+                    new = ms.rz.write_file(tops, tail)
+                    ms.rz.parse_file(new)
+                else:
+                    rep.append(T("숏컷: 어느 본편 캐릭터의 것인지 알 수 없어 그대로 둠. 필요하면 [5]를 한 번 더 하세요",
+                                 "Shortcuts: left as they are, could not tell which main-game character they belong to. Run [5] again if you want them"))
+                state = dict(state, shortcuts=SETTINGS)
+            except ms.Fail as e:    # 본편 세이브를 못 읽음. 다음 시작 때 다시 본다
+                new = plain
+                rep.append(T("숏컷은 그대로 둠: %s", "Shortcuts left as they are: %s") % e)
+        elif need_tell(state, acc):
+            try:
+                dst = ms.hunters(plain)[2][0][1]
+                if ms.is_active(dst) and dst.has("_Equip"):
+                    if sources is None:
+                        sources = read_main()
+                    if maybe_merged(ms, state, sources, dst):
+                        rep.append(not_sure())
+                        tell = True
+                state = dict(state, shortcuts=SETTINGS)
+            except ms.Fail:         # 본편 세이브를 못 읽음. 알림뿐이니 말없이 다음 시작 때 다시 본다
+                pass
         cleaned = clean_camps(new, rep)
         if cleaned is not None:
             new, state = cleaned, dict(state, camps=CAMPS)
@@ -194,19 +276,30 @@ def sync_place(ms, root, backup_root, place, mantles, gouki):
             if ms.sc.decrypt_file(enc, kit_sid)[0] != new:
                 raise ms.Fail(T("다시 암호화한 결과가 맞지 않음", "re-encryption did not verify"))
             out.append((f, enc))
-        if new != plain or cleaned is None:
+        if new != plain or cleaned is None or keys or tell:
             for line in rep:
                 print("  - " + line)
-    if out:
+        states[f] = state
+    rep = []
+    system = take_settings(ms, root, backup_root, place, states.values(), rep)
+    for line in rep:
+        print("  - " + line)
+    if out or system:
         ms.ensure_game_closed()
         print(T("키트 세이브 백업: %s", "Kit save backup: %s") % ms.backup_kit(backup_root, kit_dir))
-        for f, enc in out:
-            ms.write_kit_slot(kit_dir, f, enc)
+        ms.write_kit_files(kit_dir, out + ([(ms.SYSTEM_FILE, system)] if system else []))
+        if system:
+            import main_settings
+            print(T("본편의 키 설정과 옵션을 가져왔습니다 (한 번만 합니다). 이제 베타에서 바꾸는 설정은 그대로 남습니다",
+                    "Imported the main game's key settings and options (once only). Anything you change in the beta from now on stays"))
+            print(main_settings.undo_note(kit_dir))
         print(T("키트 세이브를 이 버전에 맞췄습니다", "The kit save now matches this version"))
     elif gear:
         print(T("세이브에는 바꿀 것이 없습니다", "Nothing to change in the save"))
     for f, state in marks:
         store(backup_root, kit_dir, f, state)
+    if system is not None:
+        mark_settings(backup_root, kit_dir)
 
 
 def main():

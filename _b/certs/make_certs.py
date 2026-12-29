@@ -59,6 +59,7 @@ DOMAINS = [
     "cdn.obt.wilds.monsterhunter.com",
     "selector.gs.capcom.com",
     "obt-ascendance-hunter-profile.s3.ap-northeast-1.amazonaws.com",
+    "api.ingest.capcomjp-router.com",
 ]
 
 # 自测用的本地名（selftest 连 127.0.0.1 时也要能校验通过）

@@ -56,11 +56,28 @@ function Get-StubBind {
     return @{ Host = $hostAddr; Port = $portAddr }
 }
 
+# 본편(와일즈) 폴더인지. 두 게임은 exe 이름이 같아서, 예전에는 직접 넣은 본편 폴더를 그대로 받았다.
+# 스팀 기록이 그 폴더를 본편이라고 하고 (reset_game.py 의 main_game 과 같은 확인) exe 도 우리가 아는 베타 exe 가 아닐 때만 그렇다.
+# 하나만 맞거나 알 수 없으면 아니라고 본다: 이미 잘 쓰던 폴더를 막으면 안 된다.
+function Test-RetailGameDir([string]$dir) {
+    try {
+        $d = $dir.TrimEnd('\')
+        $acf = (Split-Path (Split-Path $d -Parent) -Parent).TrimEnd('\') + '\appmanifest_2246340.acf'
+        if (-not (Test-Path -LiteralPath $acf)) { return $false }
+        $m = [regex]::Match([IO.File]::ReadAllText($acf), '"installdir"\s+"([^"]+)"')
+        if (-not $m.Success -or $m.Groups[1].Value -ne (Split-Path $d -Leaf)) { return $false }
+        return ((Get-GamePatchMode $d) -eq "unknown")
+    } catch { return $false }
+}
+
+$script:RetailRefused = $null      # 마지막으로 넣은 경로가 본편 폴더라서 거절했으면 그 폴더
 function Test-GameRoot([string]$dir) {
     if (-not $dir) { return $false }
     try {
         $probe = Join-Path $dir "MonsterHunterWilds.exe"
-        return (Test-Path -LiteralPath $probe -ErrorAction SilentlyContinue)
+        if (-not (Test-Path -LiteralPath $probe -ErrorAction SilentlyContinue)) { return $false }
+        if (Test-RetailGameDir $dir) { $script:RetailRefused = $dir; return $false }
+        return $true
     } catch {
         return $false      # 盘符不存在 / 路径非法
     }
@@ -71,6 +88,7 @@ $script:DEPOT_REL = "content\app_3065170\depot_3065171"
 
 function Resolve-GameCandidate([string]$pathInput) {
     # 把用户输入/拖入的路径解析成游戏根目录；失败返回 $null。
+    $script:RetailRefused = $null
     if (-not $pathInput) { return $null }
     $p = $pathInput.Trim()
     $p = $p.Trim('"').Trim("'").Trim()
@@ -116,7 +134,18 @@ function Get-SavedGameDir {
     return $null   # 기록이 없거나, 게임을 옮겨서 그 폴더에 exe 가 없으면 다시 찾는다
 }
 
+function Write-RetailRefused {
+    Write-Err2 ((Tr "본편 폴더입니다. 베타 폴더(MonsterHunterWildsBetatest)를 넣어 주세요: " "This is the main game's folder. Please enter the beta's folder (MonsterHunterWildsBetatest): ") + $script:RetailRefused)
+}
+
 function Save-GameDir([string]$dir) {
+    # 예전 키트가 본편 폴더를 기억하고 [1]을 거기에 했으면 패드 고정 파일이 본편에 남아 있다. 본편은 건드리지 않으므로 알리기만 한다.
+    try {
+        $old = ([IO.File]::ReadAllText((Get-GameDirFile))).Trim().TrimEnd('\')
+        if ($old -ne $dir.TrimEnd('\') -and (Test-RetailGameDir $old) -and (Test-KitWinmm ($old + "\winmm.dll"))) {
+            Write-Warn2 ((Tr "예전에 본편 폴더로 [1]을 해서 이 도구의 파일이 본편에 남아 있습니다. 이 파일을 직접 지워 주세요: " "An earlier [1] was done on the main game's folder and left a file of this tool there. Please delete it yourself: ") + $old + "\winmm.dll")
+        }
+    } catch { }
     try { [IO.File]::WriteAllText((Get-GameDirFile), $dir, (New-Object System.Text.UTF8Encoding($false))) } catch { }
 }
 
@@ -130,7 +159,8 @@ function Get-GameDir {
     if ($Override) {
         $r = Resolve-GameCandidate $Override
         if ($r) { return $r }
-        Write-Warn2 ((Tr "지정한 경로에 MonsterHunterWilds.exe 가 없습니다: " "MonsterHunterWilds.exe is not in that path: ") + $Override)
+        if ($script:RetailRefused) { Write-RetailRefused }
+        else { Write-Warn2 ((Tr "지정한 경로에 MonsterHunterWilds.exe 가 없습니다: " "MonsterHunterWilds.exe is not in that path: ") + $Override) }
     }
 
     # 2) 예전에 찾은(직접 넣은) 게임 폴더: _b\game_dir.txt
@@ -204,6 +234,7 @@ function Get-GameDir {
             Write-Info (Tr "  다음부터는 이 폴더를 기억해서 다시 묻지 않습니다." "  This folder is remembered, so you will not be asked again.")
             return $r
         }
+        if ($script:RetailRefused) { Write-RetailRefused; continue }
         Write-Err2 (Tr "이 경로에서 MonsterHunterWilds.exe 를 찾을 수 없습니다. 다시 넣어 주세요." "Could not find MonsterHunterWilds.exe in that path. Please try again.")
     }
     Write-Err2 (Tr "여러 번 실패해서 건너뜁니다." "Skipping after several failed attempts.")
@@ -365,52 +396,161 @@ function Get-PythonExe {
 # 받은 파일이 맞는지(SHA-256)는 부르는 쪽이 확인한다.
 $KIT_DOWNLOAD_STALL = 30
 
+# 한 줄을 제자리에서 고쳐 쓴다 (진행 숫자). -End 는 그 줄을 끝낸다. 화면이 아니라 파일로 나갈 때는 끝난 줄만 적는다.
+$script:LiveWidth = 0
+function Write-Live([string]$text, [switch]$End) {
+    if ([Console]::IsOutputRedirected) { if ($End) { Write-Host $text }; return }
+    $room = 76
+    try { $room = [Math]::Max([Console]::WindowWidth, 44) - 4 } catch { }
+    # 한글은 두 칸을 차지한다. 창보다 길면 줄이 넘어가 고칠 때마다 새 줄이 쌓이므로 자른다
+    $w = 0; $n = 0
+    foreach ($ch in $text.ToCharArray()) {
+        $c = if ([int]$ch -ge 0x1100) { 2 } else { 1 }
+        if ($w + $c -gt $room) { break }
+        $w += $c; $n++
+    }
+    Write-Host ("`r" + $text.Substring(0, $n) + (" " * [Math]::Max(0, [Math]::Min($script:LiveWidth, $room) - $w))) -NoNewline
+    $script:LiveWidth = $w
+    if ($End) { Write-Host ""; $script:LiveWidth = 0 }
+}
+
+# 받는 중에 보여 줄 글: 받은 크기 / 전체 (퍼센트)  속도, 3초 넘게 아무것도 안 오면 그 시간
+function Get-DownloadText([long]$got, [long]$total, [double]$seconds, [double]$quiet) {
+    $mb = { param($n) ($n / 1MB).ToString("0.0", [Globalization.CultureInfo]::InvariantCulture) }
+    $size = (& $mb $got) + " MB"
+    if ($total -gt 0) { $size = (& $mb $got) + " / " + (& $mb $total) + " MB (" + [Math]::Floor(100 * $got / $total) + "%)" }
+    if ($quiet -ge 3) {
+        return (Tr ("응답 없음 {0}초 ({1}초까지 기다립니다)" -f [int]$quiet, $KIT_DOWNLOAD_STALL) ("no answer for {0}s (waits up to {1}s)" -f [int]$quiet, $KIT_DOWNLOAD_STALL)) + "  " + $size
+    }
+    if ($got -le 0) { return (Tr "연결하는 중" "connecting") }
+    return $size + "  " + (& $mb ($got / [Math]::Max($seconds, 0.1))) + " MB/s"
+}
+
 function Save-Download([string]$Uri, [string]$OutFile) {
     try { Save-DownloadNet $Uri $OutFile; return }
     catch { $why = $_.Exception.GetBaseException().Message }
-    $curl = Join-Path $env:SystemRoot "System32\curl.exe"
-    if (-not (Test-Path -LiteralPath $curl)) { throw $why }
+    if (-not (Test-Path -LiteralPath (Join-Path $env:SystemRoot "System32\curl.exe"))) { throw $why }
     Write-Warn2 ((Tr "받지 못해 다른 방법으로 다시 받습니다: " "Download failed, trying another way: ") + $why)
-    # curl.exe 는 한글이 든 경로에 못 쓸 수 있어, 그 폴더로 들어가 파일 이름만 넘긴다
-    $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-    Push-Location -LiteralPath (Split-Path -Parent $OutFile)
-    try {
-        & $curl "-L" "--fail" "-#" "--retry" "1" "--connect-timeout" $KIT_DOWNLOAD_STALL "--speed-limit" "1000" "--speed-time" $KIT_DOWNLOAD_STALL "-o" (Split-Path -Leaf $OutFile) $Uri
-        $rc = $LASTEXITCODE
-    } finally { Pop-Location; $ErrorActionPreference = $prev }
+    $rc = Save-DownloadCurl $Uri $OutFile
     if ($rc -ne 0) { throw ($why + " / curl " + $rc) }
 }
 
 function Save-DownloadNet([string]$Uri, [string]$OutFile) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $ms = $KIT_DOWNLOAD_STALL * 1000
     $req = [Net.WebRequest]::Create($Uri)
     $req.UserAgent = "mhwilds-offline-lab"
-    $req.Timeout = $ms
-    $resp = $null; $out = $null
+    $resp = $null; $out = $null; $total = 0; $got = 0; $last = 0.0; $drawn = -1.0
+    $clock = [Diagnostics.Stopwatch]::StartNew()
     try {
-        $resp = $req.GetResponse()
+        Write-Live ("    " + (Get-DownloadText 0 0 0 0))
+        $task = $req.GetResponseAsync()
+        while (-not $task.Wait(250)) {
+            $quiet = $clock.Elapsed.TotalSeconds
+            if ($quiet -ge $KIT_DOWNLOAD_STALL) { throw ((Tr "서버가 응답하지 않습니다" "The server does not answer") + " ($KIT_DOWNLOAD_STALL s)") }
+            Write-Live ("    " + (Get-DownloadText 0 0 0 $quiet))
+        }
+        $resp = $task.Result
         $in = $resp.GetResponseStream()
         $out = [IO.File]::Create($OutFile)
-        $total = $resp.ContentLength; $got = 0; $shown = -1
+        $total = $resp.ContentLength
         $buf = New-Object byte[] 65536
+        $last = $clock.Elapsed.TotalSeconds
         while ($true) {
             $task = $in.ReadAsync($buf, 0, $buf.Length)
-            if (-not $task.Wait($ms)) { throw ((Tr "받다가 연결이 멈췄습니다" "The connection stopped during the download") + " ($KIT_DOWNLOAD_STALL s)") }
+            while (-not $task.Wait(250)) {
+                $quiet = $clock.Elapsed.TotalSeconds - $last
+                if ($quiet -ge $KIT_DOWNLOAD_STALL) { throw ((Tr "받다가 연결이 멈췄습니다" "The connection stopped during the download") + " ($KIT_DOWNLOAD_STALL s)") }
+                Write-Live ("    " + (Get-DownloadText $got $total $clock.Elapsed.TotalSeconds $quiet))
+            }
             if ($task.Result -le 0) { break }
             $out.Write($buf, 0, $task.Result)
             $got += $task.Result
-            if ($total -gt 0) {
-                $pct = [int][Math]::Floor(100 * $got / $total)
-                if ($pct -ne $shown) { Write-Host ("`r    " + $pct + "%  ") -NoNewline; $shown = $pct }
-            }
+            $last = $clock.Elapsed.TotalSeconds
+            if ($last - $drawn -ge 0.2) { Write-Live ("    " + (Get-DownloadText $got $total $last 0)); $drawn = $last }
         }
         if ($total -gt 0 -and $got -ne $total) { throw (Tr "파일이 덜 받아졌습니다" "The download is incomplete") }
     } finally {
-        if ($shown -ge 0) { Write-Host "" }
+        Write-Live ("    " + (Get-DownloadText $got $total $clock.Elapsed.TotalSeconds 0)) -End
         $req.Abort()          # 멈춘 연결은 닫기만 하면 남은 내용을 기다리므로 끊는다
         if ($out) { $out.Dispose() }
         if ($resp) { $resp.Dispose() }
+    }
+}
+
+# 윈도우의 curl.exe 로 받는다. 돌려주는 값은 curl 의 종료 코드 (0 = 받음)
+function Save-DownloadCurl([string]$Uri, [string]$OutFile) {
+    $dir = Split-Path -Parent $OutFile; $name = Split-Path -Leaf $OutFile
+    $head = $OutFile + ".head"
+    Remove-Item -LiteralPath $OutFile, $head -Force -ErrorAction SilentlyContinue
+    $psi = New-Object Diagnostics.ProcessStartInfo (Join-Path $env:SystemRoot "System32\curl.exe")
+    # curl.exe 는 한글이 든 경로에 못 쓸 수 있어, 그 폴더에서 띄우고 파일 이름만 넘긴다
+    $psi.WorkingDirectory = $dir
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.Arguments = "-sS -L --fail --retry 1 --connect-timeout $KIT_DOWNLOAD_STALL --speed-limit 1000 --speed-time $KIT_DOWNLOAD_STALL -D `"$name.head`" -o `"$name`" `"$Uri`""
+    $clock = [Diagnostics.Stopwatch]::StartNew(); $got = 0; $total = 0; $last = 0.0
+    $run = [Diagnostics.Process]::Start($psi)
+    try {
+        while ($true) {
+            $done = $run.WaitForExit(250)
+            $now = $clock.Elapsed.TotalSeconds
+            $f = Get-Item -LiteralPath $OutFile -ErrorAction SilentlyContinue
+            if ($f) { $f.Refresh(); if ($f.Length -ne $got) { $got = $f.Length; $last = $now } }
+            if ($got -gt 0 -and $total -le 0) {
+                try {
+                    $all = [regex]::Matches((Get-Content -LiteralPath $head -Raw -ErrorAction Stop), '(?im)^content-length: *(\d+)')
+                    if ($all.Count) { $total = [long]$all[$all.Count - 1].Groups[1].Value }
+                } catch { }
+            }
+            if ($done) { break }
+            Write-Live ("    " + (Get-DownloadText $got $total $now ($now - $last)))
+        }
+        return $run.ExitCode
+    } finally {
+        if (-not $run.HasExited) { $run.Kill() }
+        Write-Live ("    " + (Get-DownloadText $got $total $clock.Elapsed.TotalSeconds 0)) -End
+        Remove-Item -LiteralPath $head -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# pip 으로 부품을 받는다. 무엇을 얼마나 받았는지 보여 주고, 실패하면 pip 이 말한 이유를 적는다.
+function Install-KitPackages([string]$Py, [string[]]$Names) {
+    foreach ($bar in @("raw", "off")) {      # raw = 받은 크기를 숫자로 알려 줌 (pip 24.1 부터). 모르는 pip 이면 off 로 다시
+        $psi = New-Object Diagnostics.ProcessStartInfo $Py
+        $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+        $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+        $psi.StandardOutputEncoding = [Text.Encoding]::UTF8; $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
+        $psi.Arguments = "-m pip install --disable-pip-version-check --no-warn-script-location --progress-bar $bar " + ($Names -join " ")
+        $what = Tr "받을 목록 확인" "looking up the packages"; $size = ""; $why = ""; $old = $false
+        $clock = [Diagnostics.Stopwatch]::StartNew()
+        $run = [Diagnostics.Process]::Start($psi)
+        try {
+            $from = @($run.StandardOutput, $run.StandardError)
+            $read = @($from[0].ReadLineAsync(), $from[1].ReadLineAsync())
+            while ($read[0] -or $read[1]) {
+                [void][Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]@($read | Where-Object { $_ }), 250)
+                foreach ($i in 0, 1) {
+                    while ($read[$i] -and $read[$i].IsCompleted) {
+                        $line = $read[$i].Result
+                        if ($null -eq $line) { $read[$i] = $null; break }
+                        if ($line -match '^\s*Downloading (\S+)') { $what = (Tr "받는 중 " "downloading ") + ($Matches[1] -split '/')[-1]; $size = "" }
+                        elseif ($line -match '^Progress (\d+) of (\d+)') { $size = "  " + (Get-DownloadText ([long]$Matches[1]) ([long]$Matches[2]) 1 0) -replace '  [0-9.]+ MB/s$', '' }
+                        elseif ($line -match '^Collecting (\S+)') { $what = (Tr "확인 중 " "looking up ") + $Matches[1]; $size = "" }
+                        elseif ($line -match '^Installing collected packages') { $what = Tr "설치하는 중" "installing"; $size = "" }
+                        elseif ($line -match 'Retrying \(') { $what = Tr "연결이 안 되어 다시 시도하는 중" "no connection, trying again"; $size = "" }
+                        elseif ($line -match 'invalid choice') { $old = $true }
+                        elseif ($line -match '^ERROR: (.+)') { $why = $Matches[1] }
+                        $read[$i] = $from[$i].ReadLineAsync()
+                    }
+                }
+                Write-Live ("    " + $what + $size + "  " + [int]$clock.Elapsed.TotalSeconds + (Tr "초" "s"))
+            }
+            $run.WaitForExit()
+        } finally { if (-not $run.HasExited) { $run.Kill() } }
+        if ($old -and $bar -eq "raw") { continue }
+        $ok = $run.ExitCode -eq 0
+        Write-Live ("    " + $(if ($ok) { Tr "부품 받기 끝" "packages ready" } else { Tr "부품을 받지 못했습니다" "could not get the packages" }) + "  " + [int]$clock.Elapsed.TotalSeconds + (Tr "초" "s")) -End
+        if (-not $ok -and $why) { Write-Info ("    " + $why) }
+        return $ok
     }
 }
 
@@ -441,6 +581,7 @@ function Install-KitPython {
             Write-Err2 (Tr "받은 파일이 공식 파일과 다릅니다 (중간에 바뀌었거나 덜 받아짐). 설치하지 않았습니다" "The downloaded file does not match the official file (changed in transit or incomplete). Not installed")
             return $false
         }
+        Write-Info (Tr "  압축 푸는 중 ..." "  Unpacking ...")
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
         [IO.Compression.ZipFile]::ExtractToDirectory($pyZip, $stage)
@@ -842,6 +983,126 @@ function Start-GameByPref([string]$game) {
     }
 }
 
+# ---- 스팀이 켜져 있고 로그인돼 있는지 ----
+# 스팀 없이 exe 를 바로 켜면 게임이 9초쯤 뒤에 까닭 없이 튕긴다: 패드를 찾는 시작 코드가 비어 있는 SteamInput() 을 그대로
+# 부른다 (exe+0xe79eca3, 12-26·12-28 제보). 알 수 없으면 막지 않는다. 구매 확인은 스팀이 하는 그대로 둔다.
+$KIT_STEAM_WAIT = 180      # 스팀이 켜지고 로그인될 때까지 기다리는 초
+$KIT_GAME_WATCH = 30       # 켠 게임이 바로 꺼지지 않는지 보는 초
+
+# 이 실행 방식이 켜져 있는 스팀을 필요로 하는지. [6] → 2·3 은 스팀이 게임을 켜고, 에뮬은 스팀 없이 돈다.
+function Test-NeedsSteam([string]$game) {
+    $pref = Get-LaunchPref
+    if ($pref -eq "steam") { return $false }
+    foreach ($f in @((Join-Path $game "steam_api64.dll.orig"), (Join-Path $game "steam_settings"), (Join-Path (Get-KitPaths).Steam "install_manifest.json"))) {
+        if (Test-Path -LiteralPath $f) { return $false }
+    }
+    if ($pref -eq "shortcut" -and (Find-GameShortcut $game)) { return $false }
+    return $true
+}
+
+# 윈도우가 아는 것: 스팀이 레지스트리에 적은 프로세스 번호와 로그인한 계정, 지금 도는 steam.exe (Age = 켜진 지 몇 초, 모르면 $null)
+function Read-SteamFacts {
+    try { $a = Get-ItemProperty -LiteralPath "HKCU:\Software\Valve\Steam\ActiveProcess" -ErrorAction Stop } catch { return $null }
+    if ($null -eq $a.pid -or $null -eq $a.ActiveUser) { return $null }
+    $run = @(foreach ($p in @(Get-Process -Name steam -ErrorAction SilentlyContinue)) {
+        $age = $null
+        try { $age = ((Get-Date) - $p.StartTime).TotalSeconds } catch { }
+        @{ Id = $p.Id; Age = $age }
+    })
+    return @{ Pid = $a.pid; User = $a.ActiveUser; Running = $run }
+}
+
+# ok / off / starting / login (켜져 있지만 로그인 전) / unknown (알 수 없음 -> 막지 않는다)
+function Get-SteamState($facts) {
+    if (-not $facts) { return "unknown" }
+    $run = @($facts.Running)
+    if ($run.Count -eq 0) { return "off" }
+    if (@($run | Where-Object { $_.Id -eq $facts.Pid }).Count -gt 0) {
+        if ($facts.User -ne 0) { return "ok" }
+        return "login"
+    }
+    # 도는 스팀이 레지스트리의 것이 아니다: 방금 켜져서 아직 적지 않았거나, 다른 윈도우 계정(관리자)으로 켠 것
+    if (@($run | Where-Object { $null -ne $_.Age -and $_.Age -lt $KIT_STEAM_WAIT }).Count -gt 0) { return "starting" }
+    return "unknown"
+}
+
+function Start-SteamClient {
+    try {
+        $reg = Get-ItemProperty -LiteralPath "HKCU:\Software\Valve\Steam" -ErrorAction Stop
+        $exe = if ($reg.SteamExe) { [string]$reg.SteamExe } else { Join-Path ([string]$reg.SteamPath) "steam.exe" }
+        if (-not (Test-Path -LiteralPath $exe)) { return $false }
+        Start-Process -FilePath $exe -ErrorAction Stop | Out-Null
+        return $true
+    } catch { return $false }
+}
+
+# 스팀이 준비될 때까지 기다린다. 게임을 켜도 되면 $true.
+function Wait-SteamReady {
+    $state = Get-SteamState (Read-SteamFacts)
+    if ($state -in @("ok", "unknown")) { return $true }
+    if ($state -eq "off") {
+        Write-Info (Tr "스팀이 꺼져 있어서 켭니다. 스팀 없이 켜면 게임이 몇 초 만에 꺼집니다." "Steam is off, starting it. Without Steam the game closes after a few seconds.")
+        if (-not (Start-SteamClient)) { Write-Warn2 (Tr "스팀을 켜지 못했습니다. 스팀을 직접 켜 주세요." "Could not start Steam. Please start Steam yourself.") }
+    } elseif ($state -eq "login") {
+        Write-Info (Tr "스팀이 켜져 있지만 로그인돼 있지 않습니다. 스팀 창에서 로그인해 주세요." "Steam is running but not logged in. Please log in on the Steam window.")
+    }
+    $t0 = Get-Date
+    while ($true) {
+        $s = [int][Math]::Floor(((Get-Date) - $t0).TotalSeconds)
+        $state = Get-SteamState (Read-SteamFacts)
+        if ($state -in @("ok", "unknown") -or $s -ge $KIT_STEAM_WAIT) { break }
+        $what = if ($state -eq "login") { Tr "스팀 로그인을 기다리는 중" "Waiting for the Steam login" } else { Tr "스팀이 켜지기를 기다리는 중" "Waiting for Steam to start" }
+        Write-Live ("    " + $what + "  " + (Tr "${s}초 (${KIT_STEAM_WAIT}초까지)" "${s}s (up to ${KIT_STEAM_WAIT}s)"))
+        Start-Sleep -Milliseconds 500
+    }
+    if ($state -eq "ok") {
+        Write-Live ("    " + (Tr "스팀 준비됨" "Steam is ready")) -End
+        Start-Sleep -Seconds 3      # 로그인 직후: 스팀이 계정 정보를 마저 읽는 동안
+        return $true
+    }
+    Write-Live ("    " + (Tr "스팀 확인 끝" "Checked Steam")) -End
+    if ($state -in @("starting", "unknown")) { return $true }
+    Write-Err2 (Tr "스팀이 준비되지 않았습니다. 스팀을 켜고 로그인한 뒤 다시 [2] 를 하세요." "Steam is not ready. Start Steam, log in, then use [2] again.")
+    $a = [string](Read-Host (Tr "  엔터 = 메뉴로,  Y = 그래도 게임 켜기" "  Enter = back to the menu,  Y = start the game anyway"))
+    return ($a.Trim() -match '^[yY]')
+}
+
+# 켠 게임이 바로 꺼지면 할 일을 알려 준다. 키를 누르면 그만 보고 $true 를 돌려준다 (바로 메뉴로).
+function Watch-GameStart([string]$game, [datetime]$since) {
+    $seen = $false; $gone = $null; $lost = $false
+    while ($true) {
+        $s = ((Get-Date) - $since).TotalSeconds
+        try { if ([Console]::KeyAvailable) { [void][Console]::ReadKey($true); Write-Live "" -End; return $true } } catch { }
+        if (Test-GameRunning) {
+            $seen = $true; $gone = $null
+            # 튕겼는데 크래시 창 때문에 프로세스가 남아 있는 경우
+            foreach ($f in @((Join-Path $game "reframework_crash.dmp"), (Join-Path $game "CrashReport"))) {
+                $i = Get-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
+                if ($i -and $i.LastWriteTime -ge $since) { $lost = $true }
+            }
+        } elseif ($seen -or $s -ge 10) {
+            if ($null -eq $gone) { $gone = $s } elseif ($s - $gone -ge 1.5) { $lost = $true }
+        }
+        if ($lost -or $s -ge $KIT_GAME_WATCH) { break }
+        Write-Live ("    " + (Tr "게임이 잘 켜지는지 보는 중 (아무 키나 누르면 메뉴로)" "Checking that the game stays open (any key = back to the menu)") + "  " + [int][Math]::Floor($s) + "/" + $KIT_GAME_WATCH)
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $lost) { Write-Live ("    " + (Tr "게임이 켜져 있습니다" "The game is running")) -End; return $false }
+    if ($null -ne $gone) { $s = $gone }
+    Write-Live "" -End
+    Write-Err2 (Tr ("게임이 켠 지 {0}초 만에 꺼졌습니다. 스팀 연결 문제일 수 있습니다 (직접 끈 것이면 넘어가세요)." -f [int]$s) ("The game closed {0}s after its start. It may be a problem with the Steam connection (ignore this if you closed it)." -f [int]$s))
+    $now = switch (Get-SteamState (Read-SteamFacts)) {
+        "ok"      { Tr "지금: 켜져 있고 로그인됨" "now: running and logged in" }
+        "off"     { Tr "지금: 꺼져 있음" "now: off" }
+        "login"   { Tr "지금: 로그인 안 됨" "now: not logged in" }
+        default   { Tr "지금: 알 수 없음" "now: unknown" }
+    }
+    Write-Info ((Tr "  1) 스팀이 켜져 있고 로그인돼 있는지 보세요. " "  1) Check that Steam is running and logged in. ") + "(" + $now + ")")
+    Write-Info (Tr "  2) 스팀과 이 창을 같은 권한으로 켜세요. 둘 중 하나만 관리자 권한이면 서로 연결되지 않습니다." "  2) Run Steam and this window with the same rights. If only one of them runs as administrator, they cannot connect.")
+    Write-Info (Tr "  3) 그래도 꺼지면 메뉴 [6] → 2 (스팀으로 실행) 로 바꿔 보세요." "  3) If it still closes, switch to menu [6] -> 2 (Run via Steam).")
+    return $false
+}
+
 # ---- 업데이트 확인 ----
 # 루트의 VERSION 과 GitHub 최신 릴리즈 태그(vX.Y.Z)를 비교한다.
 # 메뉴를 열 때마다 묻지 않도록 결과를 _b\logs\update_check.json 에 보관한다 (성공 1시간, 실패 30분).
@@ -932,6 +1193,37 @@ function Invoke-KitCleanup {
             }
         }
     }
+}
+
+# ---- 본편 몬스터([+]) 설치 상태 ----
+# 메뉴를 열 때마다 부르므로 게임 파일은 읽지 않고, 설치가 남긴 기록만 이 키트의 팩 목록과 비교한다.
+#  none 설치한 적 없음 | cut 설치가 중간에 끊김 | gone 설치한 파일이 지워짐 | old 이 키트와 다른 버전 | ok 최신 | "" 게임 폴더를 모름
+function Get-ContentState([string]$game) {
+    if (-not $game) { return "" }
+    $dir = Join-Path $game "_offline_lab_content"
+    if (Test-Path -LiteralPath (Join-Path $dir "pending.json")) { return "cut" }
+    $rec = Join-Path $dir "installed.json"
+    if (-not (Test-Path -LiteralPath $rec) -or (Get-Item -LiteralPath $rec).Length -lt 10) { return "none" }
+    if (-not (Test-Path -LiteralPath (Join-Path $game "dinput8.dll")) -or -not (Test-Path -LiteralPath (Join-Path $game "natives\stm"))) { return "gone" }
+    $note = Join-Path $dir "kit.json"        # content.py 의 note_install() 이 적는다. 1.3.0 까지는 없다
+    if (-not (Test-Path -LiteralPath $note)) { return "old" }
+    try {
+        $n = [IO.File]::ReadAllText($note) | ConvertFrom-Json
+        $sha = [Security.Cryptography.SHA256]::Create()
+        $hex = { param($b) ([BitConverter]::ToString($b) -replace '-', '').ToLower() }
+        if ($n.installed -ne (& $hex $sha.ComputeHash([IO.File]::ReadAllBytes($rec)))) { return "old" }
+        # content.py 의 kit_id() 와 같은 값: packs.json 과 거기 적힌 차례대로 각 팩의 .json 을 이은 것의 SHA-256
+        $data = Join-Path (Get-KitPaths).Core "content"
+        $list = [IO.File]::ReadAllBytes((Join-Path $data "packs.json"))
+        [void]$sha.TransformBlock($list, 0, $list.Length, $null, 0)
+        foreach ($id in ([Text.Encoding]::UTF8.GetString($list) | ConvertFrom-Json)) {
+            $b = [IO.File]::ReadAllBytes((Join-Path $data ($id + ".json")))
+            [void]$sha.TransformBlock($b, 0, $b.Length, $null, 0)
+        }
+        [void]$sha.TransformFinalBlock((New-Object byte[] 0), 0, 0)
+        if ($n.kit -eq (& $hex $sha.Hash)) { return "ok" }
+    } catch { }
+    return "old"
 }
 
 function Write-Head([string]$text) {

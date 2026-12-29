@@ -4352,7 +4352,7 @@
    ],
    "texture": "gdeflate",
    "delta": [
-    50465,
+    48045,
     12734
    ],
    "upgrades": [
@@ -4590,7 +4590,7 @@
     }
    ],
    "delta": [
-    48045,
+    60779,
     35
    ]
   },
@@ -4655,7 +4655,7 @@
     }
    ],
    "delta": [
-    48080,
+    60814,
     35
    ]
   },
@@ -4696,7 +4696,7 @@
     }
    ],
    "delta": [
-    48115,
+    60849,
     37
    ]
   },
@@ -4737,7 +4737,7 @@
     }
    ],
    "delta": [
-    48152,
+    60886,
     35
    ]
   },
@@ -4778,7 +4778,7 @@
     }
    ],
    "delta": [
-    48152,
+    60886,
     35
    ]
   },
@@ -4819,7 +4819,7 @@
     }
    ],
    "delta": [
-    48187,
+    60921,
     42
    ]
   },
@@ -6147,7 +6147,7 @@
     }
    ],
    "delta": [
-    48229,
+    60963,
     33
    ]
   },
@@ -6188,7 +6188,7 @@
     }
    ],
    "delta": [
-    48262,
+    60996,
     34
    ]
   },
@@ -6229,7 +6229,7 @@
     }
    ],
    "delta": [
-    48296,
+    61030,
     29
    ]
   },
@@ -6270,7 +6270,7 @@
     }
    ],
    "delta": [
-    48325,
+    61059,
     32
    ]
   },
@@ -6311,7 +6311,7 @@
     }
    ],
    "delta": [
-    48357,
+    61091,
     37
    ]
   },
@@ -6435,7 +6435,7 @@
     }
    ],
    "delta": [
-    48394,
+    61128,
     132
    ]
   },
@@ -6451,7 +6451,7 @@
     }
    ],
    "delta": [
-    48526,
+    61260,
     487
    ]
   },
@@ -6635,7 +6635,7 @@
     }
    ],
    "delta": [
-    49013,
+    61747,
     47
    ]
   },
@@ -6651,7 +6651,7 @@
     }
    ],
    "delta": [
-    49060,
+    61794,
     32
    ]
   },
@@ -7614,7 +7614,7 @@
     }
    ],
    "delta": [
-    49092,
+    61826,
     179
    ]
   },
@@ -7630,7 +7630,7 @@
     }
    ],
    "delta": [
-    49271,
+    62005,
     151
    ]
   },
@@ -7646,12 +7646,60 @@
     }
    ],
    "delta": [
-    49422,
+    62156,
     1043
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0002_00_emcommondata.user.3",
+   "sha": "dc626c3f9f4b44a143ad262d58f0e3df327bd2eddca06cc5fed3b2732ef2fcbf",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emcommon/em0002_00_emcommondata.user.3",
+     "sha": "dae2720d2f447a91d0b9b541fa9ed6cc7f764f75dafd3fe6e6e3aa1892459940"
+    }
+   ],
+   "delta": [
+    63199,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0002_00_empartsdata.user.3",
+   "sha": "47b4a74f240a905aa3d28e6015ce5d4653de64844e7243fc2b698a108d36a59c",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_012.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/emparts/em0002_00_empartsdata.user.3",
+     "sha": "4fe25086d3611d5121a41f9fbf49a4b9a60b68f6d0731e60891f96388f1627f9"
+    }
+   ],
+   "delta": [
+    63239,
+    40
+   ]
+  },
+  {
+   "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0002_00_partnerlotterytable.user.3",
+   "sha": "356dcd6a7388efffe337dd0d363952e3433f29c9801b7f00116dbfe87019adff",
+   "sources": [
+    {
+     "game": "retail",
+     "pak": "re_chunk_000.pak.patch_015.pak",
+     "path": "natives/stm/gamedesign/npc/partner/commondata/lotterytable/em0002_00_partnerlotterytable.user.3",
+     "sha": "a1e7c6084e4a37aad4a599ad98ebbba289867a7c8de59dd391d0d210a9691fb1"
+    }
+   ],
+   "delta": [
+    63279,
+    40
    ]
   }
  ],
- "delta_sha": "3e48a728efb8a748e3a96682ca148b6c797eaf2b580ce759adc6cbb7204aad6c",
+ "delta_sha": "c024910716510f5d74dc33f55c027c5387688854fe15675d0919fe140013045c",
  "scripts": [
   {
    "path": "reframework/autorun/CounterProbe.lua",

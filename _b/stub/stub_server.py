@@ -70,6 +70,7 @@ DOMAINS = [
     "cdn.obt.wilds.monsterhunter.com",
     "selector.gs.capcom.com",
     "obt-ascendance-hunter-profile.s3.ap-northeast-1.amazonaws.com",
+    "api.ingest.capcomjp-router.com",
 ]
 
 DEFAULT_BODY = msgpack.packb({}, use_bin_type=True)
@@ -175,32 +176,38 @@ def _match_in_host(h, method, path, exact_only=False):
     return None
 
 
-# 녹화된 동의(consent) 응답은 중국어(zh-hans/CN)와 한국어(ko/KR)뿐이다.
-# 다른 언어(en, ja ...)를 고르면 해당 경로가 없어 접속 오류가 나므로,
-# 정확한 경로가 없을 때 언어·국가 부분만 zh-hans/CN으로 바꿔 한 번 더 찾는다.
-_LANG_FALLBACK = [
-    (re.compile(r'^(/v1/consent/countries/)[^/?]+'), r'\1zh-hans'),
-    (re.compile(r'^(/v1/consent/documents/[^/]+/)[A-Z]{2}/[^/?]+(/over)'), r'\1CN/zh-hans\2'),
-    (re.compile(r'^(/v1/consent/documents/[^/]+/)[a-z]{2}[^/?]*(/over)'), r'\1zh-hans\2'),
-    (re.compile(r'^(/v1/consent/restrictions/)[A-Z]{2}(?=$|\?)'), r'\1CN'),
-    (re.compile(r'^(/consents/[^/]+/analysis/\d+/)[^/?]+\.json'), r'\1zh-hans.json'),
+# 처음 켤 때의 응답(나라 목록, 제한, 문서 목록, 동의 글)은 한국어(ko), 영어(en), 중국어(zh-hans)만 있고 나라별로 나누지 않는다.
+# 정확한 경로가 없으면 나라 칸을 빼고 같은 언어로, 그것도 없으면 영어로(zh-hant 는 zh-hans 로) 한 번 더 찾는다.
+_CONSENT_COUNTRY = [
+    (re.compile(r'^(/v1/consent/documents/[^/]+/)[^/?]+/([^/?]+/over)'), r'\1\2'),
+    (re.compile(r'^(/v1/consent/restrictions/)[^/?]+'), r'\1'),
+]
+_CONSENT_LANG = [
+    re.compile(r'^(/v1/consent/countries/)([^/?]+)()'),
+    re.compile(r'^(/v1/consent/documents/[^/]+/)([^/?]+)(/over)'),
+    re.compile(r'^(/consents/[^/]+/analysis/\d+/)([^/?]+)(\.json)'),
 ]
 
 
-def _lang_fallback_path(path):
-    for pat, rep in _LANG_FALLBACK:
-        alt, n = pat.subn(rep, path, count=1)
-        if n and alt != path:
-            return alt
-    return None
+def _lang_fallback_paths(path):
+    """path 대신 찾아볼 경로들 (앞의 것부터)"""
+    for pat, rep in _CONSENT_COUNTRY:
+        alt = pat.sub(rep, path, count=1)
+        if alt != path:
+            yield alt
+            path = alt
+    for pat in _CONSENT_LANG:
+        m = pat.match(path)
+        if m:
+            lang = "zh-hans" if m.group(2).lower().startswith("zh") else "en"
+            yield m.group(1) + lang + m.group(3) + path[m.end():]
 
 
 def find_route(host, method, path):
     hit, wildcard = _find_route(host, method, path)
     if hit is not None:
         return hit
-    alt = _lang_fallback_path(path)
-    if alt:
+    for alt in _lang_fallback_paths(path):
         alt_hit, _ = _find_route(host, method, alt)
         if alt_hit is not None:
             log("LANG-FALLBACK  %s -> %s" % (path, alt))

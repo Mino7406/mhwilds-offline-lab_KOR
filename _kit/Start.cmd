@@ -94,14 +94,14 @@ echo   %ESC%[91m[+]  본편 몬스터 추가  본편에서 추출 · 설치 / �
 echo.
 echo   ■ 세이브
 echo   [4]  베타 세이브     정식 베타 때 캐릭터를 이어서 가져오기
-echo   [5]  본편 세이브     본편의 장비·아이템·돈 합치기, 덧입기 해금, 마이 세트 가져오기 (본편 세이브는 안 바뀜)
+echo   [5]  본편 세이브     장비·아이템·돈 합치기, 덧입기·마이 세트·키 설정·옵션·숏컷 가져오기 (본편 세이브 그대로)
 echo                        - 덧입기 해금: 본편에서 연 방어구·무기 외형, EX시엘 세트, 가진 사냥벌레의 외형
 echo                        - 마이 세트: 장비·아이템 세트를 같은 번호에 덮어쓰기, 있던 세트는 백업 (복장은 [+] 먼저)
 echo   [C]  임시 캠프       세 지역의 임시 캠프를 모두 설치하거나 모두 철거
 echo.
 echo   ■ 설정
 echo   [6]  실행 방식       지금: %ST_MODE%
-echo   [7]  초기화          이 도구가 바꾼 것을 모두 되돌리기 (다음 베타·정식 출시 전에 해 주세요)
+echo   [7]  초기화          이 도구가 바꾼 것을 모두 되돌리기 (다음 베타·본편 DLC 전에 해 주세요)
 echo   [8]  업데이트        새 버전 확인하고 받기
 echo   [9]  고급            상태 자세히 / 스팀 에뮬 / 시간·기간 / 로그 폴더
 echo.
@@ -122,14 +122,14 @@ echo   %ESC%[91m[+]  Main-game monsters  Extract from main game / install or rep
 echo.
 echo   ■ Save
 echo   [4]  Beta save       continue with your official-beta character
-echo   [5]  Main save       merge main-game gear, items, money, layered gear and equipment loadouts (main save untouched)
+echo   [5]  Main save       merge gear, items, money, layered gear, loadouts, keys, options, shortcuts (main save untouched)
 echo                        - Layered gear: armor and weapon looks you unlocked, EX Ciel set, looks of kinsects you own
 echo                        - Loadouts: gear and item sets overwrite the same slots, old ones backed up (mantles need [+])
 echo   [C]  Temp camps      set up or remove every temporary camp in the three regions
 echo.
 echo   ■ Settings
 echo   [6]  Launch mode     now: %ST_MODE%
-echo   [7]  Reset           undo everything this tool changed (do this before the next beta or full release)
+echo   [7]  Reset           undo everything this tool changed (do this before the next beta or the main game's DLC)
 echo   [8]  Update          check for and download a new version
 echo   [9]  Advanced        detailed status / Steam emu / time and period / log folder
 echo.
@@ -252,6 +252,7 @@ set "ST_STUB=꺼짐"
 set "ST_HOSTS=안 됨"
 set "ST_CA=안 됨"
 set "ST_UPD="
+set "ST_MON="
 set "ST_MODE=exe 직접 실행 (기본)"
 if not "%KLANG%"=="en" goto qs_run
 set "ST_STUB=off"
@@ -261,7 +262,10 @@ set "ST_MODE=Run exe directly (default)"
 :qs_run
 rem 缓存文件带本进程 PID，避免同时开两个窗口时互相占用同一个文件
 set "ST_FILE=%TEMP%\_kit_st_%RANDOM%%RANDOM%.txt"
+rem 확인하는 몇 초 동안 빈 화면으로 보이지 않게 한 줄 적어 두고, 끝나면 그 줄을 지운다
+if "%KLANG%"=="en" (<nul set /p "=  Checking the status ...") else (<nul set /p "=  상태를 확인하는 중 ...")
 %PS% "%KITPS%\status.ps1" -Quick >"%ST_FILE%" 2>nul
+<nul set /p "=%ESC%[2K%ESC%[G"
 if exist "%ST_FILE%" (
   for /f "usebackq tokens=1,* delims==" %%a in ("%ST_FILE%") do (
     if "%%a"=="STUB"  set "ST_STUB=%%b"
@@ -269,16 +273,19 @@ if exist "%ST_FILE%" (
     if "%%a"=="CA"    set "ST_CA=%%b"
     if "%%a"=="UPDATE" set "ST_UPD=%%b"
     if "%%a"=="MODE" set "ST_MODE=%%b"
+    if "%%a"=="MONSTERS" set "ST_MON=%%b"
   )
   del "%ST_FILE%" >nul 2>&1
 )
 echo.
 if "%KLANG%"=="en" goto qs_en
 echo   상태:  서버 %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   인증서 %ST_CA%
+if defined ST_MON echo   본편 몬스터:  %ST_MON%
 if defined ST_UPD echo   [새 버전 %ST_UPD% 이 나왔습니다]  메뉴 [8] 로 업데이트하세요
 exit /b 0
 :qs_en
 echo   Status:  server %ST_STUB%   ^|   hosts %ST_HOSTS%   ^|   certificate %ST_CA%
+if defined ST_MON echo   Main-game monsters:  %ST_MON%
 if defined ST_UPD echo   [New version %ST_UPD% is out]  Update with menu [8]
 exit /b 0
 
@@ -293,6 +300,7 @@ goto menu
 :do_start
 cls
 %PS% "%KITPS%\start.ps1"
+if "%errorlevel%"=="77" goto menu
 echo.
 pause
 goto menu

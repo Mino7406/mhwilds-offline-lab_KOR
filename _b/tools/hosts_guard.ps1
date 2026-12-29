@@ -9,24 +9,8 @@
 param([int]$Interval = 3)
 
 $ErrorActionPreference = "Continue"
-$hosts  = Join-Path $env:SystemRoot "System32\drivers\etc\hosts"
-$marker = "# === MHWilds offline stub begin ==="
-$markerEnd = "# === MHWilds offline stub end ==="
-
-$domains = @(
-    "hjm.rebe.capcom.com",
-    "mtm.rebe.capcom.com",
-    "mtms.rebe.capcom.com",
-    "mmr.rebe.capcom.com",
-    "nkm.rebe.capcom.com",
-    "wlt.rebe.capcom.com",
-    "40912.playfabapi.com",
-    "obt-api.wilds.monsterhunter.com",
-    "api.obt.wilds.monsterhunter.com",
-    "notify.obt.wilds.monsterhunter.com",
-    "cdn.obt.wilds.monsterhunter.com",
-    "selector.gs.capcom.com"
-)
+function Tr([string]$ko, [string]$en) { $ko }
+. (Join-Path $PSScriptRoot "hosts_file.ps1")   # $hostsPath, $marker, Add-HostsBlock ...
 
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $pr = New-Object Security.Principal.WindowsPrincipal($id)
@@ -36,19 +20,7 @@ if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 }
 
 function Restore-Block {
-    $lines = Get-Content $hosts -ErrorAction SilentlyContinue
-    $out = @()
-    $skip = $false
-    foreach ($l in $lines) {
-        if ($l -eq $marker) { $skip = $true; continue }
-        if ($l -eq $markerEnd) { $skip = $false; continue }
-        if (-not $skip) { $out += $l }
-    }
-    $block = @($marker, "# 由 hosts_guard.ps1 维护")
-    foreach ($d in $domains) { $block += ("127.0.0.1`t" + $d) }
-    $block += $markerEnd
-    $final = @($out) + @("") + $block
-    [System.IO.File]::WriteAllLines($hosts, $final, (New-Object System.Text.UTF8Encoding($false)))
+    Write-HostsText (Add-HostsBlock (Read-HostsText) "127.0.0.1")
     ipconfig /flushdns | Out-Null
 }
 
@@ -56,7 +28,7 @@ Write-Host ("hosts 守护已启动，间隔 " + $Interval + " 秒，Ctrl-C 停�
 $fixed = 0
 while ($true) {
     try {
-        $content = Get-Content $hosts -Raw -ErrorAction SilentlyContinue
+        $content = Get-Content $hostsPath -Raw -ErrorAction SilentlyContinue
         if ($null -eq $content -or $content -notmatch [regex]::Escape($marker)) {
             Restore-Block
             $fixed++

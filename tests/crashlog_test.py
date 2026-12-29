@@ -48,6 +48,9 @@ def fake_game(base, crash=True, big=False):
         "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabIconFrame] result=1 changed",
         "[2026-12-22 11:46:48.000] [REFramework] [error] [OfflineLabHpCut] result=0 NOT changed: game code differs, nothing written",
         "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabFileKey] result=1 changed",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabArmorTab] result=1 changed",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabHeroProof] result=1 changed",
+        "[2026-12-22 11:46:48.000] [REFramework] [info] [OfflineLabHubMeal] result=1 changed",
         "[2026-12-22 11:49:57.210] [REFramework] [info] [SizeSeed] mission 109011 enemy[0] em 51 size=100",
         "[2026-12-22 11:58:26.814] [REFramework] [info] [SizeSeed] mission 109004 enemy[330] em 128 size=100",
     ]
@@ -231,7 +234,7 @@ def main():
                          "crash log: re2_framework_log.prev.txt", "optional packs: retail_shaders",
                          "texture close fix: result=1 fixed", "attack draw fix: result=1 changed",
                          "monster health fix: result=1 changed", "guide line fix: result=-1 NOT changed: could not write", "monster rank fix: result=1 changed",
-                         "icon frame fix: result=1 changed", "health cut fix: result=0 NOT changed: game code differs, nothing written", "texture file fix: result=1 changed",
+                         "icon frame fix: result=1 changed", "health cut fix: result=0 NOT changed: game code differs, nothing written", "texture file fix: result=1 changed", "armor tab fix: result=1 changed", "hero proof fix: result=1 changed", "hub meal fix: result=1 changed",
                          "crash report: 2026_1222_1158",
                          "content: files 2 ok 1 changed 0 missing 1"):
                 assert want in summ, (want, summ)                  # one whole line each
@@ -466,8 +469,19 @@ def main():
         names, summ = summary(o)
         assert "crash: access violation at amd_ags_x64.dll+0x1234, game MonsterHunterWilds.exe+0x5678" in summ, summ
         assert "texture close fix: not installed" in summ and "attack draw fix: no line in the crash log" in summ, summ
-        assert "monster health fix: no line in the crash log" in summ and "guide line fix: no line in the crash log" in summ and "icon frame fix: no line in the crash log" in summ and "health cut fix: no line in the crash log" in summ, summ
+        assert "monster health fix: no line in the crash log" in summ and "guide line fix: no line in the crash log" in summ and "icon frame fix: no line in the crash log" in summ and "health cut fix: no line in the crash log" in summ and "armor tab fix: no line in the crash log" in summ and "hero proof fix: no line in the crash log" in summ and "hub meal fix: no line in the crash log" in summ, summ
         print("ok  15k: older CrashReport left out; hang -> watchdog DebugBreak, plain DebugBreak, DLL access violation labels")
+        # 1.3.1: the game without a Steam connection (12-26, 12-28): the summary and the window say so, the crash label stays
+        g = fake_game(t / "steam")
+        prev = g / "re2_framework_log.prev.txt"
+        prev.write_text(prev.read_text(encoding="utf-8").replace("7ff764340da8", "7ff771a8eca3"), encoding="utf-8")
+        o = t / "steam" / "out"; o.mkdir()
+        said = go(g, o, t / "steam" / "state.txt", none, "")
+        names, summ = summary(o)
+        assert "crash: MonsterHunterWilds.exe+0xe79eca3" in summ, summ
+        assert summ[summ.index("crash: MonsterHunterWilds.exe+0xe79eca3") + 1] == "cause: 스팀 연결 실패 (Steam connection failed)", summ
+        assert "스팀 연결 실패" in str(said) or "Steam connection failed" in str(said), said
+        print("ok  1.3.1: a crash without a Steam connection is named")
     print(f"PASS crashlog {ps} ({n_runs} runs, no real address used)")
 
 

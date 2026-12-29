@@ -78,7 +78,7 @@ def test(game, retail, root):
                         ("rey_dau", [109006, 109009]), ("ajarakan", [109003]),
                         ("lagiacrus", [109013]), ("doshaguma", [109001]), ("rompopolo", [109002]),
                         ("xu_wu", [110015]), ("arena_quests", list(range(110000, 110014))), ("nerscylla_clone", [110014]),
-                        ("teostra_tempered", [110016, 110017]), ("jin_dahaad", [110018, 110019]), ("omega", [107002, 630007]), ("omega_custom", [107001])]:
+                        ("teostra_tempered", [110016, 110017]), ("jin_dahaad", [110018, 110019]), ("omega", [107002, 630007]), ("omega_custom", [107001]), ("hero_proof", [104008])]:
             quests = c.json.loads((target / f"reframework/data/offline_lab_quests/{pid}.json").read_text())
             assert quests == {"missions": ms}, (pid, quests)
         # Mantles and lances: a shared pack without missions, always installed and not listed as a monster.
@@ -96,7 +96,7 @@ def test(game, retail, root):
                 raw_catalog = (target / rel).read_bytes()
                 for mid, count in [("810001", 4), ("109015", 4), ("109011", 4), ("109004", 4), ("109008", 4), ("109005", 4),
                                    ("109007", 4), ("109000", 4), ("109010", 4), ("109012", 4), ("109014", 4),
-                                   ("109006", 4), ("109009", 4), ("109003", 4), ("109013", 4), ("109001", 4), ("109002", 4), *((str(m), 4) for m in range(110000, 110020)), ("107002", 4), ("630007", 4), ("107001", 4),
+                                   ("109006", 4), ("109009", 4), ("109003", 4), ("109013", 4), ("109001", 4), ("109002", 4), *((str(m), 4) for m in range(110000, 110020)), ("107002", 4), ("630007", 4), ("107001", 4), ("104008", 4),
                                    ("810002", 0)]:
                     assert raw_catalog.count(mid.encode("utf-16-le")) == count
         if c.OVERLAY:
@@ -215,18 +215,22 @@ def test(game, retail, root):
         assert all(c.fingerprint(target / rel) == spec["sha"] for rel, spec in plan.items())
         old = c.read_json(state / "installed.json")
         # Fail after the first destination was changed.
-        tmp = root / "tempfile"
-        tmp.write_bytes(b"temporary")
-        changes = {rel: (tmp, c.fingerprint(target / rel)) for rel in (table, script)}
-        write = c.atomic_write
+        def tmp():      # commit() moves the finished files, so each change needs one of its own
+            tmp.n = getattr(tmp, "n", 0) + 1
+            path = root / f"tempfile-{tmp.n}"
+            path.write_bytes(b"temporary")
+            return path
 
-        def fail(path, data):
-            if path == target / script:
+        changes = {rel: (tmp(), c.fingerprint(target / rel)) for rel in (table, script)}
+        write = c.move
+
+        def fail(path, dest):
+            if dest == target / script:
                 raise OSError("simulated failure")
-            write(path, data)
+            write(path, dest)
 
         try:
-            with patch.object(c, "atomic_write", fail):
+            with patch.object(c, "move", fail):
                 c.commit(target, state, changes, old, {})
         except OSError as err:
             assert str(err) == "simulated failure"
@@ -254,9 +258,9 @@ def test(game, retail, root):
         held = k32.CreateFileW(str(plugin), 0x80000000, 1, None, 3, 0x80, None)     # read, share read only
         assert held and held != ctypes.c_void_p(-1).value, ctypes.get_last_error()
         try:
-            for path in (None, tmp):
+            for path in (None, tmp()):
                 try:
-                    c.commit(target, state, {table: (tmp, plan[table]["sha"]), c.PLUGIN: (path, plan[c.PLUGIN]["sha"])}, old, {})
+                    c.commit(target, state, {table: (tmp(), plan[table]["sha"]), c.PLUGIN: (path, plan[c.PLUGIN]["sha"])}, old, {})
                 except PermissionError:
                     pass
                 else:

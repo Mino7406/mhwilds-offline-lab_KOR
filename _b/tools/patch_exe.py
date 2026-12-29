@@ -181,8 +181,7 @@ def main():
         return cmd_mode(a.game)
     if a.uninstall:
         rc = _apply(a.game, False)
-        if rc == 0:
-            remove_appid(a.game)
+        remove_appid(a.game)    # 새 판이라 exe 를 안 고쳐도(rc 2), exe 가 없어도(rc 1) 이 파일은 키트 것이라 지운다
         return rc
     if a.restore:
         return _apply(a.game, False)

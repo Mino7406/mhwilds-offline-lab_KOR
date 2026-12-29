@@ -63212,7 +63212,11 @@
  "scripts": [
   {
    "path": "reframework/autorun/OfflineLabCombatRange.lua",
-   "sha": "990cc94aee5db1fd448620f2fe31b67324a82a830b3867253bb0e22688709aff"
+   "sha": "ed64c1511498073b88aa260065741158a7f5edc42fdf19b7a0f228284619ba05"
+  },
+  {
+   "path": "reframework/autorun/OfflineLabPartnerRescue.lua",
+   "sha": "b936e12d8f7a8f7aad044522a07181e8d4d1db5510729b2fcf2460890af6d807"
   }
  ],
  "delta_sha": "fa8f548560d568af82e0941432d5ffdbc66e31c245089ad72f1b3495f3f0eea4"

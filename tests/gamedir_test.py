@@ -9,10 +9,13 @@ Checks: a missing drive before the beta in libraryfolders.vdf (an unplugged exte
 the status lines of the menu are complete, [+] starts; a library written as "Q:" only; a library folder with Korean
 letters; a download_depot folder; a wrong drive typed as the main game folder -> asked again, not stopped;
 the Steam folder itself on a missing drive -> a message instead of a stop.
+The main game has the same exe name (1.3.1): its folder is refused with the reason when it is typed, and forgotten when an
+older kit remembered it; only when Steam's record names the folder and the exe is not the beta's. One of the two is not enough.
 """
 import argparse
 import datetime
 import json
+import re
 import os
 import shutil
 import string
@@ -48,6 +51,10 @@ function Test-GameRunning { return $false }
 function Get-PythonExe { return "@PYTHON@" }
 [void](New-PSDrive -Name "@MADE@" -PSProvider FileSystem -Root "@MADEROOT@" -Scope Global)
 """
+
+
+sys.path.insert(0, str(ROOT / "_b" / "tools"))
+from patch_exe import PATCHES  # noqa: E402
 
 
 def game(folder):
@@ -87,6 +94,30 @@ def kit_copy(base, libs, steam=None):
     co = kit / "_kit" / "kit" / "common.ps1"
     co.write_text(co.read_text(encoding="utf-8-sig") + fakes, encoding="utf-8-sig")
     return kit, made
+
+
+def main_game(lib, beta_exe=False):
+    """The main game as Steam installs it, with Steam's record of it. beta_exe: the exe in it is the beta's."""
+    folder = game(lib / "steamapps" / "common" / "MonsterHunterWilds")
+    (lib / "steamapps" / "appmanifest_2246340.acf").write_text(
+        '"AppState"\n{\n\t"appid"\t\t"2246340"\n\t"installdir"\t\t"MonsterHunterWilds"\n}\n', encoding="utf-8")
+    exe = bytearray(4096)
+    if beta_exe:
+        for i, patch in enumerate(PATCHES):
+            exe[64 * (i + 1):64 * (i + 1) + len(patch[2]) // 2] = bytes.fromhex(patch[2])
+    (folder / "MonsterHunterWilds.exe").write_bytes(bytes(exe))
+    return folder
+
+
+def exe_check(kit):
+    """The real patch_exe.py in the kit copy, looking at small offsets instead of 240 MB into the file."""
+    text = (ROOT / "_b" / "tools" / "patch_exe.py").read_text(encoding="utf-8")
+    for i, patch in enumerate(PATCHES):
+        old = f"0x{patch[1]:X},"
+        assert text.count(old) == 1, old
+        text = text.replace(old, f"{64 * (i + 1)},")
+    (kit / "_b" / "tools" / "patch_exe.py").write_text(text, encoding="utf-8")
+    shutil.copy2(ROOT / "_b" / "tools" / "kitlang.py", kit / "_b" / "tools" / "kitlang.py")
 
 
 def main():
@@ -150,6 +181,56 @@ def main():
                 bad.append("started a program")
             return name, bad, out
 
+    def not_the_main_game(name, typed=(), saved=False, beta_exe=False, beta=True, asked=0, override=False):
+        """typed: what the person enters; {main} {beta}. asked: how often the main game must be refused with the reason."""
+        with tempfile.TemporaryDirectory(prefix="kit-gamedir-") as d:
+            base = Path(d).resolve()
+            retail = main_game(base / "Main", beta_exe)
+            other = game(base / "Elsewhere" / "beta")
+            if beta == "found":
+                game(base / "Main" / BETA)
+            kit, _ = kit_copy(base, [base / "Main"])
+            exe_check(kit)
+            remembered = kit / "_b" / "game_dir.txt"
+            if saved:
+                remembered.write_text(str(retail), encoding="utf-8")
+                (retail / "winmm.dll").write_bytes(b"MZ steam_input_fix.log")       # what [1] of an older kit put there
+            before = sorted(f.name for f in retail.iterdir())
+            script = base / "run.ps1"
+            script.write_text(f'. "{kit}\\_kit\\kit\\common.ps1"\r\n$g = Get-GameDir -Interactive' +
+                              (f' -Override "{retail}"' if override else "") +
+                              '\r\nif ($g) { Save-GameDir $g }\r\nWrite-Host ("FOUND=[" + $g + "]")\r\n', encoding="utf-8-sig")
+            words = {"{main}": str(retail), "{beta}": str(other)}
+            lines = [re.sub(r"\{\w+\}", lambda m: words[m[0]], t) for t in typed]
+            rc, out = run(base, ["-File", str(script)], "".join(x + "\r\n" for x in lines))
+            want = retail if beta_exe else (base / "Main" / BETA if beta == "found" else other)
+            bad = [] if rc == 0 and f"FOUND=[{want}]" in out else [f"exit {rc}, want {want}"]
+            if out.count("본편 폴더입니다") + out.count("This is the main game") != asked:
+                bad.append(f"reason shown {out.count('본편 폴더입니다')} times, want {asked}")
+            if remembered.is_file() and remembered.read_text(encoding="utf-8-sig") != str(want):
+                bad.append("remembered " + remembered.read_text(encoding="utf-8-sig"))
+            if saved and not beta_exe and out.count(str(retail / "winmm.dll")) != 1:
+                bad.append("does not say that a file is left in the main game")
+            if sorted(f.name for f in retail.iterdir()) != before:
+                bad.append("something was written into the main game")
+            return name, bad, out
+
+    def crash_of_the_main_game(name, crashed):
+        """Starting the menu asks about a crash of the beta, never about one of the main game an older kit remembered."""
+        with tempfile.TemporaryDirectory(prefix="kit-gamedir-") as d:
+            base = Path(d).resolve()
+            retail = main_game(base / "Main")
+            beta = game(base / "Main" / BETA)
+            kit, _ = kit_copy(base, [base / "Main"])
+            exe_check(kit)
+            (kit / "_b" / "game_dir.txt").write_text(str(retail), encoding="utf-8")
+            for folder in (retail, beta) if crashed else (retail,):
+                (folder / "CrashReport" / "2026_1227_1419").mkdir(parents=True)
+                (folder / "reframework_crash.dmp").write_bytes(b"MDMP")
+            rc, out = run(base, ["-File", str(kit / "_kit/kit/crashlog.ps1"), "-Check", "-RelayFile", str(base / "none")], "N\r\nN\r\n")
+            asked = "(Y/N)" in out
+            return name, [] if asked == crashed else [f"exit {rc}, asked {asked}"], out
+
     gone = GONE + ":\\SteamLibrary"
     jobs = [
         lambda: find("beta in the first library", lambda b: [b / "Lib", gone], second("Lib")),
@@ -168,6 +249,16 @@ def main():
         lambda: retail("main game folder typed, missing drive first", gone, "{main}", asked=1),
         lambda: retail("main game folder typed, unusable letters first", "C:\\a|b", "{main}", asked=1),
         lambda: shortcut("Steam folder on a missing drive"),
+        lambda: not_the_main_game("main game typed, then the beta", ["{main}", "{beta}"], asked=1),
+        lambda: not_the_main_game("main game's exe dropped on the window, then the beta", ['"{main}\\MonsterHunterWilds.exe"', "{beta}"], asked=1),
+        lambda: not_the_main_game("main game with a closing backslash", ["{main}\\", "{beta}"], asked=1),
+        lambda: not_the_main_game("main game given on the command line", ["{beta}"], asked=1, override=True),
+        lambda: not_the_main_game("main game remembered by an older kit, beta in the library", saved=True, beta="found"),
+        lambda: not_the_main_game("main game remembered by an older kit, beta typed", ["{beta}"], saved=True),
+        lambda: crash_of_the_main_game("a crash of the remembered main game is not collected", False),
+        lambda: crash_of_the_main_game("a crash of the beta is", True),
+        lambda: not_the_main_game("Steam's record only: the exe is the beta's, typed", ["{main}"], beta_exe=True),
+        lambda: not_the_main_game("Steam's record only: the exe is the beta's, remembered", saved=True, beta_exe=True),
     ]
     fails = 0
     with ThreadPoolExecutor(4) as pool:

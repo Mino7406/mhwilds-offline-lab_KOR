@@ -20,7 +20,7 @@ try {
 } catch { }
 function Tr([string]$ko, [string]$en) { if ($script:KitLang -eq "en") { $en } else { $ko } }
 
-. (Join-Path $PSScriptRoot "hosts_file.ps1")   # $hostsPath, $marker, Remove-HostsBlock, Write-HostsFile ...
+. (Join-Path $PSScriptRoot "hosts_file.ps1")   # $hostsPath, $marker, $domains, Add-HostsBlock ...
 $backup    = Join-Path $PSScriptRoot "hosts.bak_offline"
 
 # 读 _b\stub\bind.conf 的第一行 "IP PORT"，取 IP
@@ -39,22 +39,6 @@ if (Test-Path $bindConf) {
 # hosts에 0.0.0.0을 쓰면 Windows가 이름 찾기 자체를 실패시킨다 (게임 R1152).
 if ($stubIP -in @("0.0.0.0", "::", "*", "[::]")) { $stubIP = "127.0.0.1" }
 
-$domains = @(
-    "hjm.rebe.capcom.com",
-    "mtm.rebe.capcom.com",
-    "mtms.rebe.capcom.com",
-    "mmr.rebe.capcom.com",
-    "nkm.rebe.capcom.com",
-    "wlt.rebe.capcom.com",
-    "40912.playfabapi.com",
-    "obt-api.wilds.monsterhunter.com",
-    "api.obt.wilds.monsterhunter.com",
-    "notify.obt.wilds.monsterhunter.com",
-    "cdn.obt.wilds.monsterhunter.com",
-    "selector.gs.capcom.com",
-    "obt-ascendance-hunter-profile.s3.ap-northeast-1.amazonaws.com"
-)
-
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $pr = New-Object Security.Principal.WindowsPrincipal($id)
 if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -68,48 +52,20 @@ if (-not (Test-Path $backup)) {
     Write-Host ((Tr "원래 hosts 백업 -> " "Original hosts backup -> ") + $backup)
 }
 
-$lines = Get-Content $hostsPath
-
-# ---- 先移除旧标记块 ----
-if ($lines -match [regex]::Escape($marker)) {
-    Write-Host (Tr "예전에 쓴 설정이 있어서 지우고 새로 씁니다." "Found old entries, removing them and writing new ones.") -ForegroundColor Yellow
-}
-$lines = Remove-HostsBlock $lines
-
 # ---- 移除冲突条目 ----
 # Windows 解析 hosts 时【靠前的条目优先】。加速器（UUU/迅游）会用 "#UHE_" 之类
 # 的标记把同名域名指到公网 IP 并写在我们前面，导致我们的重定向失效。
-# 这里把所有指向别处的同名条目注释掉（保留原行，前面加 #，便于人工还原）。
-$conflictPattern = '^\s*(?<ip>[0-9a-fA-F\.:]+)\s+(?<names>[^#\r\n]+)'
-$cleaned = @()
-$conflicts = @()
-foreach ($l in $lines) {
-    $m = [regex]::Match($l, $conflictPattern)
-    if ($m.Success) {
-        $ip = $m.Groups['ip'].Value
-        $names = $m.Groups['names'].Value -split '\s+' | Where-Object { $_ }
-        $hit = @($names | Where-Object { $domains -contains $_ })
-        if ($hit.Count -gt 0 -and $ip -ne $stubIP) {
-            $conflicts += $l
-            $cleaned += ((Tr "# [MHWilds offline kit 已注释] " "# [commented out by the MHWilds offline kit] ") + $l)
-            continue
-        }
-    }
-    $cleaned += $l
+# Add-HostsBlock 把这些条目注释掉（保留原行，卸载时恢复），并替换旧的标记块。
+$text = Read-HostsText
+if ($text.Contains($marker)) {
+    Write-Host (Tr "예전에 쓴 설정이 있어서 지우고 새로 씁니다." "Found old entries, removing them and writing new ones.") -ForegroundColor Yellow
 }
-$lines = $cleaned
-
-if ($conflicts.Count -gt 0) {
-    Write-Host ((Tr "다른 곳을 가리키던 줄 " "Commented out ") + $conflicts.Count + (Tr "개를 주석 처리했습니다 (가속기 프로그램이 넣은 것일 수 있음):" " lines that pointed elsewhere (possibly added by a game booster):")) -ForegroundColor Yellow
-    foreach ($c in $conflicts) { Write-Host ("    " + $c.Trim()) -ForegroundColor DarkYellow }
+$final = Add-HostsBlock $text $stubIP
+if ($hostsConflicts.Count -gt 0) {
+    Write-Host ((Tr "다른 곳을 가리키던 줄 " "Commented out ") + $hostsConflicts.Count + (Tr "개를 주석 처리했습니다 (가속기 프로그램이 넣은 것일 수 있음):" " lines that pointed elsewhere (possibly added by a game booster):")) -ForegroundColor Yellow
+    foreach ($c in $hostsConflicts) { Write-Host ("    " + $c) -ForegroundColor DarkYellow }
 }
-
-$block = @($marker, (Tr "# 由 _b/tools/install_hosts.ps1 生成，卸载用 uninstall_hosts.ps1" "# Added by the MHWilds offline kit while the beta runs. Remove it with Start.cmd -> [3] Stop"))
-foreach ($d in $domains) { $block += ($stubIP + "`t" + $d) }
-$block += $markerEnd
-
-$final = @($lines) + @("") + $block
-try { Write-HostsFile $final }
+try { Write-HostsText $final }
 catch { Write-HostsWriteError $_; exit 1 }
 
 Write-Host ((Tr "hosts 설정 완료 (" "hosts set up (") + $stubIP + (Tr " 로 돌림):" "):")) -ForegroundColor Green

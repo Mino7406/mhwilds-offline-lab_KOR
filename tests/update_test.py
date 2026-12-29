@@ -9,6 +9,8 @@ Checks: a normal update; a .git folder on a PC without git (reported 2026-12-24)
 a connection that never answers or stops half way (reported 2026-12-24 as "endless loading") -> the second way
 (curl.exe), and when that stops too -> an error with the release page and the folder, nothing replaced;
 a wrong SHA-256; a temp folder with Korean letters; the kit's own Python; content.py download().
+What the window shows meanwhile (1.3.1) is read from a pseudo console: size, percent and speed while data comes, and
+"no answer" when it stops, for the three ways to download; and the packages of [1], with a real pip and a local index.
 """
 import argparse
 import datetime
@@ -28,6 +30,9 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from conpty import Pty, screen  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 STALL = 3                 # seconds without any data before a try is given up (30 in the kit)
 LIMIT = 45                # a case that runs longer than this is "endless"
@@ -41,22 +46,58 @@ def release_zip():
         z.writestr("kit-v9.9.9/VERSION", "9.9.9")
         z.writestr("kit-v9.9.9/_kit/kit/common.ps1", "# new\r\n")
         z.writestr("kit-v9.9.9/_b/new.bin", os.urandom(300000))
+        z.writestr("kit-v9.9.9/_b/zz/last.txt", "last")
     return out.getvalue()
 
 
+def wheel():
+    """A package of 1 MB that pip can install."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("kitprobe/__init__.py", "")
+        z.writestr("kitprobe/data.bin", os.urandom(2 ** 20))
+        z.writestr("kitprobe-1.0.dist-info/METADATA", "Metadata-Version: 2.1\nName: kitprobe\nVersion: 1.0\n")
+        z.writestr("kitprobe-1.0.dist-info/WHEEL", "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: py3-none-any\n")
+        z.writestr("kitprobe-1.0.dist-info/RECORD", "")
+    return out.getvalue()
+
+
+WHEEL = wheel()
 ZIP = release_zip()
 SHA = hashlib.sha256(ZIP).hexdigest()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    """/<how the 1st try goes>-<how the later tries go>/<case>/file.zip ; how = ok, head (no answer), body (stops half way)"""
+    """/<how the 1st try goes>-<how the later tries go>/<case>/file.zip ; how = ok, slow, head (no answer), body (stops half way)
+    /simple/... : a package index for pip"""
     seen = {}
     lock = threading.Lock()
 
     def log_message(self, *a):
         pass
 
+    def index(self):
+        name = "kitprobe-1.0-py3-none-any.whl"
+        found = self.path.startswith("/simple/kitprobe/")
+        body = WHEEL if self.path.endswith(".whl") else f'<!DOCTYPE html><a href="{name}">{name}</a>'.encode()
+        self.send_response(200 if found else 404)
+        self.send_header("Content-Type", "application/octet-stream" if body is WHEEL else "text/html")
+        self.send_header("Content-Length", str(len(body) if found else 0))
+        self.end_headers()
+        if found:
+            self.drip(body, 8 if body is WHEEL else 1)
+
+    def drip(self, data, parts):
+        step = -(-len(data) // parts)
+        for i in range(0, len(data), step):
+            self.wfile.write(data[i:i + step])
+            self.wfile.flush()
+            if parts > 1:
+                time.sleep(0.4)
+
     def do_GET(self):
+        if self.path.startswith("/simple/"):
+            return self.index()
         how, case = self.path.strip("/").split("/")[:2]
         with self.lock:
             tries = self.seen.setdefault(case, [])
@@ -73,7 +114,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.wfile.write(ZIP[:60000])
                 self.wfile.flush()
                 return time.sleep(LIMIT + 30)
-            self.wfile.write(ZIP)
+            self.drip(ZIP, 8 if how == "slow" else 1)
         except OSError:
             pass
 
@@ -138,10 +179,12 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     fails = []
 
-    def case(name, how="ok-ok", git=None, digest=SHA, temp="temp", updated=True, tries=None, says=(), most=LIMIT):
+    def case(name, how="ok-ok", git=None, digest=SHA, temp="temp", updated=True, tries=None, says=(), most=LIMIT, stops=False):
         with tempfile.TemporaryDirectory(prefix="kit-update-") as d:
             base = Path(d)
             kit = kit_copy(base, port, name, how, digest)
+            if stops:           # a file where the new version has a folder: copying stops there
+                (kit / "_b" / "zz").write_text("")
             path = None
             if git is not None:
                 (kit / ".git").mkdir()
@@ -156,7 +199,7 @@ def main():
                 bad.append(f"took {took:.0f}s")
             if ((kit / "VERSION").read_text() == "9.9.9") != updated:
                 bad.append("version " + (kit / "VERSION").read_text())
-            if updated != ((kit / "_b" / "new.bin").is_file()):
+            if (updated or stops) != ((kit / "_b" / "new.bin").is_file()):
                 bad.append("files")
             if ("MENU REOPENED" in out) != (updated or bool(git)):
                 bad.append("menu")
@@ -191,7 +234,56 @@ def main():
             bad = [] if not ok and isinstance(error, OSError) else [f"{type(error).__name__}: {error}"]
         return name, time.monotonic() - start, bad, ""
 
+    def watch(name, how, script, says, never=()):
+        """Run a script on a console 80 columns wide and look at everything that was drawn on it."""
+        with tempfile.TemporaryDirectory(prefix="kit-update-") as d:
+            base = Path(d)
+            kit = kit_copy(base, port, name, how)
+            url = f"http://127.0.0.1:{port}/{how}/{name}/file.zip"
+            if script.endswith(".py"):
+                run = base / script
+                run.write_text(f"import sys\nsys.path.insert(0, {str(ROOT / '_b' / 'tools')!r})\nimport content\n"
+                               f"print('SAME', len(content.download({url!r}, stall={STALL}, label='받는 중  file.zip')))\n", encoding="utf-8")
+                args = [sys.executable, "-B", run]
+            else:
+                run = base / "run.ps1"
+                run.write_text(f'. "{kit}\\_kit\\kit\\common.ps1"\r\n$ErrorActionPreference = "Stop"\r\n' + script.replace("URL", url)
+                               .replace("OUT", str(base / "file.zip")).replace("PYTHON", sys.executable), encoding="utf-8-sig", newline="")
+                args = [ps, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", run]
+            env = {**os.environ, "PYTHONUTF8": "1", "PIP_INDEX_URL": f"http://127.0.0.1:{port}/simple/", "PIP_TARGET": str(base / "site"),
+                   "PIP_NO_CACHE_DIR": "1", "PIP_CONFIG_FILE": "nul", "PIP_RETRIES": "0", "PYTHONPATH": str(base / "fake")}
+            if "OLDPIP" in script:
+                (base / "fake" / "pip").mkdir(parents=True)
+                (base / "fake" / "pip" / "__init__.py").write_text("")
+                (base / "fake" / "pip" / "__main__.py").write_text(
+                    "import sys\nif 'raw' in sys.argv:\n    sys.exit(\"option --progress-bar: invalid choice: 'raw' (choose from 'off', 'on')\")\n"
+                    "print('Collecting oldone', flush=True)\n")
+            start = time.monotonic()
+            p = Pty(args, cols=80, env=env, cwd=base)
+            code = p.wait(LIMIT)
+            took, raw = time.monotonic() - start, p.text()
+            p.close()
+            seen = screen(raw, 80)
+            bad = ["ENDLESS"] if code is None else []
+            bad += [f"never shown: {x}" for x in says if not re.search(x, raw)]
+            bad += [f"shown: {x}" for x in never if re.search(x, raw)]
+            lines = [x for x in seen.splitlines() if x.strip()]
+            if len(lines) > 9:
+                bad.append(f"{len(lines)} lines: a line was wrapped or repeated")
+            return name, took, bad, seen
+
+    size = r"0\.\d / 0\.3 MB \(\d+%\)"
     jobs = [
+        lambda: watch("show-net", "slow-ok", 'Save-Download "URL" "OUT"; "SAME " + (Get-Item "OUT").Length', [size + r"  \d\.\d MB/s", "SAME"], ["응답 없음"]),
+        lambda: watch("show-curl", "body-slow", 'Save-Download "URL" "OUT"; "SAME " + (Get-Item "OUT").Length',
+                      ["다른 방법으로 다시 받습니다", size + r"  \d\.\d MB/s", "SAME"]),
+        lambda: watch("show-python", "slow-ok", "run.py", [size + r"  \d\.\d MB/s", f"SAME {len(ZIP)}"], ["응답 없음"]),
+        lambda: watch("show-python-curl", "body-slow", "run.py", ["다른 방법으로 다시 받습니다", size, f"SAME {len(ZIP)}"]),
+        lambda: watch("show-pip", "ok-ok", '"RESULT " + (Install-KitPackages "PYTHON" @("kitprobe"))',
+                      [r"받는 중 kitprobe-1\.0", r"0\.\d / 1\.0 MB \(\d+%\)", "부품 받기 끝", "RESULT True"]),
+        lambda: watch("show-pip-missing", "ok-ok", '"RESULT " + (Install-KitPackages "PYTHON" @("nosuchthing"))',
+                      ["부품을 받지 못했습니다", "No matching distribution|Could not find", "RESULT False"]),
+        lambda: watch("show-pip-old", "ok-ok", '"RESULT " + (Install-KitPackages "PYTHON" @("OLDPIP"))', ["부품 받기 끝", "RESULT True"]),
         lambda: case("normal", tries=1),
         lambda: case("git-missing", git=False, tries=1),
         lambda: case("git-present", git=True, updated=False, tries=0, says=["GIT -C", "pull --ff-only"]),
@@ -201,6 +293,8 @@ def main():
         lambda: case("no-answer", "head-head", updated=False, says=["https://example.invalid/releases/tag/v9.9.9", "{kit}"]),
         lambda: case("half", "body-body", updated=False, says=["https://example.invalid/releases/tag/v9.9.9", "{kit}"]),
         lambda: case("wrong-sha", digest="0" * 64, updated=False, tries=1),
+        # Stopped half way (the window closed, a file in use): still the old version, so [8] offers the update again.
+        lambda: case("stops-half-way", updated=False, stops=True, tries=1),
         lambda: python_case("python-ok", "ok-ok", True),
         lambda: python_case("python-half-then-ok", "body-ok", True),
         lambda: python_case("python-no-answer", "body-head", False),

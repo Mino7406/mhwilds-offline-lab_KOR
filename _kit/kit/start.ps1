@@ -39,8 +39,17 @@ $game = Get-GameDir -Override $GameDir -Interactive
 if (-not $game) {
     Write-Err2 (Tr "게임 폴더를 찾을 수 없습니다. [1] 을 다시 하고 게임 폴더를 끌어다 놓으세요." "Game folder not found. Run [1] again and drag in the game folder.")
 } else {
-    # 예전 판으로 해 둔 설치·세이브를 이 판에 맞춘다. 무엇이 잘못돼도 게임은 켠다
+    # 예전 판으로 해 둔 설치·세이브를 이 판에 맞춘다. 사용자가 그만두겠다고 하지 않으면 무엇이 잘못돼도 게임은 켠다
+    $global:KitStartStop = $false
     try { & (Join-Path $PSScriptRoot "sync.ps1") -GameDir $game } catch { Write-Warn2 ("" + $_) }
+    if ($global:KitStartStop) { Write-Info (Tr "게임을 켜지 않고 돌아갑니다." "Going back without starting the game."); return }
+}
+
+# ---- 스팀: exe 를 바로 켤 때는 스팀이 켜져 있고 로그인돼 있어야 한다 ----
+$watch = $false
+if ($game -and -not $NoLaunch -and -not (Test-GameRunning) -and (Test-NeedsSteam $game)) {
+    $watch = $true
+    if (-not (Wait-SteamReady)) { Write-Info (Tr "게임을 켜지 않고 돌아갑니다." "Going back without starting the game."); return }
 }
 
 # ---- 停掉旧桩 ----
@@ -101,6 +110,7 @@ if (-not $game) { return }
 
 if (Test-GameRunning) {
     Write-Warn2 (Tr "게임이 이미 실행 중이라 새로 켜지 않습니다." "The game is already running, not starting another.")
+    $watch = $false
 } else {
     $exe = Join-Path $game "MonsterHunterWilds.exe"
     $pm = Get-GamePatchMode $game
@@ -119,11 +129,13 @@ if (Test-GameRunning) {
             Write-Warn2 ((Tr "게임 파일 수정 상태가 '" "Game patch state is '") + $pm + (Tr "' 입니다. 게임이 바로 꺼지면 [1] 설치를 다시 하세요 (무결성 확인 후에는 꼭)." "'. If the game closes immediately, run [1] Install again (always after an integrity check)."))
         }
         if ((Get-LaunchPref) -eq "shortcut") { Write-Info (Tr "게임 실행: 스팀 바로가기" "Starting game: Steam shortcut") } else { Write-Info ((Tr "게임 실행: " "Starting game: ") + $exe) }
+        $since = Get-Date
         Start-GameByPref $game
         Write-Ok (Tr "게임을 켰습니다" "Game started")
         Write-Info (Tr "  켜자마자 튕기는데 스팀 플레이 버튼으로는 켜지는 계정이면 메뉴 [6] → 2 (스팀으로 실행)." "  If it crashes right away but starts from Steam's Play button on your account, use menu [6] -> 2 (Run via Steam).")
     } else {
         Write-Err2 ((Tr "파일이 없습니다: " "File not found: ") + $exe)
+        $watch = $false
     }
 }
 
@@ -131,3 +143,4 @@ Write-Info ""
 Write-Info (Tr "로그: _b\logs\server.out   |   _b\logs\ws_*.log   (메뉴 [9] → 4)" "Logs: _b\logs\server.out   |   _b\logs\ws_*.log   (menu [9] -> 4)")
 Write-Info (Tr "게임을 끝낼 때는 게임 메뉴에서 정상 종료해야 저장됩니다. 이 창은 닫아도 서버는 계속 켜져 있습니다." "Quit from the in-game menu so the game saves. Closing this window keeps the server running.")
 Write-Info (Tr "게임을 끄면 hosts 는 자동으로 되돌려집니다 (본편은 그냥 켜면 됨)." "hosts is undone automatically when you close the game (the main game then just works).")
+if ($watch -and (Watch-GameStart $game $since)) { exit 77 }      # 키를 눌렀다: Start.cmd 가 pause 없이 메뉴로

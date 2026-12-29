@@ -19,6 +19,15 @@ $upd = Get-UpdateInfo
 if ($upd) { Write-Output ("UPDATE=" + $upd.Version) }
 Write-Output ("MODE=" + $(switch (Get-LaunchPref) { "steam" { (Tr "스팀으로 실행" "Run via Steam") } "shortcut" { (Tr "스팀 바로가기" "Steam shortcut") } default { (Tr "exe 직접 실행 (기본)" "Run exe directly (default)") } }))
 
+$monsters = switch (Get-ContentState $gdir) {
+    "none" { Tr "설치 안 됨 - 추가하려면 [+]" "not installed - add them with [+]" }
+    "ok"   { Tr "최신 버전" "up to date" }
+    "old"  { Tr "예전 버전 - [2] 시작 때 자동으로 맞춤, [+] 로 지금 받기" "older version - [2] Start updates them, or use [+] now" }
+    "cut"  { Tr "설치가 중간에 끊김 - [+] 를 다시 하세요" "the install was cut off - run [+] again" }
+    "gone" { Tr "설치한 파일이 지워짐 - [+] 를 다시 하세요" "installed files are missing - run [+] again" }
+}
+if ($monsters) { Write-Output ("MONSTERS=" + $monsters) }
+
 if ($Quick) { return }
 
 $game = Get-GameDir -Interactive
@@ -29,6 +38,7 @@ Write-Info ((Tr "게임 폴더  : " "Game folder : ") + $(if ($game) { $game } e
 Write-Info ((Tr "가짜 서버  : " "Fake server : ") + $stub)
 Write-Info ("hosts      : " + $hosts)
 Write-Info ((Tr "인증서     : " "Certificate : ") + $ca)
+if ($monsters) { Write-Info ((Tr "본편 몬스터: " "Monsters    : ") + $monsters) }
 if (Test-GameRunning) { Write-Info (Tr "게임       : 실행 중" "Game        : running") } else { Write-Info (Tr "게임       : 꺼짐" "Game        : off") }
 
 if (Test-Path $P.Steam) {

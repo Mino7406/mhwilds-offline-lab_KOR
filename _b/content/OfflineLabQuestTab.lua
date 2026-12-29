@@ -15,7 +15,7 @@ local TAG = "[OfflineLabTab] "
 local FREE, TAB, DEFAULT = 3, 5, 4  -- CATEGORY: the row to copy, our row, an entry the beta leaves at its default
 local ICON = 14                     -- UVPatternNo; blank in the beta, uvs050000.uvs.8 of the kit points it at the ST401 emblem
 local FIRST, LAST = 110000, 110013  -- the quests of this row; any other quest stays in Optional Quests
-local MORE = {110017}               -- tempered Teostra; 110014-110016 are on other maps
+local MORE = {110017, 104008}       -- tempered Teostra, Proof of a Hero; 110014-110016 are on other maps
 local FREEQUEST = 2                 -- MissionTypeList.TYPE, as GUI050000QuestListParts.getQuestViewDataList_Free
 local PREV_QUEST = 1                -- PREV_QUEST_ACTION: the counter goes back to the quest list
 -- RefEnvironment_0000_0005, 96c9fa8f-0ac2-4351-a636-363fef236722 (the beta has it in every language)

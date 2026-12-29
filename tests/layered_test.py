@@ -278,7 +278,8 @@ def changed(a, b):
 
 
 SETS, ITEM_SETS = H("_EquipMySet"), H("_ItemMySet")
-ONLY_LOOKS = {(EQUIP, OUTER), (EQUIP, INSECT), (EQUIP, SETS), (ITEM_SETS, H("_Data"))}
+ONLY_LOOKS = {(EQUIP, OUTER), (EQUIP, INSECT), (EQUIP, SETS), (ITEM_SETS, H("_Data")),
+              (H("_Item"), H("_ShortcutPallet")), (H("_CustomShortcutMySet"), H("_Datas"))}      # 숏컷은 main_settings (settings_test.py)
 
 
 class Copy:
@@ -369,7 +370,7 @@ def case_menu5(name, acc, kit, main, appid=ms.KIT_APPID, mode=()):
         o = Copy(acc, [] if appid == ms.BETA_APPID else kit, kit if appid == ms.BETA_APPID else None, main)
         o.menu5(OLD, *mode)
         mid = o.chars(appid)[f]
-        out.append((name + ": 예전 메뉴 5와 다른 칸은 덧입기 두 칸과 마이 세트뿐", changed(mid, after) <= ONLY_LOOKS))
+        out.append((name + ": 예전 메뉴 5와 다른 칸은 덧입기 두 칸과 마이 세트, 숏컷뿐", changed(mid, after) <= ONLY_LOOKS))
         o.menu5(NEW, *mode)
         fixed, data = o.chars(appid)[f], o.raw(appid)
         out.append((name + ": 예전 메뉴 5 뒤 새 메뉴 5면 처음부터 새 메뉴 5와 같아짐", not changed(fixed, after)))
@@ -527,8 +528,8 @@ def case_menu4(name, acc, kit, beta, main):
 
 
 def money(h):
-    """아이템 상자·돈처럼 [2] 가 건드리면 안 되는 것: 장비·플래그·해금이 아닌 캐릭터의 모든 값"""
-    flags = {H(n) for _o, n in ms.ITEM_FLAGS}
+    """아이템 상자·돈처럼 [2] 가 건드리면 안 되는 것: 장비·플래그·해금·숏컷이 아닌 캐릭터의 모든 값 (숏컷은 settings_test 가 본다)"""
+    flags = {H(n) for _o, n in ms.ITEM_FLAGS} | {H("_ShortcutPallet")}
     return {k: v for k, v in leaves(h).items() if k[0] in (H("_Item"), H("_BasicData")) and not flags & set(k[1:2])}
 
 

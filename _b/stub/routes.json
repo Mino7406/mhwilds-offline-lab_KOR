@@ -34,7 +34,7 @@
     "status": 200,
     "content_type": "application/msgpack",
     "body": {
-     "__raw_hex": "86a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a6557365724964d92432663534653061302d316333342d343065352d393966642d306363373566626137333230b04973496e436f6d6d756e69747942616ec2a9497041646472657373ae3130342e32382e3136322e313030ad49704164647265737348617368d94033336535333961653839316365663863326262396361396565373665316262623239656464666461373265666430643134333131373031336164316539656134a753756248617368d94065343761313161643561393133633432313134613838666432613839386562383864633062396635323434616432656562333066396530636331366461306339"
+     "__raw_hex": "86a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a6557365724964d92432663534653061302d316333342d343065352d393966642d306363373566626137333230b04973496e436f6d6d756e69747942616ec2a9497041646472657373ae3139382e35312e3130302e313030ad49704164647265737348617368d94036613061333462313230303930333531303134643736376662313136393265373538373730643865353738396431353062653764386661316362326666636338a753756248617368d94065343761313161643561393133633432313134613838666432613839386562383864633062396635323434616432656562333066396530636331366461306339"
     }
    }
   },
@@ -184,74 +184,54 @@
   },
   "/lobby/auto_join": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "86a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a6557365724964d92432663534653061302d316333342d343065352d393966642d306363373566626137333230a848756e7465724964d92463303161333538332d396263372d343439352d386534632d326332373165633732336234a74c6f6262794964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a9497041646472657373aa3132372e312e33332e37a4506f7274cd01bb"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/lobby/join": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "86a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a6557365724964d92432663534653061302d316333342d343065352d393966642d306363373566626137333230a848756e7465724964d92463303161333538332d396263372d343439352d386534632d326332373165633732336234a74c6f6262794964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a9497041646472657373aa3132372e312e33332e37a4506f7274cd01bb"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/lobby/private/create": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "86a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a6557365724964d92432663534653061302d316333342d343065352d393966642d306363373566626137333230a848756e7465724964d92463303161333538332d396263372d343439352d386534632d326332373165633732336234a74c6f6262794964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a9497041646472657373aa3132372e312e33332e37a4506f7274cd01bb"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/lobby/search": {
    "POST": {
     "status": 200,
-    "content_type": "application/msgpack",
     "body": {
-     "__raw_hex": "81a94c6f6262794c69737490"
+     "SearchResults": []
     }
    }
   },
   "/lobby/circle/join": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "82a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a74c6f6262794964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/lobby/circle/list": {
    "POST": {
     "status": 200,
-    "content_type": "application/msgpack",
     "body": {
-     "__raw_hex": "81aa436972636c654c69737490"
+     "CircleLobbies": []
     }
    }
   },
   "/lobby/dummy/touch": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "80"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/lobby/friend/jump": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "86a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a6557365724964d92432663534653061302d316333342d343065352d393966642d306363373566626137333230a848756e7465724964d92463303161333538332d396263372d343439352d386534632d326332373165633732336234a74c6f6262794964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a9497041646472657373aa3132372e312e33332e37a4506f7274cd01bb"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/quest/session/start": {
@@ -265,11 +245,8 @@
   },
   "/quest/session/join": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "82a953657373696f6e4964d92439646539303830392d653035632d343639392d623161352d363237356235386336333430a6526573756c7400"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/quest/session/update": {
@@ -310,20 +287,14 @@
   },
   "/hunter/info_get": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "81a6526573756c7400"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/hunter/profile/get": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "81a6526573756c7400"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/hunter/update/name": {
@@ -364,11 +335,8 @@
   },
   "/hunter/character_creation/get": {
    "POST": {
-    "status": 200,
-    "content_type": "application/msgpack",
-    "body": {
-     "__raw_hex": "80"
-    }
+    "status": 500,
+    "body": {}
    }
   },
   "/hunter/delete": {
@@ -415,16 +383,18 @@
   "/obt/played_info": {
    "POST": {
     "status": 200,
-    "content_type": "application/msgpack",
     "body": {
-     "__raw_hex": "80"
+     "PlayedAscendanceClearNos": [],
+     "PlayedAscendanceObtNos": [],
+     "PlayedObtNos": []
     }
    },
    "GET": {
     "status": 200,
-    "content_type": "application/msgpack",
     "body": {
-     "__raw_hex": "80"
+     "PlayedAscendanceClearNos": [],
+     "PlayedAscendanceObtNos": [],
+     "PlayedObtNos": []
     }
    }
   },
@@ -459,6 +429,454 @@
      "__raw_hex": "81a94973456e61626c6564c2"
     }
    }
+  },
+  "/auth/register": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/ban/info": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "UnlockTime": 0,
+     "BanReasons": [],
+     "Status": 0
+    }
+   }
+  },
+  "/chat/circle/log": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "CircleChatLogs": []
+    }
+   }
+  },
+  "/circle/change_leader": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "MemberList": []
+    }
+   }
+  },
+  "/circle/create": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/house/download": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/house/poogie_get": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/house/room_service_download": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/house/room_service_upload": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/house/upload": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/info": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/info_by_short_id": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/invite": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/invite/received/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "ReceivedInvites": []
+    }
+   }
+  },
+  "/circle/invite/send/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "SendInvites": []
+    }
+   }
+  },
+  "/circle/join_request": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/join_request/received/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "ReceivedJoinRequests": []
+    }
+   }
+  },
+  "/circle/join_request/received/list_all": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "ReceivedJoinRequests": []
+    }
+   }
+  },
+  "/circle/join_request/send/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "SendJoinRequests": []
+    }
+   }
+  },
+  "/circle/leader_info_get": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/leader_info_get_by_circle_ids": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "HunterInfos": []
+    }
+   }
+  },
+  "/circle/member/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "MemberList": []
+    }
+   }
+  },
+  "/circle/new_leader_accept": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/circle/search": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "SearchResults": [],
+     "IsPartial": false
+    }
+   }
+  },
+  "/circle/stats/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "CircleStatsList": [],
+     "GenreStatsList": []
+    }
+   }
+  },
+  "/community/invitation/send_list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "List": []
+    }
+   }
+  },
+  "/crash_report/metadata": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/crash_report/upload_status": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/crash_report/upload_url": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/delivery_data/get_free_dlc_list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "DataList": []
+    }
+   }
+  },
+  "/follow": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/follow/delete": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/follow/follower/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "FollowerHunterNum": 0,
+     "FollowerList": [],
+     "NextQueryKey": 0
+    }
+   }
+  },
+  "/follow/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "FollowHunterNum": 0,
+     "FollowList": [],
+     "NextQueryKey": 0
+    }
+   }
+  },
+  "/friend/delete": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "FriendList": []
+    }
+   }
+  },
+  "/friend/relationship_list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "FriendList": []
+    }
+   }
+  },
+  "/friend/request/accept": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/hunter/chara_recipe/download": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/hunter/chara_recipe/list": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "CharaRecipes": []
+    }
+   }
+  },
+  "/hunter/chara_recipe/upload": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/hunter/house/download": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/hunter/house/upload": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/hunter/list_by_ids": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "HunterList": []
+    }
+   }
+  },
+  "/hunter/search_by_id": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/hunter/search_by_short_id": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/link_party/recruit/join": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/link_party/recruit_board/create": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/link_party/recruit_board/search": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "SearchResults": []
+    }
+   }
+  },
+  "/link_party/recruit_board/session_join": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/present/receive": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "ReceivedIds": []
+    }
+   }
+  },
+  "/quest/signal/auto_join": {
+   "POST": {
+    "status": 500,
+    "body": {}
+   }
+  },
+  "/quest/signal/search": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "SearchResults": []
+    }
+   }
+  },
+  "/ranking/animal/board": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": [],
+     "TotalCount": 0
+    }
+   }
+  },
+  "/ranking/animal/board_circle": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": []
+    }
+   }
+  },
+  "/ranking/quest_time/board": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": [],
+     "TotalCount": 0
+    }
+   }
+  },
+  "/ranking/quest_time/board_circle": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": []
+    }
+   }
+  },
+  "/ranking/quest_time/board_friend": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": []
+    }
+   }
+  },
+  "/ranking/shooting_game/board_circle": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": []
+    }
+   }
+  },
+  "/ranking/shooting_game/board_friend": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": []
+    }
+   }
+  },
+  "/ranking/shooting_game/board_hunter_ids": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Contents": []
+    }
+   }
+  },
+  "/ranking/shooting_game/register": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "FailedContents": []
+    }
+   }
+  },
+  "/steam/price": {
+   "POST": {
+    "status": 200,
+    "body": {
+     "Prices": []
+    }
+   }
   }
  },
  "hjm.rebe.capcom.com": {
@@ -474,7 +892,7 @@
      "mtm": "https://mtm.rebe.capcom.com",
      "mtms": "https://mtms.rebe.capcom.com",
      "mmr": "https://mmr.rebe.capcom.com",
-     "tmr": "https://pubsub.googleapis.com/v1/projects/ddmoon-analysis-obt/topics/analysis-client-log:publish",
+     "tmr": "https://mtms.rebe.capcom.com/v1/projects/ddmoon-analysis-obt/topics/analysis-client-log:publish",
      "nkm": "https://nkm.rebe.capcom.com",
      "wlt": "https://wlt.rebe.capcom.com",
      "selector": "https://selector.gs.capcom.com",
@@ -492,12 +910,69 @@
     }
    }
   },
+  "/consents/EAR-BX-WW/analysis/1/ko.json": {
+   "GET": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "app": "EAR-BX-WW",
+     "consent_type": "analysis",
+     "consent_version": 1,
+     "language": "ko",
+     "subject": "데이터 분석 동의",
+     "content": "이 글은 캡콤이 아니라 오프라인 키트가 보여 주는 안내입니다.\n\n지금은 공식 서버 대신 이 PC에서 도는 키트의 서버에 연결되어 있습니다. 키트의 서버는 게임이 보낸 데이터를 다른 곳으로 보내지 않습니다.\n\n계속하려면 「동의」를 고르세요.",
+     "button_agree": "동의",
+     "button_disagree": "동의하지 않음",
+     "button_links": [
+      {
+       "url": "https://github.com/Mino7406/mhwilds-offline-lab_KOR",
+       "text": "키트 안내 페이지"
+      }
+     ]
+    }
+   }
+  },
+  "/consents/EAR-BX-WW/analysis/1/en.json": {
+   "GET": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "app": "EAR-BX-WW",
+     "consent_type": "analysis",
+     "consent_version": 1,
+     "language": "en",
+     "subject": "Data analysis consent",
+     "content": "This notice comes from the offline kit, not from Capcom.\n\nInstead of the official servers, the game is now connected to the kit's server on this PC. The kit's server does not pass on the data the game sends to it.\n\nChoose \"Agree\" to continue.",
+     "button_agree": "Agree",
+     "button_disagree": "Disagree",
+     "button_links": [
+      {
+       "url": "https://github.com/Mino7406/mhwilds-offline-lab_KOR",
+       "text": "About the offline kit"
+      }
+     ]
+    }
+   }
+  },
   "/consents/EAR-BX-WW/analysis/1/zh-hans.json": {
    "GET": {
     "status": 200,
     "content_type": "application/json; charset=utf-8",
     "body": {
-     "__raw_hex": "7b226c616e6775616765223a227a682d68616e73222c22636f6e73656e745f74797065223a22616e616c79736973222c22636f6e73656e745f76657273696f6e223a312c227469746c65223a22e695b0e68daee58886e69e90e8aeb8e58faf222c22626f6479223a224d6f6e737465722048756e7465722057696c64733a20417363656e64616e63652042657461207465737420e695b0e68daee58886e69e90e8aeb8e58faf5c6e5c6ee69cace6b58be8af95e4b8bae7a6bbe7babfe78eafe5a283e8bf90e8a18cefbc8ce4b88de694b6e99b86e4bbbbe4bd95e4b8aae4babae695b0e68daee380825c6ee68980e69c89e6b8b8e6888fe695b0e68daee4bb85e4bf9de5ad98e59ca8e69cace69cbaefbc8ce4b88de4bc9ae4b88ae4bca0e887b3e4bbbbe4bd95e69c8de58aa1e599a8e380825c6e5c6ee7bba7e7bbade6b8b8e6888fe58db3e8a1a8e7a4bae682a8e5b7b2e99885e8afbbe5b9b6e5908ce6848fe4b88ae8bfb0e8afb4e6988ee380825c6e227d"
+     "app": "EAR-BX-WW",
+     "consent_type": "analysis",
+     "consent_version": 1,
+     "language": "zh-hans",
+     "subject": "数据分析许可",
+     "content": "本说明由离线工具显示，并非来自卡普空。\n\n游戏当前连接的是本机上的离线服务器，而不是官方服务器。该服务器不会把收到的数据转发到其他地方。\n\n请选择“同意”以继续。",
+     "button_agree": "同意",
+     "button_disagree": "不同意",
+     "button_links": [
+      {
+       "url": "https://github.com/Mino7406/mhwilds-offline-lab_KOR",
+       "text": "离线工具说明页面"
+      }
+     ]
     }
    }
   },
@@ -507,15 +982,6 @@
     "content_type": "application/json",
     "body": {}
    }
-  },
-  "/consents/EAR-BX-WW/analysis/1/ko.json": {
-   "GET": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_hex": "7b226c616e6775616765223a226b6f222c22636f6e73656e745f74797065223a22616e616c79736973222c22636f6e73656e745f76657273696f6e223a312c227469746c65223a22e695b0e68daee58886e69e90e8aeb8e58faf222c22626f6479223a224d6f6e737465722048756e7465722057696c64733a20417363656e64616e63652042657461207465737420e695b0e68daee58886e69e90e8aeb8e58faf5c6e5c6ee69cace6b58be8af95e4b8bae7a6bbe7babfe78eafe5a283e8bf90e8a18cefbc8ce4b88de694b6e99b86e4bbbbe4bd95e4b8aae4babae695b0e68daee380825c6ee68980e69c89e6b8b8e6888fe695b0e68daee4bb85e4bf9de5ad98e59ca8e69cace69cbaefbc8ce4b88de4bc9ae4b88ae4bca0e887b3e4bbbbe4bd95e69c8de58aa1e599a8e380825c6e5c6ee7bba7e7bbade6b8b8e6888fe58db3e8a1a8e7a4bae682a8e5b7b2e99885e8afbbe5b9b6e5908ce6848fe4b88ae8bfb0e8afb4e6988ee380825c6e227d"
-    }
-   }
   }
  },
  "mtm.rebe.capcom.com": {
@@ -524,16 +990,7 @@
     "status": 200,
     "content_type": "application/json",
     "body": {
-     "__raw_hex": "7b22726562655f746f6b656e223a202265794a68624763694f694a53557a49314e694973496d74705a434936496d6f7761306452555745794d335646536b383252574e304d474e6c5957746152327055616b4e424e694973496e523563434936496b705856434a392e65794a7063334d694f694a6f64485277637a6f764c323130625335795a574a6c4c6d4e6863474e766253356a623230764969776963335669496a6f69596d4a6b5a47593059574974593259335a5330304f5751784c5745794e5459744e446b7a4e4467314e324d315a544669496977695958566b496a6f694d6d59314e475577595441744d574d7a4e4330304d4755314c546b355a6d51744d474e6a4e7a566d596d45334d7a4977496977695a586877496a6f794d5445794e5463314d7a4d794c434a70595851694f6a45334f5463794d54557a4d7a4973496e426c636d317a496a7075645778734c434a6a59794936496b70514969776962474630496a6f7a4e5334334f44597a4c434a73626d63694f6a45304d43347a4d546b334c434a68634841694f694a4651564974516c6774563163694c434a775a694936496e4e305a5746744c584e305a574674496977695a573532496a6f6963484a6b4969776962476c756132566b496a706d5957787a5a53776959326c6b496a7075645778734c434a7a615751694f6949334e6a55324d5445354f5459304d5441304d54677a4d694973496e4e6a59794936626e56736243776962584e30496a706d5957787a5a58302e707050752d57614f3133596f4c68666e687a74694546684b4156616738326d416f62683151456b41615153635a486e75733036574b32522d3946634778414d684c72616678775277576751666c47653641632d4252316169564f3657416741464a4d3365544557306644314c623256306d426879766333704e386b436253387a394b547976345a3272632d33695a537153726e5749755a7743736f734270454668344957624f493048413970494b766938565551755f316c373231584f6f563666344a4362334b4e7279644959444e7a544f4a71363441525a72543130394f6a335965514873754a496342576d43656d7076526d4c3833424e4f696d794e4c5f5073704a5471594350784e794e55463868363739344a6f334671584449666a7a30725477673076356f6d42594d6f574750704c546471714546327851496c6b4d2d50334a455f337866425930436c4e7a384548525751222c20226763705f746f6b656e223a2022796132392e632e6330415a34624e7061675836333165356d68707a614f596f316e353544354661617749416866747a586f574c6161614f70534a6e54634d326966594a31545070514637446c6d51756c76584d4c32744d4d3365667631487a654e2d7066676363325949326375674f507a50436e4f516a4d6954654c723943734b5946654a7a414c4f413753516d456c444a794532537162636e5a364f6f59702d4935687944475a413875763664617257777564556a6b6e4d3871394d586a66586c5447434841656c7a4b52544b36546453327941384d4b57535468634a4e4c7a6e3542425846636f3331765635324f64386747312d5a376161796c56577a3644334c4c6949625861586175594c6b477070436e795756356b5f784d564e38664f4e45654c70703832474b37427646473364496e302d76715739626378676c47666a6c4a747033376b6970746d70367873696c5f6147577a696d475353786e61474b57373052315f6e333941522d614a666a56566e737a7944316c5a4455636d4647335050474d67795f397335616e39466156766f386a4a7a6e613379623875615a6b4b72544f3953437079317a736c34483475466b564c5a443358686336354a435753787a595a6345473765305a31722d5a426458425439344a7773314169646c3653635259457262687246473769313474392d55737565304c6d2d4962745031586169394d3052657150756b457374656f5864322d6a4e4a364a446b3776465070327476597733743537494e494677425863335754697444766b6565566d474c35373741697478593738736f69724a49535931526b4634776930666262524258316739717670677a5f5a376a2d75754272643133385f6c565f755f3034334d656272745735656e305264576d677472584672695a6b727538354d4255675a7a7779466b766238357a6c733576577a7849514a344a726771577862736169533372786c49796d67707230537a7630513472586e7069726b6d704973665534767734677049703471674657764a334d644a70496c533055776168376a4f347874656964344f706c42395f7265527233655831495f6a2d58563861373763766d6969696c67593039633864634a647a304a6d7a315233645f46734f576b31356b37735f6d7249675258334d64326830563538376f616b64427964325372676b6330566c71424a6f4d74303252357a35463432686a325832685761576f2d776e5f7665563065736172306a554d4a5149723761786c51497266314a772d42613053765f6c5646686d6b387a4a774d3746387771517655686b7966557233564a67307a667353736e396a366c76347072776c4a7661767a34705233632d79535f5f6758356639642d576d6736525564655365705865536b39717a71387a63374f736a57222c20226763705f746f6b656e5f657870697265223a20313739373231373734367d"
-    }
-   }
-  },
-  "/v1/consent/documents/EAR-BX-WW/CN/zh-hans/over": {
-   "GET": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_hex": "7b226c616e6775616765223a227a682d68616e73222c227469746c655f6e616d65223a224d6f6e737465722048756e7465722057696c64733a20417363656e64616e636520426574612074657374222c22646f63756d656e7473223a5b7b22636f6e73656e745f74797065223a22616e616c79736973222c22636f6e73656e745f76657273696f6e223a312c22636f6e74656e745f75726c223a2268747470733a2f2f686a6d2e726562652e636170636f6d2e636f6d2f636f6e73656e74732f4541522d42582d57572f616e616c797369732f312f7a682d68616e732e6a736f6e222c227265717569726564223a747275657d5d2c22706172656e745f646f63756d656e7473223a5b5d7d"
+     "__raw_hex": "7b22726562655f746f6b656e223a202265794a68624763694f694a53557a49314e694973496d74705a434936496d6f7761306452555745794d335646536b383252574e304d474e6c5957746152327055616b4e424e694973496e523563434936496b705856434a392e65794a7063334d694f694a6f64485277637a6f764c323130625335795a574a6c4c6d4e6863474e766253356a623230764969776963335669496a6f69596d4a6b5a47593059574974593259335a5330304f5751784c5745794e5459744e446b7a4e4467314e324d315a544669496977695958566b496a6f694d6d59314e475577595441744d574d7a4e4330304d4755314c546b355a6d51744d474e6a4e7a566d596d45334d7a4977496977695a586877496a6f794d5445794e5463314d7a4d794c434a70595851694f6a45334f5463794d54557a4d7a4973496e426c636d317a496a7075645778734c434a6a59794936496b70514969776962474630496a6f774c6a45774d4441784c434a73626d63694f6a41754d5441774d4441784c434a68634841694f694a4651564974516c6774563163694c434a775a694936496e4e305a5746744c584e305a574674496977695a573532496a6f6963484a6b4969776962476c756132566b496a706d5957787a5a53776959326c6b496a7075645778734c434a7a615751694f6949774d4441774d4441774d4441774d4441774d4441774d434973496e4e6a59794936626e56736243776962584e30496a706d5957787a5a58302e707050752d57614f3133596f4c68666e687a74694546684b4156616738326d416f62683151456b41615153635a486e75733036574b32522d3946634778414d684c72616678775277576751666c47653641632d4252316169564f3657416741464a4d3365544557306644314c623256306d426879766333704e386b436253387a394b547976345a3272632d33695a537153726e5749755a7743736f734270454668344957624f493048413970494b766938565551755f316c373231584f6f563666344a4362334b4e7279644959444e7a544f4a71363441525a72543130394f6a335965514873754a496342576d43656d7076526d4c3833424e4f696d794e4c5f5073704a5471594350784e794e55463868363739344a6f334671584449666a7a30725477673076356f6d42594d6f574750704c546471714546327851496c6b4d2d50334a455f337866425930436c4e7a384548525751222c20226763705f746f6b656e223a2022796132392e632e6330415a34624e7061675836333165356d68707a614f596f316e353544354661617749416866747a586f574c6161614f70534a6e54634d326966594a31545070514637446c6d51756c76584d4c32744d4d3365667631487a654e2d7066676363325949326375674f507a50436e4f516a4d6954654c723943734b5946654a7a414c4f413753516d456c444a794532537162636e5a364f6f59702d4935687944475a413875763664617257777564556a6b6e4d3871394d586a66586c5447434841656c7a4b52544b36546453327941384d4b57535468634a4e4c7a6e3542425846636f3331765635324f64386747312d5a376161796c56577a3644334c4c6949625861586175594c6b477070436e795756356b5f784d564e38664f4e45654c70703832474b37427646473364496e302d76715739626378676c47666a6c4a747033376b6970746d70367873696c5f6147577a696d475353786e61474b57373052315f6e333941522d614a666a56566e737a7944316c5a4455636d4647335050474d67795f397335616e39466156766f386a4a7a6e613379623875615a6b4b72544f3953437079317a736c34483475466b564c5a443358686336354a435753787a595a6345473765305a31722d5a426458425439344a7773314169646c3653635259457262687246473769313474392d55737565304c6d2d4962745031586169394d3052657150756b457374656f5864322d6a4e4a364a446b3776465070327476597733743537494e494677425863335754697444766b6565566d474c35373741697478593738736f69724a49535931526b4634776930666262524258316739717670677a5f5a376a2d75754272643133385f6c565f755f3034334d656272745735656e305264576d677472584672695a6b727538354d4255675a7a7779466b766238357a6c733576577a7849514a344a726771577862736169533372786c49796d67707230537a7630513472586e7069726b6d704973665534767734677049703471674657764a334d644a70496c533055776168376a4f347874656964344f706c42395f7265527233655831495f6a2d58563861373763766d6969696c67593039633864634a647a304a6d7a315233645f46734f576b31356b37735f6d7249675258334d64326830563538376f616b64427964325372676b6330566c71424a6f4d74303252357a35463432686a325832685761576f2d776e5f7665563065736172306a554d4a5149723761786c51497266314a772d42613053765f6c5646686d6b387a4a774d3746387771517655686b7966557233564a67307a667353736e396a366c76347072776c4a7661767a34705233632d79535f5f6758356639642d576d6736525564655365705865536b39717a71387a63374f736a57222c20226763705f746f6b656e5f657870697265223a20313739373231373734367d"
     }
    }
   },
@@ -542,52 +999,7 @@
     "status": 200,
     "content_type": "application/json",
     "body": {
-     "__raw_hex": "7b22726562655f746f6b656e223a202265794a68624763694f694a53557a49314e694973496d74705a434936496d6f7761306452555745794d335646536b383252574e304d474e6c5957746152327055616b4e424e694973496e523563434936496b705856434a392e65794a7063334d694f694a6f64485277637a6f764c323130625335795a574a6c4c6d4e6863474e766253356a623230764969776963335669496a6f69596d4a6b5a47593059574974593259335a5330304f5751784c5745794e5459744e446b7a4e4467314e324d315a544669496977695958566b496a6f694d6d59314e475577595441744d574d7a4e4330304d4755314c546b355a6d51744d474e6a4e7a566d596d45334d7a4977496977695a586877496a6f794d5445794e5463314d7a4d794c434a70595851694f6a45334f5463794d54557a4d7a4973496e426c636d317a496a7075645778734c434a6a59794936496b70514969776962474630496a6f7a4e5334334f44597a4c434a73626d63694f6a45304d43347a4d546b334c434a68634841694f694a4651564974516c6774563163694c434a775a694936496e4e305a5746744c584e305a574674496977695a573532496a6f6963484a6b4969776962476c756132566b496a706d5957787a5a53776959326c6b496a7075645778734c434a7a615751694f6949334e6a55324d5445354f5459304d5441304d54677a4d694973496e4e6a59794936626e56736243776962584e30496a706d5957787a5a58302e68436a50454b4d374c71526c745855345735466c423971474630314c523156506558314150374e366e5941507545784b71736a41774c74564e4c6659647059663043386a74516c7a6a75464e414645334770654d6964705f61756d695639655f79716b4d6a6e67787a44717958616b3837455a536d64584e366534775037515648717247475a7174643752595270774e6f355867664a4b736871784f6963345a437555474d3835305941413276674b4d57566666777834332d55483845414b326f69444231366f54307263576255386f72657465614e5866665169343376656d6d714669697573734c4837696770593569616446366c7a6a72796634376f463544764657526b65625438723464326d6268704d4e47526f444d5154595a65746d4967627163544953357471394c76646a3967444676726f506c4430392d575f68316558563561455159566962563465794a726f597141227d"
-    }
-   }
-  },
-  "/v1/consent/countries/zh-hans": {
-   "GET": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_hex": "7b226c616e6775616765223a227a682d68616e73222c22636f756e7472696573223a5b7b22636f756e7472795f636f6465223a22434e222c22636f756e7472795f6e616d65223a22e4b8ade59bbd227d2c7b22636f756e7472795f636f6465223a22484b222c22636f756e7472795f6e616d65223a22e4b8ade59bbde9a699e6b8af227d2c7b22636f756e7472795f636f6465223a225457222c22636f756e7472795f6e616d65223a22e4b8ade59bbde58fb0e6b9be227d2c7b22636f756e7472795f636f6465223a224a50222c22636f756e7472795f6e616d65223a22e697a5e69cac227d2c7b22636f756e7472795f636f6465223a225553222c22636f756e7472795f6e616d65223a22e7be8ee59bbd227d5d7d"
-    }
-   }
-  },
-  "/v1/consent/restrictions/": {
-   "GET": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_hex": "7b22636f756e7472795f636f6465223a22434e222c226c616e6775616765223a227a682d68616e73222c227265737472696374696f6e73223a5b5d7d"
-    }
-   }
-  },
-  "/v1/consent/documents/EAR-BX-WW/zh-hans/over": {
-   "GET": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_hex": "7b226c616e6775616765223a227a682d68616e73222c227469746c655f6e616d65223a224d6f6e737465722048756e7465722057696c64733a20417363656e64616e636520426574612074657374222c22646f63756d656e7473223a5b7b22636f6e73656e745f74797065223a22616e616c79736973222c22636f6e73656e745f76657273696f6e223a312c22636f6e74656e745f75726c223a2268747470733a2f2f686a6d2e726562652e636170636f6d2e636f6d2f636f6e73656e74732f4541522d42582d57572f616e616c797369732f312f7a682d68616e732e6a736f6e222c227265717569726564223a747275657d5d2c22706172656e745f646f63756d656e7473223a5b5d7d"
-    }
-   }
-  },
-  "/v1/consent/restrictions/CN": {
-   "GET": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_text": "{\"country\": \"CN\", \"needs_verification\": false, \"needs_age_confirmation\": false, \"consent_age\": 13}"
-    }
-   }
-  },
-  "/v1/consent/documents/EAR-BX-WW/KR/ko/over": {
-   "GET": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_hex": "7b226c616e6775616765223a226b6f222c227469746c655f6e616d65223a224d6f6e737465722048756e7465722057696c64733a20417363656e64616e636520426574612074657374222c22646f63756d656e7473223a5b7b22636f6e73656e745f74797065223a22616e616c79736973222c22636f6e73656e745f76657273696f6e223a312c22636f6e74656e745f75726c223a2268747470733a2f2f686a6d2e726562652e636170636f6d2e636f6d2f636f6e73656e74732f4541522d42582d57572f616e616c797369732f312f7a682d68616e732e6a736f6e222c227265717569726564223a747275657d5d2c22706172656e745f646f63756d656e7473223a5b5d7d"
+     "__raw_hex": "7b22726562655f746f6b656e223a202265794a68624763694f694a53557a49314e694973496d74705a434936496d6f7761306452555745794d335646536b383252574e304d474e6c5957746152327055616b4e424e694973496e523563434936496b705856434a392e65794a7063334d694f694a6f64485277637a6f764c323130625335795a574a6c4c6d4e6863474e766253356a623230764969776963335669496a6f69596d4a6b5a47593059574974593259335a5330304f5751784c5745794e5459744e446b7a4e4467314e324d315a544669496977695958566b496a6f694d6d59314e475577595441744d574d7a4e4330304d4755314c546b355a6d51744d474e6a4e7a566d596d45334d7a4977496977695a586877496a6f794d5445794e5463314d7a4d794c434a70595851694f6a45334f5463794d54557a4d7a4973496e426c636d317a496a7075645778734c434a6a59794936496b70514969776962474630496a6f774c6a45774d4441784c434a73626d63694f6a41754d5441774d4441784c434a68634841694f694a4651564974516c6774563163694c434a775a694936496e4e305a5746744c584e305a574674496977695a573532496a6f6963484a6b4969776962476c756132566b496a706d5957787a5a53776959326c6b496a7075645778734c434a7a615751694f6949774d4441774d4441774d4441774d4441774d4441774d434973496e4e6a59794936626e56736243776962584e30496a706d5957787a5a58302e68436a50454b4d374c71526c745855345735466c423971474630314c523156506558314150374e366e5941507545784b71736a41774c74564e4c6659647059663043386a74516c7a6a75464e414645334770654d6964705f61756d695639655f79716b4d6a6e67787a44717958616b3837455a536d64584e366534775037515648717247475a7174643752595270774e6f355867664a4b736871784f6963345a437555474d3835305941413276674b4d57566666777834332d55483845414b326f69444231366f54307263576255386f72657465614e5866665169343376656d6d714669697573734c4837696770593569616446366c7a6a72796634376f463544764657526b65625438723464326d6268704d4e47526f444d5154595a65746d4967627163544953357471394c76646a3967444676726f506c4430392d575f68316558563561455159566962563465794a726f597141227d"
     }
    }
   },
@@ -596,7 +1008,33 @@
     "status": 200,
     "content_type": "application/json; charset=utf-8",
     "body": {
-     "__raw_hex": "7b226c616e6775616765223a226b6f222c22636f756e7472696573223a5b7b22636f756e7472795f636f6465223a224b52222c22636f756e7472795f6e616d65223a22eb8c80ed959cebafbceab5ad227d2c7b22636f756e7472795f636f6465223a22434e222c22636f756e7472795f6e616d65223a22e4b8ade59bbd227d2c7b22636f756e7472795f636f6465223a22484b222c22636f756e7472795f6e616d65223a22e4b8ade59bbde9a699e6b8af227d2c7b22636f756e7472795f636f6465223a225457222c22636f756e7472795f6e616d65223a22e4b8ade59bbde58fb0e6b9be227d2c7b22636f756e7472795f636f6465223a224a50222c22636f756e7472795f6e616d65223a22e697a5e69cac227d2c7b22636f756e7472795f636f6465223a225553222c22636f756e7472795f6e616d65223a22e7be8ee59bbd227d5d7d"
+     "language": "ko",
+     "countries": [
+      {
+       "code": "KR",
+       "name": "대한민국"
+      },
+      {
+       "code": "US",
+       "name": "미국"
+      },
+      {
+       "code": "JP",
+       "name": "일본"
+      },
+      {
+       "code": "CN",
+       "name": "중국"
+      },
+      {
+       "code": "HK",
+       "name": "홍콩"
+      },
+      {
+       "code": "TW",
+       "name": "대만"
+      }
+     ]
     }
    }
   },
@@ -605,16 +1043,137 @@
     "status": 200,
     "content_type": "application/json; charset=utf-8",
     "body": {
-     "__raw_hex": "7b226c616e6775616765223a226b6f222c227469746c655f6e616d65223a224d6f6e737465722048756e7465722057696c64733a20417363656e64616e636520426574612074657374222c22646f63756d656e7473223a5b7b22636f6e73656e745f74797065223a22616e616c79736973222c22636f6e73656e745f76657273696f6e223a312c22636f6e74656e745f75726c223a2268747470733a2f2f686a6d2e726562652e636170636f6d2e636f6d2f636f6e73656e74732f4541522d42582d57572f616e616c797369732f312f7a682d68616e732e6a736f6e222c227265717569726564223a747275657d5d2c22706172656e745f646f63756d656e7473223a5b5d7d"
+     "language": "ko",
+     "title_name": "Monster Hunter Wilds: Ascendance Beta test",
+     "documents": [
+      {
+       "consent_type": "analysis",
+       "consent_version": 1,
+       "content_url": "https://hjm.rebe.capcom.com/consents/EAR-BX-WW/analysis/1/ko.json",
+       "required": true
+      }
+     ],
+     "parent_documents": []
     }
    }
   },
-  "/v1/consent/restrictions/KR": {
+  "/v1/consent/countries/en": {
    "GET": {
     "status": 200,
     "content_type": "application/json; charset=utf-8",
     "body": {
-     "__raw_text": "{\"country\": \"KR\", \"needs_verification\": false, \"needs_age_confirmation\": false, \"consent_age\": 13}"
+     "language": "en",
+     "countries": [
+      {
+       "code": "US",
+       "name": "United States"
+      },
+      {
+       "code": "KR",
+       "name": "South Korea"
+      },
+      {
+       "code": "JP",
+       "name": "Japan"
+      },
+      {
+       "code": "CN",
+       "name": "China"
+      },
+      {
+       "code": "HK",
+       "name": "Hong Kong"
+      },
+      {
+       "code": "TW",
+       "name": "Taiwan"
+      }
+     ]
+    }
+   }
+  },
+  "/v1/consent/documents/EAR-BX-WW/en/over": {
+   "GET": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "language": "en",
+     "title_name": "Monster Hunter Wilds: Ascendance Beta test",
+     "documents": [
+      {
+       "consent_type": "analysis",
+       "consent_version": 1,
+       "content_url": "https://hjm.rebe.capcom.com/consents/EAR-BX-WW/analysis/1/en.json",
+       "required": true
+      }
+     ],
+     "parent_documents": []
+    }
+   }
+  },
+  "/v1/consent/countries/zh-hans": {
+   "GET": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "language": "zh-hans",
+     "countries": [
+      {
+       "code": "CN",
+       "name": "中国"
+      },
+      {
+       "code": "HK",
+       "name": "中国香港"
+      },
+      {
+       "code": "TW",
+       "name": "中国台湾"
+      },
+      {
+       "code": "JP",
+       "name": "日本"
+      },
+      {
+       "code": "KR",
+       "name": "韩国"
+      },
+      {
+       "code": "US",
+       "name": "美国"
+      }
+     ]
+    }
+   }
+  },
+  "/v1/consent/documents/EAR-BX-WW/zh-hans/over": {
+   "GET": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "language": "zh-hans",
+     "title_name": "Monster Hunter Wilds: Ascendance Beta test",
+     "documents": [
+      {
+       "consent_type": "analysis",
+       "consent_version": 1,
+       "content_url": "https://hjm.rebe.capcom.com/consents/EAR-BX-WW/analysis/1/zh-hans.json",
+       "required": true
+      }
+     ],
+     "parent_documents": []
+    }
+   }
+  },
+  "/v1/consent/restrictions/": {
+   "GET": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "country": "",
+     "needs_verification": false,
+     "needs_age_confirmation": false,
+     "consent_age": 0
     }
    }
   }
@@ -659,15 +1218,6 @@
   }
  },
  "127.1.33.7": {
-  "/v1/projects/ddmoon-analysis-obt/topics/analysis-client-log:publish": {
-   "POST": {
-    "status": 200,
-    "content_type": "application/json; charset=utf-8",
-    "body": {
-     "__raw_hex": "7b7d"
-    }
-   }
-  },
   "*": {
    "PUT": {
     "status": 200,
@@ -702,6 +1252,28 @@
     "content_type": "application/xml",
     "body": {
      "__raw_text": ""
+    }
+   }
+  }
+ },
+ "mtms.rebe.capcom.com": {
+  "/v1/projects/ddmoon-analysis-obt/topics/analysis-client-log:publish": {
+   "POST": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "__raw_hex": "7b7d"
+    }
+   }
+  }
+ },
+ "api.ingest.capcomjp-router.com": {
+  "/events": {
+   "POST": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "__raw_hex": "7b7d"
     }
    }
   }
